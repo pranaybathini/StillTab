@@ -1,0 +1,173 @@
+import { Check } from 'lucide-react'
+import type { Accent, AnalogHands, AnalogStyle, Appearance, ClockFace, ClockFont, QuoteMode } from '@stilltab/core'
+import { cn, Segmented, Switch } from '@stilltab/ui'
+import { useResolvedAppearance } from '@/state/selectors'
+import { useWorkspace } from '@/state/store'
+import { Section } from '../Section'
+
+const ACCENTS: { value: Accent; label: string; dark: string; light: string }[] = [
+  { value: 'lichen', label: 'Lichen', dark: '#b5cf8f', light: '#4a6a3c' },
+  { value: 'tide', label: 'Tide', dark: '#8ec5d8', light: '#2f6577' },
+  { value: 'dune', label: 'Dune', dark: '#e9c584', light: '#85621f' },
+  { value: 'heather', label: 'Heather', dark: '#d4a6d6', light: '#74497a' },
+  { value: 'mist', label: 'Mist', dark: '#e6e7e3', light: '#2a302d' },
+]
+
+const CLOCK_FONTS: { value: ClockFont; label: string; family: string; variation: string; weight: number }[] = [
+  {
+    value: 'system',
+    label: 'System',
+    family: '-apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+    variation: 'normal',
+    weight: 300,
+  },
+  { value: 'soft', label: 'Soft', family: 'var(--st-font-display)', variation: "'opsz' 144, 'SOFT' 100", weight: 300 },
+  { value: 'editorial', label: 'Editorial', family: "'Bodoni Moda Variable', serif", variation: "'opsz' 96", weight: 420 },
+  { value: 'rounded', label: 'Rounded', family: "'Nunito Variable', sans-serif", variation: 'normal', weight: 300 },
+  { value: 'geometric', label: 'Geometric', family: "'Outfit Variable', sans-serif", variation: 'normal', weight: 200 },
+  { value: 'condensed', label: 'Condensed', family: "'Oswald Variable', sans-serif", variation: 'normal', weight: 300 },
+  { value: 'mono', label: 'Mono', family: "'DM Mono', monospace", variation: 'normal', weight: 300 },
+  { value: 'display', label: 'Display', family: "'Playfair Display Variable', serif", variation: 'normal', weight: 400 },
+]
+
+export function AppearanceTab() {
+  const appearance = useWorkspace((s) => s.appearance)
+  const accent = useWorkspace((s) => s.accent)
+  const clockFont = useWorkspace((s) => s.clockFont)
+  const hour12 = useWorkspace((s) => s.hour12)
+  const clockFace = useWorkspace((s) => s.clockFace)
+  const analogStyle = useWorkspace((s) => s.analogStyle)
+  const analogHands = useWorkspace((s) => s.analogHands)
+  const analogSeconds = useWorkspace((s) => s.analogSeconds)
+  const analogSweep = useWorkspace((s) => s.analogSweep)
+  const quoteMode = useWorkspace((s) => s.quoteMode)
+  const set = useWorkspace((s) => s.set)
+  const resolved = useResolvedAppearance()
+
+  return (
+    <>
+      <Section title="Panels" hint="How widgets and menus look over your photo.">
+        <Segmented<Appearance>
+          label="Panel appearance"
+          value={appearance}
+          onChange={(v) => set('appearance', v)}
+          options={[
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+            { value: 'auto', label: 'Match system' },
+          ]}
+        />
+      </Section>
+      <Section title="Accent" hint="Tints the clock, buttons, highlights and your panels.">
+        <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Accent colour">
+          {ACCENTS.map((a) => (
+            <button
+              key={a.value}
+              type="button"
+              role="radio"
+              aria-checked={accent === a.value}
+              onClick={() => set('accent', a.value)}
+              className={cn(
+                'grid justify-items-center gap-2 rounded-[14px] py-3 transition-colors',
+                accent === a.value ? 'bg-surface-hover' : 'hover:bg-surface-sunken',
+              )}
+            >
+              <span
+                className="grid size-8 place-items-center rounded-full shadow-[inset_0_0_0_1px_var(--st-line)]"
+                style={{ background: resolved === 'dark' ? a.dark : a.light }}
+              >
+                {accent === a.value && <Check size={14} strokeWidth={3} className="text-accent-fg" />}
+              </span>
+              <span className={cn('text-xs', accent === a.value ? 'text-fg' : 'text-fg-muted')}>{a.label}</span>
+            </button>
+          ))}
+        </div>
+      </Section>
+      <Section title="Clock">
+        <Segmented<ClockFace>
+          label="Clock face"
+          value={clockFace}
+          onChange={(v) => set('clockFace', v)}
+          options={[
+            { value: 'digital', label: 'Digital' },
+            { value: 'analog', label: 'Analog' },
+          ]}
+        />
+        {clockFace === 'digital' ? (
+          <>
+            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Clock typeface">
+              {CLOCK_FONTS.map((f) => (
+                <button
+                  key={f.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={clockFont === f.value}
+                  onClick={() => set('clockFont', f.value)}
+                  className={cn(
+                    'grid justify-items-center gap-1 rounded-[14px] py-4 transition-[background-color,box-shadow]',
+                    clockFont === f.value
+                      ? 'bg-surface-hover shadow-[inset_0_0_0_1.5px_var(--st-accent)]'
+                      : 'bg-surface-sunken hover:bg-surface-hover',
+                  )}
+                >
+                  <span
+                    className="text-[1.6rem] leading-none text-fg"
+                    style={{ fontFamily: f.family, fontVariationSettings: f.value === 'editorial' ? "'opsz' 11" : f.variation, fontWeight: f.value === 'editorial' ? 600 : f.weight, fontSize: f.value === 'editorial' ? '1.9rem' : undefined, letterSpacing: '-0.03em' }}
+                  >
+                    9:41
+                  </span>
+                  <span className="text-xs text-fg-muted">{f.label}</span>
+                </button>
+              ))}
+            </div>
+            {clockFace === 'digital' && <Switch label="12-hour clock" checked={hour12} onChange={(v) => set('hour12', v)} />}
+          </>
+        ) : (
+          <>
+            <Segmented<AnalogStyle>
+              label="Dial"
+              value={analogStyle}
+              onChange={(v) => set('analogStyle', v)}
+              options={[
+                { value: 'minimal', label: 'Minimal' },
+                { value: 'classic', label: 'Classic' },
+                { value: 'roman', label: 'Roman' },
+                { value: 'dots', label: 'Dots' },
+              ]}
+            />
+            <Segmented<AnalogHands>
+              label="Hands"
+              value={analogHands}
+              onChange={(v) => set('analogHands', v)}
+              options={[
+                { value: 'slim', label: 'Slim' },
+                { value: 'bold', label: 'Bold' },
+                { value: 'tapered', label: 'Tapered' },
+              ]}
+            />
+            <Switch label="Seconds hand" checked={analogSeconds} onChange={(v) => set('analogSeconds', v)} />
+            {analogSeconds && (
+              <Switch
+                label="Smooth sweep"
+                description="Off ticks once a second."
+                checked={analogSweep}
+                onChange={(v) => set('analogSweep', v)}
+              />
+            )}
+          </>
+        )}
+      </Section>
+      <Section title="Quote" hint="How often the quote changes. Show or hide it per screen under Layout, On the page.">
+        <Segmented<QuoteMode>
+          label="Quote"
+          value={quoteMode === 'off' ? 'daily' : quoteMode}
+          onChange={(v) => set('quoteMode', v)}
+          options={[
+            { value: 'daily', label: 'Daily' },
+            { value: 'every-tab', label: 'Every tab' },
+          ]}
+        />
+      </Section>
+    </>
+  )
+}

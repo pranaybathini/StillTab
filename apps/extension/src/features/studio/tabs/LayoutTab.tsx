@@ -1,0 +1,195 @@
+import {
+  CORNERS,
+  type Corner,
+  type CornerAction,
+  type DockAlign,
+  type DockPosition,
+  type IdleMode,
+  type Layout,
+  type SearchEngine,
+} from '@stilltab/core'
+import { cn, Segmented, Select, Switch, TextField } from '@stilltab/ui'
+import { ENGINES } from '@/features/home/Search'
+import { hasBrowserSearch } from '@/shared/platform/search'
+import { useWorkspace } from '@/state/store'
+import { Section } from '../Section'
+
+const LAYOUTS: { value: Layout; label: string; description: string }[] = [
+  { value: 'centered', label: 'Centred', description: 'Everything in one calm column' },
+  { value: 'anchored', label: 'Anchored', description: 'Set low and left, the photo leads' },
+  { value: 'quiet', label: 'Quiet', description: 'Just the time until you move' },
+]
+
+const CORNER_LABELS: Record<Corner, string> = {
+  topLeft: 'Top left',
+  topRight: 'Top right',
+  bottomLeft: 'Bottom left',
+  bottomRight: 'Bottom right',
+}
+const CORNER_ACTION_OPTIONS: { value: CornerAction; label: string }[] = [
+  { value: 'none', label: 'Nothing' },
+  { value: 'studio', label: 'Open Customise' },
+  { value: 'search', label: 'Focus search' },
+  { value: 'focus-start', label: 'Start focus session' },
+  { value: 'toggle-quiet', label: 'Hide / show the page' },
+  { value: 'screensaver', label: 'Screensaver' },
+]
+const IDLE_PRESETS = [0, 1, 2, 5, 10, 15, 30, 60]
+
+function LayoutPreview({ layout }: { layout: Layout }) {
+  return (
+    <svg viewBox="0 0 80 50" className="w-full" aria-hidden>
+      <rect width="80" height="50" rx="5" fill="var(--st-surface-sunken)" />
+      {layout === 'centered' && (
+        <>
+          <rect x="28" y="12" width="24" height="9" rx="2" fill="var(--st-fg-muted)" />
+          <rect x="22" y="25" width="36" height="4" rx="2" fill="var(--st-fg-subtle)" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={29 + i * 6} y="33" width="4" height="4" rx="1" fill="var(--st-fg-subtle)" />
+          ))}
+        </>
+      )}
+      {layout === 'anchored' && (
+        <>
+          <rect x="7" y="22" width="24" height="9" rx="2" fill="var(--st-fg-muted)" />
+          <rect x="7" y="34" width="30" height="4" rx="2" fill="var(--st-fg-subtle)" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={7 + i * 6} y="41" width="4" height="4" rx="1" fill="var(--st-fg-subtle)" />
+          ))}
+        </>
+      )}
+      {layout === 'quiet' && <rect x="28" y="20" width="24" height="9" rx="2" fill="var(--st-fg-muted)" />}
+    </svg>
+  )
+}
+
+export function LayoutTab() {
+  const s = useWorkspace()
+  const minutes = IDLE_PRESETS.includes(s.idle.minutes) ? IDLE_PRESETS : [...IDLE_PRESETS, s.idle.minutes].sort((a, b) => a - b)
+  return (
+    <>
+      <Section title="Composition">
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Layout">
+          {LAYOUTS.map((l) => (
+            <button
+              key={l.value}
+              type="button"
+              role="radio"
+              aria-checked={s.layout === l.value}
+              onClick={() => s.set('layout', l.value)}
+              title={l.description}
+              className={cn(
+                'grid gap-2 rounded-[14px] p-2 pb-2.5 text-center transition-[background-color,box-shadow]',
+                s.layout === l.value ? 'bg-surface-hover shadow-[inset_0_0_0_1.5px_var(--st-accent)]' : 'hover:bg-surface-sunken',
+              )}
+            >
+              <LayoutPreview layout={l.value} />
+              <span className={cn('text-xs', s.layout === l.value ? 'text-fg' : 'text-fg-muted')}>{l.label}</span>
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-fg-subtle">{LAYOUTS.find((l) => l.value === s.layout)?.description}.</p>
+      </Section>
+      <Section title="On the page" hint="Applies to this screen only. Each screen keeps its own.">
+        <div className="grid">
+          <Switch label="Clock" checked={s.showClock} onChange={(v) => s.set('showClock', v)} />
+          <Switch label="Date" checked={s.showDate} onChange={(v) => s.set('showDate', v)} />
+          <Switch label="Greeting" checked={s.showGreeting} onChange={(v) => s.set('showGreeting', v)} />
+          <Switch label="Search" checked={s.showSearch} onChange={(v) => s.set('showSearch', v)} />
+          <Switch label="Shortcuts" checked={s.showShortcuts} onChange={(v) => s.set('showShortcuts', v)} />
+          <Switch label="Quote" checked={s.showQuote} onChange={(v) => s.set('showQuote', v)} />
+          {s.showQuote && <Switch label="Quote author" checked={s.showAuthor} onChange={(v) => s.set('showAuthor', v)} />}
+        </div>
+        <TextField
+          label="Your name"
+          value={s.name}
+          placeholder="Used in the greeting"
+          onChange={(e) => s.set('name', e.target.value)}
+          maxLength={24}
+        />
+      </Section>
+      <Section title="Dock" hint="Where the dock and its buttons sit.">
+        <Segmented<DockPosition>
+          label="Dock position"
+          size="sm"
+          value={s.dock.position}
+          onChange={(v) => s.set('dock', { ...s.dock, position: v })}
+          options={[
+            { value: 'bottom', label: 'Bottom' },
+            { value: 'top', label: 'Top' },
+          ]}
+        />
+        <Segmented<DockAlign>
+          label="Dock alignment"
+          size="sm"
+          value={s.dock.align}
+          onChange={(v) => s.set('dock', { ...s.dock, align: v })}
+          options={[
+            { value: 'left', label: 'Left' },
+            { value: 'center', label: 'Centre' },
+            { value: 'right', label: 'Right' },
+          ]}
+        />
+        <Switch
+          label="Hide until I move to the edge"
+          checked={s.dock.autoHide}
+          onChange={(v) => s.set('dock', { ...s.dock, autoHide: v })}
+        />
+      </Section>
+      <Section title="Hot corners" hint="Rest the pointer in a corner for a moment.">
+        <div className="grid gap-3">
+          {CORNERS.map((c) => (
+            <Select<CornerAction>
+              key={c}
+              label={CORNER_LABELS[c]}
+              value={s.hotCorners[c]}
+              onChange={(v) => s.set('hotCorners', { ...s.hotCorners, [c]: v })}
+              options={CORNER_ACTION_OPTIONS}
+            />
+          ))}
+        </div>
+      </Section>
+      <Section
+        title="When idle"
+        hint="After a while without touching the keyboard or pointer, the page turns calm. Any input brings it back."
+      >
+        <Select<string>
+          label="Go calm after"
+          value={String(s.idle.minutes)}
+          onChange={(v) => s.set('idle', { ...s.idle, minutes: Number(v) })}
+          options={minutes.map((m) => ({ value: String(m), label: m === 0 ? 'Never' : m === 1 ? '1 minute' : `${m} minutes` }))}
+        />
+        {s.idle.minutes > 0 && (
+          <Segmented<IdleMode>
+            label="Idle style"
+            size="sm"
+            value={s.idle.mode}
+            onChange={(v) => s.set('idle', { ...s.idle, mode: v })}
+            options={[
+              { value: 'quiet', label: 'Quiet' },
+              { value: 'screensaver', label: 'Screensaver' },
+            ]}
+          />
+        )}
+        {s.idle.minutes > 0 && (
+          <p className="text-sm text-fg-subtle">
+            {s.idle.mode === 'screensaver'
+              ? 'Dims the photo and shows a large clock that drifts slowly.'
+              : 'Hides search, shortcuts and the dock; the clock, greeting and quote stay.'}
+          </p>
+        )}
+      </Section>
+      {!hasBrowserSearch() && (
+        <Section title="Search with">
+          <Segmented<SearchEngine>
+            label="Search engine"
+            size="sm"
+            value={s.searchEngine}
+            onChange={(v) => s.set('searchEngine', v)}
+            options={(Object.keys(ENGINES) as SearchEngine[]).map((k) => ({ value: k, label: ENGINES[k].label }))}
+          />
+        </Section>
+      )}
+    </>
+  )
+}
