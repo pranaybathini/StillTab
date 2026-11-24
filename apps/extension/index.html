@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>New Tab</title>
+    <link rel="icon" type="image/png" href="/icon/32.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Dev only: drop any service worker or cache an earlier app left on this address, then reload once.
+      if (location.hostname === 'localhost' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          if (!regs.length) return
+          Promise.all(
+            regs.map(function (r) {
+              return r.unregister()
+            }),
+          )
+            .then(function () {
+              return caches.keys()
+            })
+            .then(function (keys) {
+              return Promise.all(
+                keys.map(function (k) {
+                  return caches.delete(k)
+                }),
+              )
+            })
+            .then(function () {
+              location.reload()
+            })
+        })
+      }
+    </script>
+    <script type="module" src="/src/entrypoints/newtab/main.tsx"></script>
+  </body>
+</html>
