@@ -1,0 +1,21 @@
+{
+  "name": "@stilltab/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-free domain model and logic shared by the extension and the website.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^4.0.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
