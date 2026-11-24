@@ -140,6 +140,7 @@ export default function App() {
         if (v) setWeatherOpen(false)
       }}
       onCustomise={(tab) => openStudio(tab)}
+      onSearch={() => setPaletteOpen(true)}
       pinnedVisible={canvasOn}
       zoneRef={dockRef}
     />

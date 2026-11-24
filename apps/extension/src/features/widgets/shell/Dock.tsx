@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
-import { LayoutGrid, Plus, Settings2 } from 'lucide-react'
+import { LayoutGrid, Plus, Search, Settings2 } from 'lucide-react'
 import { allPinned, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
@@ -20,6 +20,8 @@ type Props = {
   picker: boolean
   setPicker: (open: boolean) => void
   onCustomise: (tab?: 'profiles') => void
+  /** Opens the command palette (Ctrl/Cmd+K). */
+  onSearch: () => void
   pinnedVisible: boolean
   /** The dock's footprint; stays put while the dock is slid away, so the canvas keeps clear of it. */
   zoneRef: RefObject<HTMLDivElement | null>
@@ -58,7 +60,7 @@ const SHEET: Record<DockPosition, Record<DockAlign, string>> = {
  * widget) and the widget picker. Everything sits at the dock's position and alignment; the screen dots are
  * their own element at the bottom of the page. One widget (or the picker) opens at a time, as a popover toward the page.
  */
-export function Dock({ open, setOpen, picker, setPicker, onCustomise, pinnedVisible, zoneRef }: Props) {
+export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, pinnedVisible, zoneRef }: Props) {
   const { position, align, autoHide } = useWorkspace((s) => s.dock)
   const ref = useRef<HTMLDivElement>(null)
   const catalogue = useWidgetCatalogue()
@@ -161,6 +163,18 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, pinnedVisi
             <QuickSwitch up={!top} anchor={align === 'left' ? 'left' : 'right'} onManage={() => onCustomise('profiles')} />
           </nav>
           <div className="flex items-center gap-2" role="group" aria-label="Widgets">
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                onSearch()
+              }}
+              aria-label="Search and commands"
+              title="Search and commands (Ctrl/Cmd+K)"
+              className={circle}
+            >
+              <Search size={17} strokeWidth={1.8} />
+            </button>
             <button type="button" onClick={() => onCustomise()} aria-label="Settings" title="Settings" className={circle}>
               <Settings2 size={17} strokeWidth={1.8} />
             </button>
