@@ -1,0 +1,6 @@
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import 'tailwindcss';
+@import './tokens.css';
+@import './theme.css';

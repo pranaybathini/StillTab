@@ -1,0 +1,202 @@
+/*
+ * Stilltab design tokens
+ * ----------------------
+ * Every colour, radius, shadow, duration and type size used by components
+ * lives here. Components reference these through Tailwind utilities
+ * (see the @theme block in index.css) — never raw hex values.
+ *
+ * Two layers of colour:
+ *   canvas-*  — text that sits directly on the background image
+ *   surface/fg — panels, sheets and widgets that float above it
+ */
+
+:root {
+  /* ── Palette (named, not semantic) ───────────────────────────── */
+  --st-mist: #f2f3f0; /* light surface base */
+  --st-stone: #d9d8d2; /* paper background, light */
+  --st-slate: #5b625e; /* muted ink on light */
+  --st-pine: #1f2523; /* primary ink on light */
+  --st-night: #1a1d1f; /* dark surface base */
+  --st-lichen: #c9d6b4; /* accent on dark */
+  --st-moss: #4e6b4b; /* accent on light */
+
+  /* ── Type ────────────────────────────────────────────────────── */
+  --st-font-ui: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --st-font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+
+  /* Modular scale, ratio ≈ 1.2 from a 15px base. */
+  --st-text-2xs: 0.6875rem; /* 11 — captions, credit */
+  --st-text-xs: 0.75rem; /* 12 — tile labels, meta */
+  --st-text-sm: 0.8125rem; /* 13 — secondary UI */
+  --st-text-base: 0.9375rem; /* 15 — body UI */
+  --st-text-md: 1.125rem; /* 18 — widget titles, search */
+  --st-text-lg: 1.375rem; /* 22 — greeting */
+  --st-text-xl: 2rem; /* 32 — timer, temperature */
+  --st-text-clock: clamp(4.5rem, min(13vw, 19vh), 11rem);
+
+  /* ── Spacing — a 4px grid. Tailwind's default spacing scale already
+        maps 1 unit = 4px, so p-4 = 16px, gap-6 = 24px, etc. ──────── */
+
+  /* ── Radii — deliberately not one value for everything.
+        Smaller things are tighter; floating surfaces are softer. ── */
+  --st-radius-field: 10px; /* inputs, small controls */
+  --st-radius-control: 12px; /* buttons */
+  --st-radius-tile: 18px; /* shortcut tiles */
+  --st-radius-surface: 22px; /* sheets, widgets, drawer */
+
+  /* ── Elevation ───────────────────────────────────────────────── */
+  --st-shadow-soft: 0 1px 2px rgb(10 14 12 / 0.12), 0 8px 24px -12px rgb(10 14 12 / 0.35);
+  --st-shadow-float: 0 2px 6px rgb(10 14 12 / 0.12), 0 32px 64px -24px rgb(10 14 12 / 0.55);
+  --st-canvas-shadow: 0 1px 24px rgb(0 0 0 / 0.22), 0 1px 2px rgb(0 0 0 / 0.2);
+
+  /* ── Motion — slow and purposeful ─────────────────────────────── */
+  --st-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --st-dur-fast: 140ms;
+  --st-dur: 260ms;
+  --st-dur-slow: 900ms;
+
+  /* ── Layout ──────────────────────────────────────────────────── */
+  --st-edge: clamp(20px, 3vw, 40px); /* distance from viewport edge */
+  --st-column: 42rem; /* max width of the central column */
+}
+
+/* ── Appearance: dark (default) ─────────────────────────────────── */
+:root,
+[data-appearance='dark'] {
+  --st-surface: color-mix(in oklab, var(--st-accent) 6%, rgb(24 27 29 / 0.8));
+  --st-surface-strong: color-mix(in oklab, var(--st-accent) 6%, rgb(28 31 33));
+  --st-surface-sunken: rgb(255 255 255 / 0.06);
+  --st-surface-hover: rgb(255 255 255 / 0.09);
+  --st-fg: #f1f2ee;
+  --st-fg-muted: rgb(241 242 238 / 0.66);
+  --st-fg-subtle: rgb(241 242 238 / 0.42);
+  --st-line: rgb(255 255 255 / 0.09);
+  --st-line-strong: rgb(255 255 255 / 0.16);
+  --st-accent: var(--st-accent-dark, var(--st-lichen));
+  --st-accent-fg: #1b211b;
+  --st-danger: #f0a99c;
+  --st-plate: rgb(255 255 255 / 0.92); /* plate behind site icons */
+}
+
+/* ── Appearance: light ──────────────────────────────────────────── */
+/* Warm paper, not stark white. Text colours are solid (no alpha) so contrast is predictable:
+   fg 14:1, muted 6.9:1, subtle 4.9:1 on --st-surface-strong; accent 5.9:1. */
+[data-appearance='light'] {
+  --st-surface: color-mix(in oklab, var(--st-accent) 3%, rgb(250 248 243 / 0.84));
+  --st-surface-strong: color-mix(in oklab, var(--st-accent) 3%, rgb(251 249 245));
+  --st-surface-sunken: rgb(70 56 30 / 0.055);
+  --st-surface-hover: rgb(70 56 30 / 0.085);
+  --st-fg: #26231e;
+  --st-fg-muted: #5a554a;
+  --st-fg-subtle: #706a5d;
+  --st-line: rgb(70 56 30 / 0.11);
+  --st-line-strong: rgb(70 56 30 / 0.22);
+  --st-accent: var(--st-accent-light, #46663f);
+  --st-accent-fg: #fbf9f5;
+  --st-danger: #a63d2a;
+  --st-plate: rgb(251 249 245 / 0.94);
+  --st-shadow-soft: 0 1px 2px rgb(60 44 20 / 0.08), 0 8px 24px -14px rgb(60 44 20 / 0.28);
+  --st-shadow-float: 0 1px 3px rgb(60 44 20 / 0.08), 0 28px 56px -24px rgb(60 44 20 / 0.34);
+}
+
+/* ── Canvas ink: text set directly on the background ───────────── */
+[data-ink='light'] {
+  --st-canvas-fg: #fbfbf8;
+  --st-canvas-muted: rgb(251 251 248 / 0.78);
+  --st-canvas-subtle: rgb(251 251 248 / 0.56);
+  --st-canvas-chip: rgb(20 22 21 / 0.28);
+  --st-canvas-chip-hover: rgb(20 22 21 / 0.42);
+  --st-canvas-line: rgb(255 255 255 / 0.18);
+  /* Accent for things drawn on the photo: always the pale variant, whatever the panels use. */
+  --st-canvas-accent: var(--st-accent-dark, var(--st-lichen));
+}
+[data-ink='dark'] {
+  --st-canvas-fg: var(--st-pine);
+  --st-canvas-muted: rgb(31 37 35 / 0.72);
+  --st-canvas-subtle: rgb(31 37 35 / 0.5);
+  --st-canvas-chip: rgb(255 255 255 / 0.42);
+  --st-canvas-chip-hover: rgb(255 255 255 / 0.62);
+  --st-canvas-line: rgb(31 37 35 / 0.14);
+  --st-canvas-shadow: none;
+  --st-canvas-accent: var(--st-accent-light, var(--st-moss));
+}
+
+/* The clock's ink: the canvas colour tinted by the accent, so changing the accent visibly changes the clock. */
+[data-ink] {
+  --st-clock-ink: color-mix(in oklab, var(--st-canvas-accent) 60%, var(--st-canvas-fg));
+}
+
+/* ── Accents (a curated set, each tuned for both appearances) ──── */
+[data-accent='lichen'] {
+  --st-accent-dark: #b5cf8f;
+  --st-accent-light: #4a6a3c;
+}
+[data-accent='tide'] {
+  --st-accent-dark: #8ec5d8;
+  --st-accent-light: #2f6577;
+}
+[data-accent='dune'] {
+  --st-accent-dark: #e9c584;
+  --st-accent-light: #85621f;
+}
+[data-accent='heather'] {
+  --st-accent-dark: #d4a6d6;
+  --st-accent-light: #74497a;
+}
+[data-accent='mist'] {
+  --st-accent-dark: #e6e7e3;
+  --st-accent-light: #2a302d;
+}
+
+/* ── Clock typefaces (user-selectable) ──────────────────────────── */
+[data-clock-font='soft'] {
+  --st-font-clock: var(--st-font-display);
+  --st-clock-weight: 300;
+  --st-clock-variation: 'opsz' 144, 'SOFT' 100, 'WONK' 0;
+  --st-clock-tracking: -0.035em;
+}
+/* The platform's own UI font: SF Pro on Apple devices, Segoe UI on Windows, and so on.
+   Apple's fonts are licensed for Apple platforms only and can't be bundled, so we reference them by name. */
+[data-clock-font='system'] {
+  --st-font-clock: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
+  --st-clock-weight: 300;
+  --st-clock-variation: normal;
+  --st-clock-tracking: -0.045em;
+}
+[data-clock-font='editorial'] {
+  --st-font-clock: 'Bodoni Moda Variable', Didot, Georgia, serif;
+  --st-clock-weight: 400;
+  --st-clock-variation: 'opsz' 96;
+  --st-clock-tracking: -0.01em;
+}
+/* More faces, all bundled (latin subset, see apps/extension/src/app/index.css). */
+[data-clock-font='rounded'] {
+  --st-font-clock: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --st-clock-weight: 300;
+  --st-clock-variation: normal;
+  --st-clock-tracking: -0.03em;
+}
+[data-clock-font='geometric'] {
+  --st-font-clock: 'Outfit Variable', system-ui, sans-serif;
+  --st-clock-weight: 200;
+  --st-clock-variation: normal;
+  --st-clock-tracking: -0.03em;
+}
+[data-clock-font='condensed'] {
+  --st-font-clock: 'Oswald Variable', 'Arial Narrow', sans-serif;
+  --st-clock-weight: 300;
+  --st-clock-variation: normal;
+  --st-clock-tracking: 0.01em;
+}
+[data-clock-font='mono'] {
+  --st-font-clock: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --st-clock-weight: 300;
+  --st-clock-variation: normal;
+  --st-clock-tracking: -0.08em;
+}
+[data-clock-font='display'] {
+  --st-font-clock: 'Playfair Display Variable', Georgia, serif;
+  --st-clock-weight: 400;
+  --st-clock-variation: normal;
+  --st-clock-tracking: -0.02em;
+}

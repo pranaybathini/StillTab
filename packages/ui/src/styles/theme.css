@@ -1,0 +1,188 @@
+/* Map design tokens onto Tailwind utilities (bg-surface, text-fg, rounded-tile …). */
+@theme inline {
+  --font-ui: var(--st-font-ui);
+  --font-display: var(--st-font-display);
+  --font-clock: var(--st-font-clock);
+
+  --color-surface: var(--st-surface);
+  --color-surface-strong: var(--st-surface-strong);
+  --color-surface-sunken: var(--st-surface-sunken);
+  --color-surface-hover: var(--st-surface-hover);
+  --color-fg: var(--st-fg);
+  --color-fg-muted: var(--st-fg-muted);
+  --color-fg-subtle: var(--st-fg-subtle);
+  --color-line: var(--st-line);
+  --color-line-strong: var(--st-line-strong);
+  --color-accent: var(--st-accent);
+  --color-accent-fg: var(--st-accent-fg);
+  --color-danger: var(--st-danger);
+  --color-plate: var(--st-plate);
+  --color-canvas: var(--st-canvas-fg);
+  --color-canvas-muted: var(--st-canvas-muted);
+  --color-canvas-subtle: var(--st-canvas-subtle);
+  --color-canvas-chip: var(--st-canvas-chip);
+  --color-canvas-chip-hover: var(--st-canvas-chip-hover);
+  --color-canvas-line: var(--st-canvas-line);
+
+  --text-2xs: var(--st-text-2xs);
+  --text-xs: var(--st-text-xs);
+  --text-sm: var(--st-text-sm);
+  --text-base: var(--st-text-base);
+  --text-md: var(--st-text-md);
+  --text-lg: var(--st-text-lg);
+  --text-xl: var(--st-text-xl);
+
+  --radius-field: var(--st-radius-field);
+  --radius-control: var(--st-radius-control);
+  --radius-tile: var(--st-radius-tile);
+  --radius-surface: var(--st-radius-surface);
+
+  --shadow-soft: var(--st-shadow-soft);
+  --shadow-float: var(--st-shadow-float);
+
+  --ease-calm: var(--st-ease);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: clip;
+  }
+  body {
+    margin: 0;
+    font-family: var(--st-font-ui);
+    font-size: var(--st-text-base);
+    line-height: 1.5;
+    background: var(--st-night);
+    color: var(--st-fg);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01' on;
+    overflow: hidden;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--st-accent) 45%, transparent);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--st-accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 12 11 / 0.42);
+  }
+}
+
+@layer components {
+  /* Floating surface used by sheets, pinned widgets, the drawer and dialogs. */
+  .st-surface {
+    background: var(--st-surface);
+    color: var(--st-fg);
+    border: 1px solid var(--st-line);
+    border-radius: var(--st-radius-surface);
+    box-shadow: var(--st-shadow-float);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    backdrop-filter: blur(22px) saturate(1.1);
+  }
+  /* Popovers and dialogs sit over busy content, so they are nearly opaque. */
+  .st-surface-solid {
+    background: var(--st-surface-strong);
+  }
+  .st-canvas-text {
+    color: var(--st-canvas-fg);
+    text-shadow: var(--st-canvas-shadow);
+  }
+  .st-clock {
+    color: var(--st-clock-ink, var(--st-canvas-fg));
+    font-family: var(--st-font-clock);
+    font-weight: var(--st-clock-weight);
+    font-variation-settings: var(--st-clock-variation);
+    letter-spacing: var(--st-clock-tracking);
+    font-size: var(--st-text-clock);
+    line-height: 0.9;
+    font-variant-numeric: lining-nums proportional-nums;
+  }
+  .st-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--st-line-strong) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Entrance used once per surface: a short fade with a slight rise. */
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes st-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes st-drawer {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.st-anim-rise {
+  animation: st-rise var(--st-dur) var(--st-ease) both;
+}
+.st-anim-fade {
+  animation: st-fade var(--st-dur-slow) var(--st-ease) both;
+}
+.st-anim-drawer {
+  animation: st-drawer var(--st-dur) var(--st-ease) both;
+}
+
+/* Range input, styled to the token system. */
+.st-range {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--st-accent) var(--pct), var(--st-line-strong) var(--pct));
+}
+.st-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--st-fg);
+  box-shadow: var(--st-shadow-soft);
+  transition: transform 150ms var(--st-ease);
+}
+.st-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.st-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--st-fg);
+}
