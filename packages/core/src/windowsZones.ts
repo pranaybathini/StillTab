@@ -1,0 +1,70 @@
+/**
+ * Outlook and Exchange write Windows time-zone names ("Eastern Standard Time") in TZID. Intl only knows IANA
+ * names, so the common ones are mapped here. Anything unknown stays as written and the ICS reader falls back
+ * to the viewer's own zone.
+ */
+const WINDOWS_TO_IANA: Record<string, string> = {
+  'dateline standard time': 'Etc/GMT+12',
+  'hawaiian standard time': 'Pacific/Honolulu',
+  'alaskan standard time': 'America/Anchorage',
+  'pacific standard time': 'America/Los_Angeles',
+  'pacific standard time (mexico)': 'America/Tijuana',
+  'us mountain standard time': 'America/Phoenix',
+  'mountain standard time': 'America/Denver',
+  'central standard time': 'America/Chicago',
+  'central america standard time': 'America/Guatemala',
+  'canada central standard time': 'America/Regina',
+  'central standard time (mexico)': 'America/Mexico_City',
+  'eastern standard time': 'America/New_York',
+  'us eastern standard time': 'America/Indiana/Indianapolis',
+  'sa pacific standard time': 'America/Bogota',
+  'atlantic standard time': 'America/Halifax',
+  'newfoundland standard time': 'America/St_Johns',
+  'sa eastern standard time': 'America/Cayenne',
+  'e. south america standard time': 'America/Sao_Paulo',
+  'argentina standard time': 'America/Argentina/Buenos_Aires',
+  'utc': 'UTC',
+  'gmt standard time': 'Europe/London',
+  'greenwich standard time': 'Atlantic/Reykjavik',
+  'w. europe standard time': 'Europe/Berlin',
+  'central europe standard time': 'Europe/Budapest',
+  'central european standard time': 'Europe/Warsaw',
+  'romance standard time': 'Europe/Paris',
+  'gtb standard time': 'Europe/Bucharest',
+  'e. europe standard time': 'Europe/Chisinau',
+  'fle standard time': 'Europe/Kiev',
+  'turkey standard time': 'Europe/Istanbul',
+  'russian standard time': 'Europe/Moscow',
+  'south africa standard time': 'Africa/Johannesburg',
+  'egypt standard time': 'Africa/Cairo',
+  'israel standard time': 'Asia/Jerusalem',
+  'arab standard time': 'Asia/Riyadh',
+  'arabian standard time': 'Asia/Dubai',
+  'e. africa standard time': 'Africa/Nairobi',
+  'west africa standard time': 'Africa/Lagos',
+  'iran standard time': 'Asia/Tehran',
+  'pakistan standard time': 'Asia/Karachi',
+  'india standard time': 'Asia/Kolkata',
+  'sri lanka standard time': 'Asia/Colombo',
+  'nepal standard time': 'Asia/Kathmandu',
+  'bangladesh standard time': 'Asia/Dhaka',
+  'se asia standard time': 'Asia/Bangkok',
+  'china standard time': 'Asia/Shanghai',
+  'singapore standard time': 'Asia/Singapore',
+  'w. australia standard time': 'Australia/Perth',
+  'taipei standard time': 'Asia/Taipei',
+  'tokyo standard time': 'Asia/Tokyo',
+  'korea standard time': 'Asia/Seoul',
+  'aus central standard time': 'Australia/Darwin',
+  'cen. australia standard time': 'Australia/Adelaide',
+  'e. australia standard time': 'Australia/Brisbane',
+  'aus eastern standard time': 'Australia/Sydney',
+  'tasmania standard time': 'Australia/Hobart',
+  'new zealand standard time': 'Pacific/Auckland',
+}
+
+export const canonicalZone = (tzid: string | undefined): string | undefined => {
+  if (!tzid) return tzid
+  // Some producers prefix a mailbox path: "/mozilla.org/20050126_1/Europe/Paris".
+  return WINDOWS_TO_IANA[tzid.trim().toLowerCase()] ?? tzid
+}
