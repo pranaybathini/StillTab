@@ -1,0 +1,142 @@
+@import '@stilltab/ui/styles.css';
+@import '@fontsource/dm-mono/latin-300.css';
+
+/* Tailwind does not scan symlinked workspace packages on its own. */
+@source '../../../../packages/ui/src';
+
+/* Extra clock typefaces, latin subset only (the clock only shows digits and a colon).
+   Self-hosted through @fontsource; the full packages would also ship latin-ext/cyrillic/etc. */
+@font-face {
+  font-family: 'Nunito Variable';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('../../../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Outfit Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Oswald Variable';
+  font-weight: 200 700;
+  font-display: swap;
+  src: url('../../../../node_modules/@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Playfair Display Variable';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../../../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
+
+/* Profile switch: the page glides up (next) or down (previous) while cross-fading. */
+html[data-profile-move]::view-transition-old(root),
+html[data-profile-move]::view-transition-new(root) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-profile-move='next']::view-transition-old(root) {
+  animation-name: st-pf-out-up;
+}
+html[data-profile-move='next']::view-transition-new(root) {
+  animation-name: st-pf-in-up;
+}
+html[data-profile-move='prev']::view-transition-old(root) {
+  animation-name: st-pf-out-down;
+}
+html[data-profile-move='prev']::view-transition-new(root) {
+  animation-name: st-pf-in-down;
+}
+@keyframes st-pf-out-up {
+  to {
+    transform: translateY(-7vh);
+    opacity: 0;
+  }
+}
+@keyframes st-pf-in-up {
+  from {
+    transform: translateY(7vh);
+    opacity: 0;
+  }
+}
+@keyframes st-pf-out-down {
+  to {
+    transform: translateY(7vh);
+    opacity: 0;
+  }
+}
+@keyframes st-pf-in-down {
+  from {
+    transform: translateY(-7vh);
+    opacity: 0;
+  }
+}
+
+/* Screen switch: the clock column and the widget canvas slide, fade or zoom; the photo, dock and top bar stay. */
+html[data-screen-move^='slide'] {
+  --st-out-x: -10vw;
+  --st-in-x: 10vw;
+  --st-out-s: 1;
+  --st-in-s: 1;
+}
+html[data-screen-move='slide-prev'] {
+  --st-out-x: 10vw;
+  --st-in-x: -10vw;
+}
+html[data-screen-move^='fade'] {
+  --st-out-x: 0px;
+  --st-in-x: 0px;
+  --st-out-s: 1;
+  --st-in-s: 1;
+}
+html[data-screen-move^='zoom'] {
+  --st-out-x: 0px;
+  --st-in-x: 0px;
+  --st-out-s: 1.05;
+  --st-in-s: 0.94;
+}
+html[data-screen-move]::view-transition-group(st-screen-main),
+html[data-screen-move]::view-transition-group(st-screen-canvas) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-screen-move]::view-transition-old(st-screen-main) {
+  animation: 260ms cubic-bezier(0.4, 0, 1, 1) both st-sc-out-soft;
+}
+html[data-screen-move]::view-transition-new(st-screen-main) {
+  animation: 420ms cubic-bezier(0.22, 1, 0.36, 1) both st-sc-in-soft;
+}
+html[data-screen-move]::view-transition-old(st-screen-canvas) {
+  animation: 300ms cubic-bezier(0.4, 0, 1, 1) both st-sc-out;
+}
+html[data-screen-move]::view-transition-new(st-screen-canvas) {
+  animation: 460ms cubic-bezier(0.22, 1, 0.36, 1) both st-sc-in;
+}
+@keyframes st-sc-out {
+  to {
+    transform: translate3d(var(--st-out-x), 0, 0) scale(var(--st-out-s));
+    opacity: 0;
+  }
+}
+@keyframes st-sc-in {
+  from {
+    transform: translate3d(var(--st-in-x), 0, 0) scale(var(--st-in-s));
+    opacity: 0;
+  }
+}
+/* The clock column is usually identical on every screen, so it only cross-fades (no movement) instead of ghosting across the page. */
+@keyframes st-sc-out-soft {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes st-sc-in-soft {
+  from {
+    opacity: 0;
+  }
+}
