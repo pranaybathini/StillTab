@@ -1,6 +1,9 @@
 import { useMemo, type ComponentType } from 'react'
 import {
   Archive,
+  Calculator,
+  KeyRound,
+  Scale,
   CalendarCheck2,
   CalendarDays,
   SquareCheckBig,
@@ -36,6 +39,9 @@ import { notesDefinition } from '@/features/widgets/notes/definition'
 import { defineFirstParty } from '@/features/widgets/runtime/defineFirstParty'
 import { TasksWidget } from '@/features/widgets/tasks/TasksWidget'
 import { StashWidget } from '@/features/widgets/stash/StashWidget'
+import { CalculatorWidget } from '@/features/widgets/tools/CalculatorWidget'
+import { ConverterWidget } from '@/features/widgets/tools/ConverterWidget'
+import { PasswordWidget } from '@/features/widgets/tools/PasswordWidget'
 import { WeatherWidget } from '@/features/widgets/weather/WeatherWidget'
 
 export type WidgetDef = {
@@ -76,6 +82,9 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     icon: SquareCheckBig,
     Component: TodoistWidget,
   },
+  calculator: { id: 'calculator', title: 'Calculator', description: 'Quick sums, right on the page', icon: Calculator, Component: CalculatorWidget },
+  converter: { id: 'converter', title: 'Converter', description: 'Length, weight, temperature and more', icon: Scale, Component: ConverterWidget },
+  password: { id: 'password', title: 'Password', description: 'Generate a strong password, offline', icon: KeyRound, Component: PasswordWidget },
   stash: {
     id: 'stash',
     title: 'Tab stash',

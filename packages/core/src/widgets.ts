@@ -15,6 +15,9 @@ export const WIDGET_ORDER = [
   'calendar',
   'todoist',
   'stash',
+  'calculator',
+  'converter',
+  'password',
 ] as const
 
 /** A quiet default: three widgets in the dock, none pinned. */
