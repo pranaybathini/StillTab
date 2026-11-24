@@ -18,6 +18,7 @@ export const WIDGET_ORDER = [
   'calculator',
   'converter',
   'password',
+  'bookmarks',
 ] as const
 
 /** A quiet default: three widgets in the dock, none pinned. */

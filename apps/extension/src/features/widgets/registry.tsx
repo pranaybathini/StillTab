@@ -1,6 +1,7 @@
 import { useMemo, type ComponentType } from 'react'
 import {
   Archive,
+  Bookmark,
   Calculator,
   KeyRound,
   Scale,
@@ -39,6 +40,7 @@ import { notesDefinition } from '@/features/widgets/notes/definition'
 import { defineFirstParty } from '@/features/widgets/runtime/defineFirstParty'
 import { TasksWidget } from '@/features/widgets/tasks/TasksWidget'
 import { StashWidget } from '@/features/widgets/stash/StashWidget'
+import { BookmarksWidget } from '@/features/widgets/tools/BookmarksWidget'
 import { CalculatorWidget } from '@/features/widgets/tools/CalculatorWidget'
 import { ConverterWidget } from '@/features/widgets/tools/ConverterWidget'
 import { PasswordWidget } from '@/features/widgets/tools/PasswordWidget'
@@ -82,6 +84,7 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     icon: SquareCheckBig,
     Component: TodoistWidget,
   },
+  bookmarks: { id: 'bookmarks', title: 'Bookmarks', description: 'Search and open your bookmarks', icon: Bookmark, Component: BookmarksWidget },
   calculator: { id: 'calculator', title: 'Calculator', description: 'Quick sums, right on the page', icon: Calculator, Component: CalculatorWidget },
   converter: { id: 'converter', title: 'Converter', description: 'Length, weight, temperature and more', icon: Scale, Component: ConverterWidget },
   password: { id: 'password', title: 'Password', description: 'Generate a strong password, offline', icon: KeyRound, Component: PasswordWidget },
