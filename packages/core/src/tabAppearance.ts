@@ -53,4 +53,4 @@ export const TAB_TILE_COLORS = ['sage', 'night', 'sand', 'sky', 'rose', 'lilac']
 export type TabTileColor = (typeof TAB_TILE_COLORS)[number]
 
 /** Curated, calm emoji offered beside free typing. */
-export const TAB_EMOJI_PALETTE = ['🌙', '🌿', '🍃', '🌸', '🌊', '⛰️', '☁️', '☀️', '✨', '🔥', '☕', '📖', '🪴', '🕊️', '🪷', '🌲'] as const
+export const TAB_EMOJI_PALETTE = ['🌙', '✨', '🪐', '🌌', '💎', '🔮', '🦋', '🪷', '🌸', '🌊', '🏔️', '🍃', '🕊️', '🤍', '🖤', '🧿'] as const

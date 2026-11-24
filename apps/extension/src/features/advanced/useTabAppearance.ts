@@ -11,7 +11,8 @@ import { renderTabIcon, setTabIcon } from './tabIcon'
  */
 export const useTabAppearance = (): void => {
   const title = useWorkspace((s) => s.tabTitle)
-  const icon = useWorkspace((s) => s.tabIcon)
+  const stored = useWorkspace((s) => s.tabIcon)
+  const icon = stored === 'clock' ? 'default' : stored
   const emoji = useWorkspace((s) => s.tabEmoji)
   const showsTimer = useWorkspace((s) => s.tabTitleShowsTimer)
   const glyph = useWorkspace((s) => s.tabGlyph)
@@ -27,10 +28,8 @@ export const useTabAppearance = (): void => {
     if (document.title !== text) document.title = text
   }, [text])
 
-  // The icon depends on the minute only for the clock style.
-  const minute = icon === 'clock' ? Math.floor(now.getTime() / 60_000) : 0
   useEffect(() => {
     if (icon === 'default') return setTabIcon(undefined)
     setTabIcon(renderTabIcon({ kind: icon, emoji, glyph, tileColor, title, now: new Date(), hour12 }))
-  }, [icon, emoji, glyph, tileColor, title, hour12, minute])
+  }, [icon, emoji, glyph, tileColor, title, hour12])
 }

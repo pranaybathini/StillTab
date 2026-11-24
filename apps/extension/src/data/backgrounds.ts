@@ -107,6 +107,24 @@ export const LIVE_BACKGROUNDS: Extract<Background, { kind: 'live' }>[] = [
 export const BACKGROUNDS: Background[] = [
   ...LIVE_BACKGROUNDS,
   {
+    id: 'misty-forest',
+    kind: 'video',
+    title: 'Mist over the pines',
+    src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/slow-aerial-tour-through-a-mist-covered-forest-28342)',
+    tone: '#2b3a34',
+    overlay: 0.22,
+    focus: 'center',
+  },
+  {
+    id: 'beach-waves',
+    kind: 'video',
+    title: 'Slow waves on the beach',
+    src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/waves-coming-to-the-beach-5016)',
+    tone: '#1f5f86',
+    overlay: 0.2,
+    focus: 'center',
+  },
+  {
     id: 'misty-hills',
     kind: 'photo',
     category: 'nature',

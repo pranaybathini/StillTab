@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
-import { LayoutGrid, Plus, SlidersHorizontal } from 'lucide-react'
+import { LayoutGrid, Plus, Settings2 } from 'lucide-react'
 import { allPinned, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
@@ -115,9 +115,6 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, pinnedVisi
             data-dock
             className="flex items-center gap-1 rounded-full bg-canvas-chip p-1 shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl"
           >
-            <button type="button" onClick={() => onCustomise()} aria-label="Customise" title="Customise" className={round}>
-              <SlidersHorizontal size={16} strokeWidth={1.8} />
-            </button>
             {chips.map((id) => {
               const def = catalogue.get(id)
               if (!def) return null
@@ -164,6 +161,9 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, pinnedVisi
             <QuickSwitch up={!top} anchor={align === 'left' ? 'left' : 'right'} onManage={() => onCustomise('profiles')} />
           </nav>
           <div className="flex items-center gap-2" role="group" aria-label="Widgets">
+            <button type="button" onClick={() => onCustomise()} aria-label="Settings" title="Settings" className={circle}>
+              <Settings2 size={17} strokeWidth={1.8} />
+            </button>
             <button
               type="button"
               aria-label="New custom widget"

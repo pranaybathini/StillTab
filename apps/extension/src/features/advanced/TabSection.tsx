@@ -11,7 +11,6 @@ const ICONS: { value: TabIcon; label: string }[] = [
   { value: 'glyph', label: 'Icon' },
   { value: 'emoji', label: 'Emoji' },
   { value: 'letter', label: 'Letter' },
-  { value: 'clock', label: 'Clock' },
 ]
 
 const pick = (on: boolean) =>
@@ -21,7 +20,9 @@ const pick = (on: boolean) =>
 
 export function TabSection() {
   const title = useWorkspace((s) => s.tabTitle)
-  const icon = useWorkspace((s) => s.tabIcon)
+  const stored = useWorkspace((s) => s.tabIcon)
+  // Clock was retired; anything saved with it shows as Default.
+  const icon: TabIcon = stored === 'clock' ? 'default' : stored
   const emoji = useWorkspace((s) => s.tabEmoji)
   const glyph = useWorkspace((s) => s.tabGlyph)
   const tileColor = useWorkspace((s) => s.tabTileColor)
@@ -129,7 +130,6 @@ export function TabSection() {
         </>
       )}
       {icon === 'letter' && <p className="text-sm text-fg-subtle">Uses the first letter of the title.</p>}
-      {icon === 'clock' && <p className="text-sm text-fg-subtle">Shows the current time, updated every minute.</p>}
     </Block>
   )
 }
