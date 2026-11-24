@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Minus, Pause, Play, Plus, RotateCcw, SkipForward, Volume1, Volume2 } from 'lucide-react'
-import { dayKey, formatDuration, parseMinutes, type FocusMode } from '@stilltab/core'
+import { dayKey, focus as focusRules, formatDuration, parseMinutes, type FocusMode } from '@stilltab/core'
 import { Button, IconButton, Segmented, Select, Switch, cn } from '@stilltab/ui'
 import { requestNotifications } from '@/shared/platform/notifications'
 import { useWorkspace } from '@/state/store'
@@ -197,6 +197,7 @@ export function FocusWidget() {
   const total = focus.status === 'idle' ? focus.durations[focus.mode] * 60_000 : (focus.plannedMs ?? focus.durations[focus.mode] * 60_000)
   const progress = Math.min(1, Math.max(0, 1 - remaining / total))
   const today = focus.history[dayKey()] ?? 0
+  const stats = focusRules.stats(focus.history)
   const openTasks = tasks.filter((t) => !t.done)
 
   // Sound follows the timer when the user has asked for that.
@@ -297,6 +298,8 @@ export function FocusWidget() {
         <Sounds />
         <p className="px-1 text-xs text-fg-subtle">
           {today === 0 ? 'No sessions yet today' : `${today} ${today === 1 ? 'session' : 'sessions'} completed today`}
+          {stats.week > today && ` · ${stats.week} this week`}
+          {stats.streak > 1 && ` · ${stats.streak}-day streak`}
         </p>
       </div>
     </div>

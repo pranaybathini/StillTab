@@ -101,3 +101,17 @@ export const completeDueInStored = (
     completedMode,
   }
 }
+
+/** Sessions in the last 7 days (today included) and the run of consecutive days, ending today or yesterday, with at least one. */
+export const stats = (history: Record<string, number>, today = new Date()): { week: number; streak: number } => {
+  const key = (back: number) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  let week = 0
+  for (let i = 0; i < 7; i++) week += history[key(i)] ?? 0
+  let streak = 0
+  // A day with no session yet today does not break a streak that ran up to yesterday.
+  for (let i = (history[key(0)] ?? 0) > 0 ? 0 : 1; (history[key(i)] ?? 0) > 0; i++) streak++
+  return { week, streak }
+}

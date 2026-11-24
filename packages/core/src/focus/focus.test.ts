@@ -141,3 +141,15 @@ describe('focus timer', () => {
     })
   })
 })
+
+describe('stats', () => {
+  const now = new Date(2026, 10, 25)
+  it('counts the week and the streak', () => {
+    const h = { '2026-11-25': 2, '2026-11-24': 1, '2026-11-23': 3, '2026-11-20': 4, '2026-11-10': 9 }
+    expect(focus.stats(h, now)).toEqual({ week: 10, streak: 3 })
+  })
+  it('keeps a streak alive until the day ends', () => {
+    expect(focus.stats({ '2026-11-24': 1, '2026-11-23': 1 }, now).streak).toBe(2)
+    expect(focus.stats({ '2026-11-22': 1 }, now).streak).toBe(0)
+  })
+})
