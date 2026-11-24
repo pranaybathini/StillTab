@@ -49,6 +49,11 @@ const shortcut = z.looseObject({
   url: z.string(),
   monogram: z.string().optional().catch(undefined),
   icon: z.string().optional().catch(undefined),
+  folder: z
+    .string()
+    .transform((n) => n.replace(/\s+/g, ' ').trim().slice(0, 24) || undefined)
+    .optional()
+    .catch(undefined),
 })
 const task = z.looseObject({
   id: z.string().min(1),

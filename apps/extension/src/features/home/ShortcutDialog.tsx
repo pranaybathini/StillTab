@@ -29,12 +29,14 @@ export function ShortcutDialog({ value, onClose }: Props) {
   const [title, setTitle] = useState('')
   // null = not chosen yet: a new shortcut gets a line icon suggested from its address.
   const [chosen, setChosen] = useState<string | undefined | null>(null)
+  const [folder, setFolder] = useState('')
   const [error, setError] = useState<string>()
 
   useEffect(() => {
     setUrl(existing?.url ?? '')
     setTitle(existing?.title ?? '')
     setChosen(existing ? existing.icon : null)
+    setFolder(existing?.folder ?? '')
     setError(undefined)
   }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -43,7 +45,7 @@ export function ShortcutDialog({ value, onClose }: Props) {
     if (!href) return setError('Enter a web address, like nytimes.com')
     const name = title.trim() || titleFromHost(href)
     const icon = chosen === null ? shortcutRules.suggestIcon(href) : chosen
-    save({ id: existing?.id, url: href, title: name, icon, monogram: icon === 'letter' ? existing?.monogram : undefined })
+    save({ id: existing?.id, url: href, title: name, icon, folder: shortcutRules.cleanFolder(folder), monogram: icon === 'letter' ? existing?.monogram : undefined })
     onClose()
   }
 
@@ -100,6 +102,14 @@ export function ShortcutDialog({ value, onClose }: Props) {
           error={error}
         />
         <TextField label="Name" value={title} placeholder={previewTitle} onChange={(e) => setTitle(e.target.value)} />
+        <div>
+          <TextField label="Folder (optional)" value={folder} maxLength={24} list="st-folders" placeholder="Work, Reading…" onChange={(e) => setFolder(e.target.value)} />
+          <datalist id="st-folders">
+            {shortcutRules.folderNames(shortcuts).map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        </div>
         {!existing && (
           <QuickLinksPicker
             onPick={(l) => {

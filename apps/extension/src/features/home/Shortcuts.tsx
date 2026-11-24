@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { faviconUrl, isPlaceholderFavicon } from '@/shared/platform/favicon'
-import { Pencil, Plus } from 'lucide-react'
+import { Folder, Pencil, Plus } from 'lucide-react'
 import { SHORTCUT_ICONS } from '@/data/shortcutIcons'
-import type { Shortcut } from '@stilltab/core'
-import { cn } from '@stilltab/ui'
+import { shortcuts as shortcutRules, type Shortcut } from '@stilltab/core'
+import { cn, useDismiss } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { ShortcutDialog } from './ShortcutDialog'
 import { useShortcutDrag } from './useShortcutDrag'
 
-const MAX_SHORTCUTS = 12
+const MAX_SHORTCUTS = 24
 
 type GlyphSource = Pick<Shortcut, 'title' | 'monogram' | 'icon'> & { url?: string }
 
@@ -68,76 +68,108 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
   const [editing, setEditing] = useState<Shortcut | 'new' | null>(null)
   const [announce, setAnnounce] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
+  const entries = shortcutRules.groupShortcuts(shortcuts)
+  // Dragging works on what is shown: a folder stands for its first member, and a drop maps back to a slot in the full list.
+  const moveEntry = (id: string, toTop: number) => {
+    const target = entries[Math.max(0, Math.min(entries.length - 1, toTop))]
+    const to = target ? shortcuts.findIndex((s) => s.id === target.id) : -1
+    if (to >= 0) move(id, to)
+  }
   const { drag, previewIds, onPointerDown, wasDragged } = useShortcutDrag(
-    shortcuts.map((s) => s.id),
+    entries.map((e) => e.id),
     listRef,
-    move,
+    moveEntry,
   )
   const byId = new Map(shortcuts.map((s) => [s.id, s]))
-  const ordered = previewIds.map((id) => byId.get(id)).filter((s): s is Shortcut => !!s)
+  const entryById = new Map(entries.map((e) => [e.id, e]))
+  const ordered = previewIds.map((id) => entryById.get(id)).filter((e): e is shortcutRules.ShortcutEntry => !!e)
+  const [openFolder, setOpenFolder] = useState<string | null>(null)
 
   const onKey = (e: React.KeyboardEvent, s: Shortcut, index: number) => {
     if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
     e.preventDefault()
-    const to = Math.max(0, Math.min(shortcuts.length - 1, index + (e.key === 'ArrowLeft' ? -1 : 1)))
+    const to = Math.max(0, Math.min(entries.length - 1, index + (e.key === 'ArrowLeft' ? -1 : 1)))
     if (to === index) return
-    move(s.id, to)
-    setAnnounce(`${s.title} moved to position ${to + 1} of ${shortcuts.length}`)
+    moveEntry(s.id, to)
+    setAnnounce(`${s.title} moved to position ${to + 1} of ${entries.length}`)
   }
 
   // Centred: the box is one row tall and extra rows overflow downward, so the clock above does not jump when the row wraps.
   return (
     <nav aria-label="Shortcuts" className={cn('w-full', align === 'center' && 'h-[5.6rem]')}>
-      <ul ref={listRef} className={cn('relative flex flex-wrap gap-x-2 gap-y-4 sm:gap-x-3 2xl:gap-x-4', align === 'center' ? 'justify-center' : 'justify-start')}>
-        {ordered.map((s, index) => (
-          <li key={s.id} data-sid={s.id} className="group/tile relative">
-            <a
-              href={s.url}
-              draggable={false}
-              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
-              onPointerDown={(e) => onPointerDown(e, s.id)}
-              onClick={(e) => wasDragged() && e.preventDefault()}
-              onKeyDown={(e) => onKey(e, s, index)}
-              className={cn(
-                'st-canvas-text flex w-[4.5rem] touch-none select-none flex-col items-center gap-2 rounded-tile pt-0.5 outline-offset-4',
-                drag?.id === s.id && 'opacity-35',
-              )}
-              onContextMenu={(e) => {
-                e.preventDefault()
-                setEditing(s)
-              }}
-            >
-              <span
-                className={cn(
-                  'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl',
-                  'bg-canvas-chip shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
-                  'transition-[background-color,transform] duration-200 ease-calm',
-                  !drag && 'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
-                  drag?.id === s.id && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
-                )}
-              >
-                <ShortcutGlyph s={s} />
-              </span>
-              <span className="w-full truncate text-center text-xs font-medium text-canvas-muted transition-colors group-hover/tile:text-canvas">
-                {s.title}
-              </span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setEditing(s)}
-              aria-label={`Edit ${s.title}`}
-              title={`Edit ${s.title}`}
-              className={cn(
-                'absolute -top-2 -right-0.5 grid size-7 place-items-center rounded-full',
-                'bg-surface-strong text-fg-muted shadow-soft hover:text-fg',
-                'opacity-0 transition-opacity duration-150 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-80',
-                drag && 'hidden',
-              )}
-            >
-              <Pencil size={11} />
-            </button>
-          </li>
-        ))}
+      <ul
+        ref={listRef}
+        className={cn(
+          'relative flex flex-wrap gap-x-2 gap-y-4 sm:gap-x-3 2xl:gap-x-4',
+          align === 'center' ? 'justify-center' : 'justify-start',
+        )}
+      >
+        {ordered.map((entry, index) =>
+          entry.kind === 'folder' ? (
+            <FolderTile
+              key={entry.id}
+              entry={entry}
+              open={openFolder === entry.id}
+              onToggle={() => setOpenFolder(openFolder === entry.id ? null : entry.id)}
+              onEdit={setEditing}
+            />
+          ) : (
+            <li key={entry.id} data-sid={entry.id} className="group/tile relative">
+              {(() => {
+                const s = entry.shortcut
+                return (
+                  <>
+                    <a
+                      href={s.url}
+                      draggable={false}
+                      aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+                      onPointerDown={(e) => onPointerDown(e, s.id)}
+                      onClick={(e) => wasDragged() && e.preventDefault()}
+                      onKeyDown={(e) => onKey(e, s, index)}
+                      className={cn(
+                        'st-canvas-text flex w-[4.5rem] touch-none select-none flex-col items-center gap-2 rounded-tile pt-0.5 outline-offset-4',
+                        drag?.id === s.id && 'opacity-35',
+                      )}
+                      onContextMenu={(e) => {
+                        e.preventDefault()
+                        setEditing(s)
+                      }}
+                    >
+                      <span
+                        className={cn(
+                          'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl',
+                          'bg-canvas-chip shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
+                          'transition-[background-color,transform] duration-200 ease-calm',
+                          !drag && 'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
+                          drag?.id === s.id && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
+                        )}
+                      >
+                        <ShortcutGlyph s={s} />
+                      </span>
+                      <span className="w-full truncate text-center text-xs font-medium text-canvas-muted transition-colors group-hover/tile:text-canvas">
+                        {s.title}
+                      </span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(s)}
+                      aria-label={`Edit ${s.title}`}
+                      title={`Edit ${s.title}`}
+                      className={cn(
+                        'absolute -top-2 -right-0.5 grid size-7 place-items-center rounded-full',
+                        'bg-surface-strong text-fg-muted shadow-soft hover:text-fg',
+                        'opacity-0 transition-opacity duration-150 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-80',
+                        drag && 'hidden',
+                      )}
+                    >
+                      <Pencil size={11} />
+                    </button>
+                  </>
+                )
+              })()}
+            </li>
+          ),
+        )}
         {shortcuts.length < MAX_SHORTCUTS && (
           <li>
             <button
@@ -158,7 +190,7 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
       <p role="status" aria-live="polite" className="sr-only">
         {announce}
       </p>
-      {drag && byId.get(drag.id) && <DragGhost drag={drag} s={byId.get(drag.id) as Shortcut} />}
+      {drag && entryById.get(drag.id)?.kind === 'tile' && byId.get(drag.id) && <DragGhost drag={drag} s={byId.get(drag.id) as Shortcut} />}
       <ShortcutDialog value={editing} onClose={() => setEditing(null)} />
     </nav>
   )
@@ -178,5 +210,68 @@ function DragGhost({ drag, s }: { drag: { x: number; y: number; w: number }; s: 
       <span className="w-full truncate text-center text-xs font-medium text-canvas">{s.title}</span>
     </div>,
     document.getElementById('st-root') ?? document.body,
+  )
+}
+
+/** A folder: one tile that opens a small list of its sites. Right-click or the pencil on a site edits it. */
+function FolderTile({
+  entry,
+  open,
+  onToggle,
+  onEdit,
+}: {
+  entry: Extract<shortcutRules.ShortcutEntry, { kind: 'folder' }>
+  open: boolean
+  onToggle: () => void
+  onEdit: (s: Shortcut) => void
+}) {
+  const ref = useRef<HTMLLIElement>(null)
+  useDismiss(ref, () => open && onToggle(), open)
+  return (
+    <li ref={ref} data-sid={entry.id} className="group/tile relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`${entry.name} folder, ${entry.items.length} sites`}
+        onClick={onToggle}
+        className="st-canvas-text flex w-[4.5rem] select-none flex-col items-center gap-2 rounded-tile pt-0.5 outline-offset-4"
+      >
+        <span
+          className={cn(
+            'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl bg-canvas-chip shadow-[inset_0_0_0_1px_var(--st-canvas-line)] transition-[background-color,transform] duration-200 ease-calm',
+            'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
+            open && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
+          )}
+        >
+          <Folder size={22} strokeWidth={1.6} aria-hidden />
+        </span>
+        <span className="w-full truncate text-center text-xs font-medium text-canvas-muted group-hover/tile:text-canvas">{entry.name}</span>
+      </button>
+      {open && (
+        <ul className="st-surface st-surface-solid st-anim-rise absolute left-1/2 top-[calc(100%+8px)] z-30 grid w-56 -translate-x-1/2 gap-0.5 p-1.5">
+          {entry.items.map((s) => (
+            <li key={s.id} className="group/row flex items-center gap-1">
+              <a
+                href={s.url}
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-field px-2 py-1.5 text-base text-fg hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <span className="grid size-7 shrink-0 place-items-center">
+                  <ShortcutGlyph s={s} size={16} />
+                </span>
+                <span className="truncate">{s.title}</span>
+              </a>
+              <button
+                type="button"
+                aria-label={`Edit ${s.title}`}
+                onClick={() => onEdit(s)}
+                className="grid size-7 shrink-0 place-items-center rounded-full text-fg-subtle hover:text-fg"
+              >
+                <Pencil size={11} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   )
 }

@@ -25,6 +25,8 @@ export type Shortcut = {
    * 'letter' → a monogram, otherwise a key from the extension's icon set.
    */
   icon?: string
+  /** Optional folder name: shortcuts sharing a name are shown together as one folder tile. */
+  folder?: string
 }
 
 export type Task = {

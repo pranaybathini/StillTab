@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { move, moveBy, slotForPoint, suggestIcon } from './shortcuts'
+import { cleanFolder, folderNames, groupShortcuts, move, moveBy, slotForPoint, suggestIcon } from './shortcuts'
 import type { Shortcut } from './types'
 
 describe('suggestIcon', () => {
@@ -71,4 +71,20 @@ describe('slotForPoint', () => {
     expect(slotForPoint(c, 10, 140)).toBe(3)
   })
   it('handles an empty list', () => expect(slotForPoint([], 5, 5)).toBe(0))
+})
+
+describe('groupShortcuts', () => {
+  const sc = (id: string, folder?: string): Shortcut => ({ id, title: id, url: `https://${id}.com`, folder })
+  it('shows folders once, at their first member, case-insensitively', () => {
+    const out = groupShortcuts([sc('a'), sc('b', 'Work'), sc('c'), sc('d', ' work ')])
+    expect(out.map((e) => e.kind)).toEqual(['tile', 'folder', 'tile'])
+    const folder = out[1]
+    expect(folder.kind === 'folder' && folder.items.map((s) => s.id)).toEqual(['b', 'd'])
+    expect(folder.id).toBe('b')
+  })
+  it('lists folder names and tidies input', () => {
+    expect(folderNames([sc('a', 'Work'), sc('b', 'Fun')])).toEqual(['Work', 'Fun'])
+    expect(cleanFolder('  ')).toBeUndefined()
+    expect(cleanFolder('  a   b ')).toBe('a b')
+  })
 })

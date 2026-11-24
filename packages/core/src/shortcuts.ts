@@ -90,3 +90,36 @@ export const slotForPoint = (centres: { x: number; y: number; h: number }[], x: 
   })
   return x > centres[best].x ? best + 1 : best
 }
+
+export type ShortcutEntry =
+  | { kind: 'tile'; id: string; shortcut: Shortcut }
+  /** `id` is the first member's id: it stands for the folder when ordering and dragging. */
+  | { kind: 'folder'; id: string; name: string; items: Shortcut[] }
+
+/** Tidies a typed folder name; empty means "no folder". */
+export const cleanFolder = (name: string | undefined): string | undefined => name?.replace(/\s+/g, ' ').trim().slice(0, 24) || undefined
+
+/** What the page shows: plain shortcuts as tiles, and each folder once, where its first member sits. */
+export const groupShortcuts = (list: Shortcut[]): ShortcutEntry[] => {
+  const out: ShortcutEntry[] = []
+  const folders = new Map<string, Extract<ShortcutEntry, { kind: 'folder' }>>()
+  for (const s of list) {
+    const name = cleanFolder(s.folder)
+    if (!name) {
+      out.push({ kind: 'tile', id: s.id, shortcut: s })
+      continue
+    }
+    const key = name.toLowerCase()
+    const existing = folders.get(key)
+    if (existing) existing.items.push(s)
+    else {
+      const entry = { kind: 'folder' as const, id: s.id, name, items: [s] }
+      folders.set(key, entry)
+      out.push(entry)
+    }
+  }
+  return out
+}
+
+/** Folder names in use, for suggestions. */
+export const folderNames = (list: Shortcut[]): string[] => groupShortcuts(list).flatMap((e) => (e.kind === 'folder' ? [e.name] : []))
