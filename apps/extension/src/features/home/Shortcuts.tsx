@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { faviconUrl, isPlaceholderFavicon } from '@/shared/platform/favicon'
+import { Pencil, Plus } from 'lucide-react'
+import { SHORTCUT_ICONS } from '@/data/shortcutIcons'
+import type { Shortcut } from '@stilltab/core'
+import { cn } from '@stilltab/ui'
+import { useWorkspace } from '@/state/store'
+import { ShortcutDialog } from './ShortcutDialog'
+import { useShortcutDrag } from './useShortcutDrag'
+
+const MAX_SHORTCUTS = 12
+
+type GlyphSource = Pick<Shortcut, 'title' | 'monogram' | 'icon'> & { url?: string }
+
+function Monogram({ s, size }: { s: GlyphSource; size: number }) {
+  const letters = (s.monogram || s.title.trim().charAt(0) || '?').slice(0, 2)
+  return (
+    <span
+      aria-hidden
+      className="font-display leading-none"
+      style={{ fontSize: size * 1.05, fontVariationSettings: "'opsz' 48, 'SOFT' 100" }}
+    >
+      {letters}
+    </span>
+  )
+}
+
+/** The site's own icon on a small light plate, so dark and light favicons both read. */
+export function SiteIcon({ url, title, size = 22 }: { url: string; title: string; size?: number }) {
+  const src = faviconUrl(url, 64)
+  const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading')
+  useEffect(() => setState('loading'), [src])
+  if (!src || state === 'failed') return <Monogram s={{ title }} size={size} />
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'grid place-items-center rounded-[10px] bg-plate shadow-soft transition-opacity duration-300',
+        state === 'loading' && 'opacity-0',
+      )}
+      style={{ width: size + 12, height: size + 12 }}
+    >
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        onLoad={async (e) => setState((await isPlaceholderFavicon(e.currentTarget)) ? 'failed' : 'ok')}
+        onError={() => setState('failed')}
+        style={{ width: size, height: size }}
+      />
+    </span>
+  )
+}
+
+export function ShortcutGlyph({ s, size = 22 }: { s: GlyphSource; size?: number }) {
+  if (!s.icon && s.url) return <SiteIcon url={s.url} title={s.title} size={size} />
+  const Icon = s.icon && s.icon !== 'letter' ? SHORTCUT_ICONS[s.icon] : undefined
+  if (Icon) return <Icon size={size} strokeWidth={1.6} aria-hidden />
+  return <Monogram s={s} size={size} />
+}
+
+export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) {
+  const shortcuts = useWorkspace((s) => s.shortcuts)
+  const move = useWorkspace((s) => s.moveShortcut)
+  const [editing, setEditing] = useState<Shortcut | 'new' | null>(null)
+  const [announce, setAnnounce] = useState('')
+  const listRef = useRef<HTMLUListElement>(null)
+  const { drag, previewIds, onPointerDown, wasDragged } = useShortcutDrag(
+    shortcuts.map((s) => s.id),
+    listRef,
+    move,
+  )
+  const byId = new Map(shortcuts.map((s) => [s.id, s]))
+  const ordered = previewIds.map((id) => byId.get(id)).filter((s): s is Shortcut => !!s)
+
+  const onKey = (e: React.KeyboardEvent, s: Shortcut, index: number) => {
+    if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    e.preventDefault()
+    const to = Math.max(0, Math.min(shortcuts.length - 1, index + (e.key === 'ArrowLeft' ? -1 : 1)))
+    if (to === index) return
+    move(s.id, to)
+    setAnnounce(`${s.title} moved to position ${to + 1} of ${shortcuts.length}`)
+  }
+
+  // Centred: the box is one row tall and extra rows overflow downward, so the clock above does not jump when the row wraps.
+  return (
+    <nav aria-label="Shortcuts" className={cn('w-full', align === 'center' && 'h-[5.6rem]')}>
+      <ul ref={listRef} className={cn('relative flex flex-wrap gap-x-2 gap-y-4 sm:gap-x-3 2xl:gap-x-4', align === 'center' ? 'justify-center' : 'justify-start')}>
+        {ordered.map((s, index) => (
+          <li key={s.id} data-sid={s.id} className="group/tile relative">
+            <a
+              href={s.url}
+              draggable={false}
+              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+              onPointerDown={(e) => onPointerDown(e, s.id)}
+              onClick={(e) => wasDragged() && e.preventDefault()}
+              onKeyDown={(e) => onKey(e, s, index)}
+              className={cn(
+                'st-canvas-text flex w-[4.5rem] touch-none select-none flex-col items-center gap-2 rounded-tile pt-0.5 outline-offset-4',
+                drag?.id === s.id && 'opacity-35',
+              )}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                setEditing(s)
+              }}
+            >
+              <span
+                className={cn(
+                  'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl',
+                  'bg-canvas-chip shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
+                  'transition-[background-color,transform] duration-200 ease-calm',
+                  !drag && 'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
+                  drag?.id === s.id && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
+                )}
+              >
+                <ShortcutGlyph s={s} />
+              </span>
+              <span className="w-full truncate text-center text-xs font-medium text-canvas-muted transition-colors group-hover/tile:text-canvas">
+                {s.title}
+              </span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setEditing(s)}
+              aria-label={`Edit ${s.title}`}
+              title={`Edit ${s.title}`}
+              className={cn(
+                'absolute -top-2 -right-0.5 grid size-7 place-items-center rounded-full',
+                'bg-surface-strong text-fg-muted shadow-soft hover:text-fg',
+                'opacity-0 transition-opacity duration-150 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-80',
+                drag && 'hidden',
+              )}
+            >
+              <Pencil size={11} />
+            </button>
+          </li>
+        ))}
+        {shortcuts.length < MAX_SHORTCUTS && (
+          <li>
+            <button
+              type="button"
+              onClick={() => setEditing('new')}
+              className="group/add st-canvas-text flex w-[4.5rem] flex-col items-center gap-2 pt-0.5"
+            >
+              <span className="grid size-14 place-items-center rounded-tile text-canvas-subtle shadow-[inset_0_0_0_1px_var(--st-canvas-line)] transition-colors duration-200 group-hover/add:bg-canvas-chip group-hover/add:text-canvas">
+                <Plus size={20} strokeWidth={1.6} />
+              </span>
+              <span className="text-xs font-medium text-canvas-subtle transition-colors group-hover/add:text-canvas-muted">
+                {shortcuts.length === 0 ? 'Add a site' : 'Add'}
+              </span>
+            </button>
+          </li>
+        )}
+      </ul>
+      <p role="status" aria-live="polite" className="sr-only">
+        {announce}
+      </p>
+      {drag && byId.get(drag.id) && <DragGhost drag={drag} s={byId.get(drag.id) as Shortcut} />}
+      <ShortcutDialog value={editing} onClose={() => setEditing(null)} />
+    </nav>
+  )
+}
+
+/** The lifted tile that follows the pointer. Portalled to the app root: ancestors may carry transforms that break `fixed`. */
+function DragGhost({ drag, s }: { drag: { x: number; y: number; w: number }; s: Shortcut }) {
+  return createPortal(
+    <div
+      aria-hidden
+      className="st-canvas-text pointer-events-none fixed top-0 left-0 z-50 flex flex-col items-center gap-2 pt-0.5"
+      style={{ width: drag.w, transform: `translate(${drag.x}px, ${drag.y}px) scale(1.08)`, willChange: 'transform' }}
+    >
+      <span className="grid size-14 place-items-center rounded-tile bg-canvas-chip-hover text-canvas shadow-[0_12px_32px_rgb(0_0_0/0.35),inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl">
+        <ShortcutGlyph s={s} />
+      </span>
+      <span className="w-full truncate text-center text-xs font-medium text-canvas">{s.title}</span>
+    </div>,
+    document.getElementById('st-root') ?? document.body,
+  )
+}
