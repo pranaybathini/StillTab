@@ -1,0 +1,325 @@
+export type PhotoCategory = 'nature' | 'mountains' | 'water' | 'sky' | 'abstract' | 'city'
+
+export const PHOTO_CATEGORIES: { id: PhotoCategory; title: string }[] = [
+  { id: 'nature', title: 'Nature' },
+  { id: 'mountains', title: 'Mountains' },
+  { id: 'water', title: 'Water' },
+  { id: 'sky', title: 'Sky and space' },
+  { id: 'abstract', title: 'Abstract' },
+  { id: 'city', title: 'City' },
+]
+
+/** Per-image look, tuned by eye for clock legibility. */
+type Look = {
+  /** Dominant tone, painted while the image loads and if it fails. */
+  tone: string
+  /** Overlay strength (0–1). */
+  overlay: number
+  /** Where the overlay is heaviest: keeps text readable without flattening the image. */
+  focus: 'bottom' | 'center'
+}
+
+export type Background =
+  | ({
+      id: string
+      kind: 'photo'
+      category: PhotoCategory
+      title: string
+      /** Unsplash photo id the bundled file came from (Unsplash License). */
+      src: string
+    } & Look)
+  | ({
+      id: string
+      kind: 'video'
+      title: string
+      /** Where the clip came from and its licence (files: `public/backgrounds/video/<id>.mp4` + `<id>.jpg` poster). */
+      src: string
+    } & Look)
+  | ({
+      id: string
+      kind: 'live'
+      title: string
+      /** Drawn on a canvas by `features/home/liveScenes.ts`: no files, works offline. */
+      scene: 'aurora' | 'stars' | 'waves'
+      /** CSS gradient for the picker swatch. */
+      preview: string
+    } & Look)
+  | { id: string; kind: 'paper'; title: string; tone: string; ink: 'light' | 'dark' }
+  | { id: 'custom'; kind: 'custom'; title: string; tone: string }
+  | { id: 'customVideo'; kind: 'customVideo'; title: string; tone: string }
+  | { id: 'daily'; kind: 'daily'; title: string; tone: string }
+
+/**
+ * Photos ship inside the extension (`public/backgrounds/<id>.jpg`, ~2000 px, plus a ~480 px
+ * `thumbs/<id>.jpg` for the picker), so the new tab works offline and never contacts a third party.
+ * `src` records the Unsplash photo each file came from.
+ */
+export const photoUrl = (b: Extract<Background, { kind: 'photo' }>) => `/backgrounds/${b.id}.jpg`
+export const thumbUrl = (b: Extract<Background, { kind: 'photo' }>) => `/backgrounds/thumbs/${b.id}.jpg`
+export const videoUrl = (b: Extract<Background, { kind: 'video' }>) => ({
+  video: `/backgrounds/video/${b.id}.mp4`,
+  poster: `/backgrounds/video/${b.id}.jpg`,
+})
+
+/** The opt-in daily photo (cached from Wikimedia Commons; see shared/platform/dailyPhoto.ts). */
+export const DAILY_BACKGROUND: Extract<Background, { kind: 'daily' }> = { id: 'daily', kind: 'daily', title: 'Daily photo', tone: '#2a2d2b' }
+
+export const CUSTOM_VIDEO_BACKGROUND: Extract<Background, { kind: 'customVideo' }> = {
+  id: 'customVideo',
+  kind: 'customVideo',
+  title: 'Your video',
+  tone: '#2a2d2b',
+}
+
+export const LIVE_BACKGROUNDS: Extract<Background, { kind: 'live' }>[] = [
+  {
+    id: 'live-aurora',
+    kind: 'live',
+    scene: 'aurora',
+    title: 'Aurora',
+    tone: '#07122a',
+    overlay: 0.1,
+    focus: 'center',
+    preview: 'linear-gradient(160deg,#050a1c,#0f6b5a 55%,#5b3fa0)',
+  },
+  {
+    id: 'live-stars',
+    kind: 'live',
+    scene: 'stars',
+    title: 'Starfield',
+    tone: '#070b18',
+    overlay: 0.05,
+    focus: 'center',
+    preview: 'radial-gradient(circle at 50% 120%,#1b2a4a,#04060f 70%)',
+  },
+  {
+    id: 'live-waves',
+    kind: 'live',
+    scene: 'waves',
+    title: 'Dusk waves',
+    tone: '#5b5a7a',
+    overlay: 0.22,
+    focus: 'center',
+    preview: 'linear-gradient(180deg,#f2a97b,#9a6f8c 45%,#1e6f7a 70%,#0b2c3c)',
+  },
+]
+
+export const BACKGROUNDS: Background[] = [
+  ...LIVE_BACKGROUNDS,
+  {
+    id: 'misty-hills',
+    kind: 'photo',
+    category: 'nature',
+    title: 'Low cloud over the hills',
+    src: '1470071459604-3b5ec3a7fe05',
+    tone: '#56664a',
+    overlay: 0.3,
+    focus: 'center',
+  },
+  {
+    id: 'above-clouds',
+    kind: 'photo',
+    category: 'mountains',
+    title: 'Peaks above the clouds',
+    src: '1506905925346-21bda4d32df4',
+    tone: '#5d5a73',
+    overlay: 0.3,
+    focus: 'center',
+  },
+  {
+    id: 'night-ridge',
+    kind: 'photo',
+    category: 'sky',
+    title: 'Milky Way over the ridge',
+    src: '1519681393784-d120267933ba',
+    tone: '#1f2a3c',
+    overlay: 0.18,
+    focus: 'bottom',
+  },
+  {
+    id: 'forest-light',
+    kind: 'photo',
+    category: 'nature',
+    title: 'Path through the forest',
+    src: '1441974231531-c6227db76b6e',
+    tone: '#3b4a2c',
+    overlay: 0.32,
+    focus: 'center',
+  },
+  {
+    id: 'still-lake',
+    kind: 'photo',
+    category: 'water',
+    title: 'Boat on a turquoise lake',
+    src: '1501785888041-af3ef285b470',
+    tone: '#3f7f80',
+    overlay: 0.3,
+    focus: 'bottom',
+  },
+  {
+    id: 'meadow',
+    kind: 'photo',
+    category: 'nature',
+    title: 'Green valley at sunset',
+    src: '1472214103451-9374bd1c798e',
+    tone: '#4f6a2a',
+    overlay: 0.32,
+    focus: 'bottom',
+  },
+  {
+    id: 'shoreline',
+    kind: 'photo',
+    category: 'water',
+    title: 'Quiet shoreline',
+    src: '1507525428034-b723cf961d3e',
+    tone: '#c3b5a3',
+    overlay: 0.36,
+    focus: 'center',
+  },
+  {
+    id: 'waterfall',
+    kind: 'photo',
+    category: 'water',
+    title: 'Falls under the footbridge',
+    src: '1433086966358-54859d0ed716',
+    tone: '#34433b',
+    overlay: 0.3,
+    focus: 'center',
+  },
+  {
+    id: 'green-hills',
+    kind: 'photo',
+    category: 'nature',
+    title: 'Rolling green hills',
+    src: '1501854140801-50d01698950b',
+    tone: '#3f6a24',
+    overlay: 0.3,
+    focus: 'center',
+  },
+  {
+    id: 'pine-sunset',
+    kind: 'photo',
+    category: 'nature',
+    title: 'Pines at golden hour',
+    src: '1511497584788-876760111969',
+    tone: '#4a5a40',
+    overlay: 0.3,
+    focus: 'center',
+  },
+  {
+    id: 'snow-peaks',
+    kind: 'photo',
+    category: 'mountains',
+    title: 'Snow peaks',
+    src: '1454496522488-7a8e488e8606',
+    tone: '#7a8aa6',
+    overlay: 0.38,
+    focus: 'center',
+  },
+  {
+    id: 'mist-ridge',
+    kind: 'photo',
+    category: 'mountains',
+    title: 'Peaks in the mist',
+    src: '1505765050516-f72dcac9c60e',
+    tone: '#9ba0a6',
+    overlay: 0.42,
+    focus: 'center',
+  },
+  {
+    id: 'dolomites',
+    kind: 'photo',
+    category: 'mountains',
+    title: 'Dolomite ridge at dusk',
+    src: '1508739773434-c26b3d09e071',
+    tone: '#4f8c96',
+    overlay: 0.28,
+    focus: 'bottom',
+  },
+  {
+    id: 'lake-dusk',
+    kind: 'photo',
+    category: 'water',
+    title: 'Lone tree, violet lake',
+    src: '1494500764479-0c8f2919a3d8',
+    tone: '#6a5a99',
+    overlay: 0.26,
+    focus: 'bottom',
+  },
+  {
+    id: 'sunset-surf',
+    kind: 'photo',
+    category: 'water',
+    title: 'Pink dusk on the surf',
+    src: '1475924156734-496f6cac6ec1',
+    tone: '#4a5f8a',
+    overlay: 0.26,
+    focus: 'bottom',
+  },
+  {
+    id: 'deep-swell',
+    kind: 'photo',
+    category: 'water',
+    title: 'Deep swell',
+    src: '1518837695005-2083093ee35b',
+    tone: '#3e5d68',
+    overlay: 0.26,
+    focus: 'center',
+  },
+  {
+    id: 'galaxy',
+    kind: 'photo',
+    category: 'sky',
+    title: 'Galactic core',
+    src: '1502134249126-9f3755a50d78',
+    tone: '#10192a',
+    overlay: 0.12,
+    focus: 'center',
+  },
+  {
+    id: 'milky-glow',
+    kind: 'photo',
+    category: 'sky',
+    title: 'Milky Way and dusk glow',
+    src: '1419242902214-272b3f66ee7a',
+    tone: '#2a1a45',
+    overlay: 0.16,
+    focus: 'bottom',
+  },
+  {
+    id: 'ripple-colour',
+    kind: 'photo',
+    category: 'abstract',
+    title: 'Ripple colour',
+    src: '1618005182384-a83a8bd57fbe',
+    tone: '#5a3fb0',
+    overlay: 0.32,
+    focus: 'center',
+  },
+  {
+    id: 'violet-haze',
+    kind: 'photo',
+    category: 'abstract',
+    title: 'Violet haze',
+    src: '1557682250-33bd709cbe85',
+    tone: '#6a2fa0',
+    overlay: 0.2,
+    focus: 'center',
+  },
+  {
+    id: 'city-dusk',
+    kind: 'photo',
+    category: 'city',
+    title: 'Skyline at dusk',
+    src: '1514565131-fce0801e5785',
+    tone: '#4a6a9a',
+    overlay: 0.42,
+    focus: 'center',
+  },
+  { id: 'stone', kind: 'paper', title: 'Stone', tone: '#d9d8d2', ink: 'dark' },
+  { id: 'sage', kind: 'paper', title: 'Sage', tone: '#b9c2b0', ink: 'dark' },
+  { id: 'pine', kind: 'paper', title: 'Pine', tone: '#2c3a33', ink: 'light' },
+  { id: 'night', kind: 'paper', title: 'Night', tone: '#1a1d1f', ink: 'light' },
+]
+
+export { DEFAULT_BACKGROUND_ID } from '@stilltab/core'
