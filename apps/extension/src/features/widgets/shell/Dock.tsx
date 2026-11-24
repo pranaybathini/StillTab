@@ -1,0 +1,212 @@
+import { useCallback, useRef, useState, type RefObject } from 'react'
+import { LayoutGrid, Plus, SlidersHorizontal } from 'lucide-react'
+import { allPinned, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
+import { cn, Dialog, useDismiss } from '@stilltab/ui'
+import { useWorkspace } from '@/state/store'
+import { useCanvas } from './canvasStore'
+import { useWidgetCatalogue } from '@/features/widgets/registry'
+import { useFocusRemaining } from '@/features/widgets/focus/useFocusRemaining'
+import { WidgetFrame } from './WidgetFrame'
+import { useRevealed } from './useRevealed'
+import { WidgetPicker } from '@/features/widgets/picker/WidgetPicker'
+import { WidgetBuilder } from '@/features/widgets/builder/WidgetBuilder'
+import { ScreenDots } from '@/features/screens/ScreenDots'
+import { QuickSwitch } from '@/features/profiles/QuickSwitch'
+
+type Props = {
+  open: WidgetId | null
+  setOpen: (id: WidgetId | null) => void
+  /** The widget picker popover; held by the app so the page knows something is open. */
+  picker: boolean
+  setPicker: (open: boolean) => void
+  onCustomise: (tab?: 'profiles') => void
+  pinnedVisible: boolean
+  /** The dock's footprint; stays put while the dock is slid away, so the canvas keeps clear of it. */
+  zoneRef: RefObject<HTMLDivElement | null>
+}
+
+/** Enabled widgets that are not pinned to the page get an icon in the dock; the rest sit behind the picker. */
+const MAX_CHIPS = 6
+
+const roundBase =
+  'st-canvas-text shrink-0 rounded-full text-canvas-muted transition-[background-color,color,transform] duration-200 ease-calm hover:bg-canvas-chip-hover hover:text-canvas active:scale-90 motion-reduce:transition-none'
+const round = `${roundBase} grid size-9 place-items-center`
+/** A chip that also shows text (the live focus timer, "+N"): icon and text side by side, one 36px row. */
+const wide = `${roundBase} inline-flex h-9 min-w-9 items-center justify-center gap-1.5 whitespace-nowrap px-3`
+
+/** The two action buttons beside the dock: their own frosted circles, the same height as the dock. */
+const circle =
+  'st-canvas-text grid size-11 shrink-0 place-items-center rounded-full bg-canvas-chip text-canvas-muted shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl transition-[background-color,color,transform] duration-200 ease-calm hover:bg-canvas-chip-hover hover:text-canvas active:scale-95 motion-reduce:transition-none'
+const circleOn = 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg'
+
+/** Sheets open toward the page, aligned with the dock's edge (centred when the dock is). */
+const SHEET: Record<DockPosition, Record<DockAlign, string>> = {
+  bottom: {
+    left: 'left-0 origin-bottom-left',
+    center: 'left-1/2 -translate-x-1/2 origin-bottom',
+    right: 'right-0 origin-bottom-right',
+  },
+  top: {
+    left: 'left-0 origin-top-left',
+    center: 'left-1/2 -translate-x-1/2 origin-top',
+    right: 'right-0 origin-top-right',
+  },
+}
+
+/**
+ * A compact bar with Customise, an icon for each widget that is on but not pinned to the page, and Profiles, and beside it two circles: "+" (build a new
+ * widget) and the widget picker. Everything sits at the dock's position and alignment; the screen dots are
+ * their own element at the bottom of the page. One widget (or the picker) opens at a time, as a popover toward the page.
+ */
+export function Dock({ open, setOpen, picker, setPicker, onCustomise, pinnedVisible, zoneRef }: Props) {
+  const { position, align, autoHide } = useWorkspace((s) => s.dock)
+  const ref = useRef<HTMLDivElement>(null)
+  const catalogue = useWidgetCatalogue()
+  const enabled = useWorkspace((s) => s.enabled)
+  const pinned = useWorkspace((s) => s.pinned)
+  const focus = useWorkspace((s) => s.focus)
+  const remaining = useFocusRemaining()
+  const unplaced = useCanvas((s) => s.unplaced)
+  const pinnedIds = allPinned(pinned)
+  // Weather lives in the top bar; pinned widgets live on the page (on wide screens).
+  const items = enabled.filter((id) => id !== 'weather' && !(pinnedVisible && pinnedIds.includes(id) && !unplaced.includes(id)))
+  const chips = items.slice(0, MAX_CHIPS)
+  const more = items.length - chips.length
+  // The widget builder opens in a dialog that owns Escape and outside clicks while it is up.
+  const [builder, setBuilder] = useState<{ id?: string } | null>(null)
+  const close = useCallback(() => {
+    setOpen(null)
+    setPicker(false)
+  }, [setOpen, setPicker])
+  useDismiss(ref, close, (open !== null || picker) && !builder)
+  const shown = useRevealed(autoHide, position, open !== null || picker, zoneRef)
+  const top = position === 'top'
+
+  const popover = cn('st-anim-rise absolute z-30', top ? 'top-[calc(100%+12px)]' : 'bottom-[calc(100%+12px)]', SHEET[position][align])
+
+  return (
+    <div ref={zoneRef} className="relative">
+      <div
+        ref={ref}
+        className={cn(
+          'relative flex flex-col items-end transition-[transform,opacity] duration-300 ease-calm motion-reduce:transition-none',
+          !shown && (top ? '-translate-y-[calc(100%+var(--st-edge))]' : 'translate-y-[calc(100%+var(--st-edge))]'),
+          !shown && 'opacity-0',
+        )}
+      >
+        {open && (
+          <div className={cn(popover, 'w-[min(22rem,calc(100vw-2*var(--st-edge)))]')}>
+            <WidgetFrame
+              id={open}
+              variant="sheet"
+              onClose={close}
+              className="st-surface-solid st-scroll max-h-[min(36rem,calc(100vh-9rem))] overflow-y-auto"
+            />
+          </div>
+        )}
+        {picker && (
+          <div className={cn(popover, 'st-surface st-surface-solid w-[min(24rem,calc(100vw-2*var(--st-edge)))] p-4')}>
+            <WidgetPicker canvasOn={pinnedVisible} onBuild={(id) => setBuilder({ id })} />
+          </div>
+        )}
+        <div className={cn('flex items-center gap-2', align === 'right' && 'flex-row-reverse')}>
+          <nav
+            aria-label="Dock"
+            data-dock
+            className="flex items-center gap-1 rounded-full bg-canvas-chip p-1 shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl"
+          >
+            <button type="button" onClick={() => onCustomise()} aria-label="Customise" title="Customise" className={round}>
+              <SlidersHorizontal size={16} strokeWidth={1.8} />
+            </button>
+            {chips.map((id) => {
+              const def = catalogue.get(id)
+              if (!def) return null
+              const Icon = def.icon
+              const isOpen = open === id
+              const live = id === 'focus' && focus.status !== 'idle'
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-label={def.title}
+                  title={def.title}
+                  onClick={() => {
+                    setPicker(false)
+                    setOpen(isOpen ? null : id)
+                  }}
+                  className={cn(
+                    live ? wide : round,
+                    live && 'text-sm font-medium tabular-nums',
+                    isOpen && 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg',
+                  )}
+                >
+                  <Icon size={16} strokeWidth={1.8} aria-hidden />
+                  {live && <span>{formatDuration(remaining)}</span>}
+                  {live && <span className="sr-only">remaining in focus session</span>}
+                </button>
+              )
+            })}
+            {more > 0 && (
+              <button
+                type="button"
+                aria-label={`${more} more widget${more === 1 ? '' : 's'}`}
+                title={`${more} more in Widgets`}
+                onClick={() => {
+                  setOpen(null)
+                  setPicker(true)
+                }}
+                className={cn(wide, 'px-2.5 text-xs tabular-nums')}
+              >
+                +{more}
+              </button>
+            )}
+            <QuickSwitch up={!top} anchor={align === 'left' ? 'left' : 'right'} onManage={() => onCustomise('profiles')} />
+          </nav>
+          <div className="flex items-center gap-2" role="group" aria-label="Widgets">
+            <button
+              type="button"
+              aria-label="New custom widget"
+              title="New custom widget"
+              onClick={() => {
+                close()
+                setBuilder({})
+              }}
+              className={circle}
+            >
+              <Plus size={18} strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              aria-expanded={picker}
+              aria-label="Widgets"
+              title="Widgets"
+              onClick={() => {
+                setOpen(null)
+                setPicker(!picker)
+              }}
+              className={cn(circle, picker && circleOn)}
+            >
+              <LayoutGrid size={17} strokeWidth={1.8} />
+            </button>
+          </div>
+        </div>
+        <Dialog open={!!builder} onClose={() => setBuilder(null)} title={builder?.id ? 'Edit widget' : 'Create a widget'}>
+          <div className="st-scroll -mx-1 max-h-[70vh] overflow-y-auto px-1">
+            <WidgetBuilder editId={builder?.id} onDone={() => setBuilder(null)} />
+          </div>
+        </Dialog>
+      </div>
+      <ScreenDots />
+      {!shown && (
+        <span
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-canvas-line',
+            top ? 'top-0' : 'bottom-0',
+          )}
+        />
+      )}
+    </div>
+  )
+}

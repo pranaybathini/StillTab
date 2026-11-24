@@ -1,0 +1,34 @@
+import type { Rect } from '@stilltab/core'
+
+const paints = (cs: CSSStyleDeclaration) =>
+  parseFloat(cs.borderTopWidth) > 0 ||
+  parseFloat(cs.borderLeftWidth) > 0 ||
+  (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
+  cs.boxShadow !== 'none'
+
+/**
+ * The box that actually holds visible content inside `root`: the union of its leaf elements (text, icons,
+ * inputs) and of any element that paints a border, fill or shadow. A full-width wrapper around a narrow clock
+ * therefore does not count, so widgets may sit beside it. Falls back to the root's own box when nothing is found.
+ * Rectangles are viewport-relative (like getBoundingClientRect).
+ */
+export function contentBounds(root: HTMLElement): DOMRect | Rect {
+  let l = Infinity
+  let t = Infinity
+  let r = -Infinity
+  let b = -Infinity
+  const add = (el: Element) => {
+    const box = el.getBoundingClientRect()
+    if (box.width <= 0 || box.height <= 0) return
+    l = Math.min(l, box.left)
+    t = Math.min(t, box.top)
+    r = Math.max(r, box.right)
+    b = Math.max(b, box.bottom)
+  }
+  for (const el of root.querySelectorAll('*')) {
+    if (el.closest('[aria-hidden="true"]') && !el.matches('svg, svg *')) continue
+    if (el.childElementCount === 0 || paints(getComputedStyle(el))) add(el)
+  }
+  if (!Number.isFinite(l)) return root.getBoundingClientRect()
+  return { x: l, y: t, w: r - l, h: b - t }
+}
