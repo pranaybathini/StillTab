@@ -45,8 +45,9 @@ const fail = (code: BackupErrorCode, message: string): BackupResult => ({ ok: fa
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 export const parseBackup = (text: string, current: Workspace): BackupResult => {
-  // Characters, not bytes: close enough for a guard, and cheap.
-  if (text.length > MAX_BACKUP_BYTES) return fail('too-large', 'This file is too large to be a Stilltab backup.')
+  // UTF-8 length is at most 3x the char count, so only measure bytes when it could matter.
+  const bytes = text.length * 3 <= MAX_BACKUP_BYTES ? text.length : new TextEncoder().encode(text).length
+  if (bytes > MAX_BACKUP_BYTES) return fail('too-large', 'This file is too large to be a Stilltab backup.')
 
   let json: unknown
   try {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CalendarDays, Download, RefreshCw, SkipForward, Trash2 } from 'lucide-react'
 import { localDay } from '@stilltab/core'
-import { Button, cn } from '@stilltab/ui'
+import { Button } from '@stilltab/ui'
 import { DAILY_BACKGROUND, DEFAULT_BACKGROUND_ID } from '@/data/backgrounds'
 import { compressImage } from '@/shared/platform/image'
 import { clearDailyPhotos, latestDailyPhoto, notifyDailyPhotoChange, refreshDailyNow, skipDailyPhoto } from '@/shared/platform/dailyPhoto'
@@ -72,32 +72,14 @@ export function DailyPhotoSection() {
   }
 
   return (
-    <Section title="Daily photo" hint="A new landscape photo each day. Off by default.">
-      <div className={cn('rounded-[14px] border border-line p-3 text-sm text-fg-muted', active && 'border-accent/40')}>
-        <p className="font-medium text-fg">What happens if you turn it on</p>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          <li>
-            Once a day, when you open a new tab, Stilltab downloads one photo from{' '}
-            <a className={link} href="https://commons.wikimedia.org" target="_blank" rel="noreferrer noopener">
-              Wikimedia Commons
-            </a>{' '}
-            (<span className="font-mono text-xs">commons.wikimedia.org</span> to pick it, <span className="font-mono text-xs">thumb.wikimedia.org</span> for the image). Only
-            freely reusable landscape photos are used, and the photographer and licence are shown on screen.
-          </li>
-          <li>
-            The request is anonymous: no account, no cookies, no referrer and no Stilltab identifier are sent. Wikimedia sees your IP address and browser type, as any website would.
-          </li>
-          <li>The photo is shrunk and kept on this device (the last 3 days), so it still shows offline. A new one appears on your next tab, never mid-view.</li>
-          <li>Choose any other background to stop. Nothing is fetched unless Daily photo is selected.</li>
-        </ul>
-      </div>
+    <Section title="Daily photo" hint="A new landscape photo each day from Wikimedia Commons. Off by default; fetched only while selected.">
       {!active ? (
-        <Button icon={<CalendarDays size={16} />} onClick={turnOn}>
+        <Button size="sm" icon={<CalendarDays size={14} />} onClick={turnOn}>
           Turn on daily photo
         </Button>
       ) : (
         <>
-          <p className="text-sm text-fg-muted" aria-live="polite">
+          <p className="text-xs text-fg-muted" aria-live="polite">
             {credit ? (
               <>
                 Today’s photo: <a className={link} href={credit.pageUrl} target="_blank" rel="noreferrer noopener">{credit.title}</a> by {credit.author}, {credit.licence}.
@@ -109,25 +91,25 @@ export function DailyPhotoSection() {
             )}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" icon={<RefreshCw size={16} />} onClick={useNow} disabled={busy !== null}>
-              {busy === 'now' ? 'Working…' : 'Use today’s photo'}
+            <Button size="sm" variant="secondary" icon={<RefreshCw size={14} />} onClick={useNow} disabled={busy !== null}>
+              {busy === 'now' ? 'Working…' : 'Today’s photo'}
             </Button>
-            <Button variant="secondary" icon={<SkipForward size={16} />} onClick={skip} disabled={busy !== null}>
+            <Button size="sm" variant="secondary" icon={<SkipForward size={14} />} onClick={skip} disabled={busy !== null}>
               {busy === 'skip' ? 'Finding another…' : 'Skip to another'}
             </Button>
-            <Button variant="secondary" icon={<Download size={16} />} onClick={save} disabled={busy !== null || !credit}>
-              Save this photo to my own photo
+            <Button size="sm" variant="secondary" icon={<Download size={14} />} onClick={save} disabled={busy !== null || !credit}>
+              Save as my photo
             </Button>
           </div>
         </>
       )}
       <div>
-        <Button variant="ghost" icon={<Trash2 size={16} />} onClick={remove}>
+        <Button size="sm" variant="ghost" icon={<Trash2 size={14} />} onClick={remove}>
           Remove cached daily photos
         </Button>
       </div>
       {note && (
-        <p className="text-sm text-fg-muted" role="status">
+        <p className="text-xs text-fg-muted" role="status">
           {note}
         </p>
       )}

@@ -79,6 +79,11 @@ describe('parseBackup', () => {
     expect(!r.ok && r.error.code).toBe('too-large')
   })
 
+  it('counts bytes, not characters, for the size limit', () => {
+    const r = parseBackup('€'.repeat(Math.floor(MAX_BACKUP_BYTES / 3) + 1), current)
+    expect(!r.ok && r.error.code).toBe('too-large')
+  })
+
   it('exports carry no secret or cache keys, and an import never reads storage', () => {
     const text = JSON.stringify(buildExport(createWorkspace(1)))
     expect(text).not.toMatch(/stilltab:(secret|cache):/)
