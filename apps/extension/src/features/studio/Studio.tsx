@@ -37,7 +37,7 @@ export function Studio({ tab, setTab, onClose }: Props) {
       ref={ref}
       role="dialog"
       aria-label="Customise"
-      className="st-surface st-anim-drawer fixed top-3 right-3 bottom-3 z-40 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden bg-surface-strong"
+      className="st-surface st-anim-drawer fixed top-3 right-3 bottom-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] xl:w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden bg-surface-strong"
     >
       <header className="flex items-center justify-between px-5 pt-5 pb-4">
         <h2 className="font-display text-lg text-fg" style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 100" }}>

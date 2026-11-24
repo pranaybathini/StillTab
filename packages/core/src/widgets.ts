@@ -19,6 +19,8 @@ export const WIDGET_ORDER = [
   'converter',
   'password',
   'bookmarks',
+  'timetracker',
+  'embed',
 ] as const
 
 /** A quiet default: three widgets in the dock, none pinned. */

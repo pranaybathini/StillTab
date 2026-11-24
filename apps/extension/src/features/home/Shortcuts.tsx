@@ -110,8 +110,10 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
               key={entry.id}
               entry={entry}
               open={openFolder === entry.id}
-              onToggle={() => setOpenFolder(openFolder === entry.id ? null : entry.id)}
+              onToggle={() => !wasDragged() && setOpenFolder(openFolder === entry.id ? null : entry.id)}
               onEdit={setEditing}
+              onPointerDown={(e) => onPointerDown(e, entry.id)}
+              dragging={drag?.id === entry.id}
             />
           ) : (
             <li key={entry.id} data-sid={entry.id} className="group/tile relative">
@@ -190,14 +192,20 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
       <p role="status" aria-live="polite" className="sr-only">
         {announce}
       </p>
-      {drag && entryById.get(drag.id)?.kind === 'tile' && byId.get(drag.id) && <DragGhost drag={drag} s={byId.get(drag.id) as Shortcut} />}
+      {drag && entryById.get(drag.id) && (
+        <DragGhost
+          drag={drag}
+          s={byId.get(drag.id) as Shortcut}
+          folder={entryById.get(drag.id)?.kind === 'folder' ? (entryById.get(drag.id) as { name: string }).name : undefined}
+        />
+      )}
       <ShortcutDialog value={editing} onClose={() => setEditing(null)} />
     </nav>
   )
 }
 
 /** The lifted tile that follows the pointer. Portalled to the app root: ancestors may carry transforms that break `fixed`. */
-function DragGhost({ drag, s }: { drag: { x: number; y: number; w: number }; s: Shortcut }) {
+function DragGhost({ drag, s, folder }: { drag: { x: number; y: number; w: number }; s: Shortcut; folder?: string }) {
   return createPortal(
     <div
       aria-hidden
@@ -205,9 +213,9 @@ function DragGhost({ drag, s }: { drag: { x: number; y: number; w: number }; s: 
       style={{ width: drag.w, transform: `translate(${drag.x}px, ${drag.y}px) scale(1.08)`, willChange: 'transform' }}
     >
       <span className="grid size-14 place-items-center rounded-tile bg-canvas-chip-hover text-canvas shadow-[0_12px_32px_rgb(0_0_0/0.35),inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl">
-        <ShortcutGlyph s={s} />
+        {folder ? <Folder size={22} strokeWidth={1.6} aria-hidden /> : <ShortcutGlyph s={s} />}
       </span>
-      <span className="w-full truncate text-center text-xs font-medium text-canvas">{s.title}</span>
+      <span className="w-full truncate text-center text-xs font-medium text-canvas">{folder ?? s.title}</span>
     </div>,
     document.getElementById('st-root') ?? document.body,
   )
@@ -219,11 +227,15 @@ function FolderTile({
   open,
   onToggle,
   onEdit,
+  onPointerDown,
+  dragging,
 }: {
   entry: Extract<shortcutRules.ShortcutEntry, { kind: 'folder' }>
   open: boolean
   onToggle: () => void
   onEdit: (s: Shortcut) => void
+  onPointerDown: (e: React.PointerEvent<HTMLElement>) => void
+  dragging: boolean
 }) {
   const ref = useRef<HTMLLIElement>(null)
   useDismiss(ref, () => open && onToggle(), open)
@@ -234,7 +246,11 @@ function FolderTile({
         aria-expanded={open}
         aria-label={`${entry.name} folder, ${entry.items.length} sites`}
         onClick={onToggle}
-        className="st-canvas-text flex w-[4.5rem] select-none flex-col items-center gap-2 rounded-tile pt-0.5 outline-offset-4"
+        onPointerDown={onPointerDown}
+        className={cn(
+          'st-canvas-text flex w-[4.5rem] touch-none select-none flex-col items-center gap-2 rounded-tile pt-0.5 outline-offset-4',
+          dragging && 'opacity-35',
+        )}
       >
         <span
           className={cn(
@@ -247,7 +263,7 @@ function FolderTile({
         </span>
         <span className="w-full truncate text-center text-xs font-medium text-canvas-muted group-hover/tile:text-canvas">{entry.name}</span>
       </button>
-      {open && (
+      {open && !dragging && (
         <ul className="st-surface st-surface-solid st-anim-rise absolute left-1/2 top-[calc(100%+8px)] z-30 grid w-56 -translate-x-1/2 gap-0.5 p-1.5">
           {entry.items.map((s) => (
             <li key={s.id} className="group/row flex items-center gap-1">

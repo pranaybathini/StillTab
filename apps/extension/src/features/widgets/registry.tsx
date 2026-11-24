@@ -2,6 +2,8 @@ import { useMemo, type ComponentType } from 'react'
 import {
   Archive,
   Bookmark,
+  Globe,
+  Clock4,
   Calculator,
   KeyRound,
   Scale,
@@ -41,6 +43,8 @@ import { defineFirstParty } from '@/features/widgets/runtime/defineFirstParty'
 import { TasksWidget } from '@/features/widgets/tasks/TasksWidget'
 import { StashWidget } from '@/features/widgets/stash/StashWidget'
 import { BookmarksWidget } from '@/features/widgets/tools/BookmarksWidget'
+import { EmbedWidget } from '@/features/widgets/tools/EmbedWidget'
+import { TimeTrackerWidget } from '@/features/widgets/tools/TimeTrackerWidget'
 import { CalculatorWidget } from '@/features/widgets/tools/CalculatorWidget'
 import { ConverterWidget } from '@/features/widgets/tools/ConverterWidget'
 import { PasswordWidget } from '@/features/widgets/tools/PasswordWidget'
@@ -85,6 +89,8 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     Component: TodoistWidget,
   },
   bookmarks: { id: 'bookmarks', title: 'Bookmarks', description: 'Search and open your bookmarks', icon: Bookmark, Component: BookmarksWidget },
+  timetracker: { id: 'timetracker', title: 'Time tracker', description: 'See where your hours go', icon: Clock4, Component: TimeTrackerWidget },
+  embed: { id: 'embed', title: 'Web page', description: 'Show one web page in a widget', icon: Globe, Component: EmbedWidget },
   calculator: { id: 'calculator', title: 'Calculator', description: 'Quick sums, right on the page', icon: Calculator, Component: CalculatorWidget },
   converter: { id: 'converter', title: 'Converter', description: 'Length, weight, temperature and more', icon: Scale, Component: ConverterWidget },
   password: { id: 'password', title: 'Password', description: 'Generate a strong password, offline', icon: KeyRound, Component: PasswordWidget },

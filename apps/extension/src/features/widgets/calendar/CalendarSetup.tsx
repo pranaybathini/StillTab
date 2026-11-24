@@ -141,7 +141,7 @@ export function CalendarSetup({ onConnect }: { onConnect: (url: string) => Promi
             <li key={s}>{s}</li>
           ))}
         </ol>
-        {tab.note && <p className="text-xs text-fg-subtle">{tab.note}</p>}
+        {tab.note && <p className="break-words text-xs text-fg-subtle">{tab.note}</p>}
       </div>
       <label className="grid gap-1.5">
         <span className="text-sm text-fg">Calendar address (iCal)</span>

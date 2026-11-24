@@ -141,18 +141,46 @@ export const onExternalWorkspaceChange = (cb: () => void): void => {
  * (and out of snapshots). It is loaded once at start so components can read it synchronously.
  */
 let customBg: string | null = null
+
+/** Credit for a saved daily photo, shown bottom left; cleared whenever the custom photo changes. Plain localStorage (prefixed, so Erase all removes it). */
+const CREDIT_KEY = 'stilltab:custom-credit'
+export type PhotoCredit = { text: string; url: string }
+export const customCredit = {
+  get(): PhotoCredit | null {
+    try {
+      const raw = window.localStorage.getItem(CREDIT_KEY)
+      const v = raw ? (JSON.parse(raw) as PhotoCredit) : null
+      return v && typeof v.text === 'string' && typeof v.url === 'string' ? v : null
+    } catch {
+      return null
+    }
+  },
+  set(c: PhotoCredit | null) {
+    try {
+      if (c) window.localStorage.setItem(CREDIT_KEY, JSON.stringify(c))
+      else window.localStorage.removeItem(CREDIT_KEY)
+    } catch {
+      /* storage unavailable: the credit is simply not kept */
+    }
+  },
+}
+
 export const customBackground = {
   async load() {
     customBg = await area.get(CUSTOM_BG_KEY)
   },
   get: () => customBg,
-  async set(dataUrl: string): Promise<boolean> {
+  async set(dataUrl: string, credit: PhotoCredit | null = null): Promise<boolean> {
     const ok = await area.set(CUSTOM_BG_KEY, dataUrl)
-    if (ok) customBg = dataUrl
+    if (ok) {
+      customBg = dataUrl
+      customCredit.set(credit)
+    }
     return ok
   },
   async clear() {
     customBg = null
+    customCredit.set(null)
     await Promise.all([area.remove(CUSTOM_BG_KEY), customVideo.clear().catch(() => undefined)])
   },
 }

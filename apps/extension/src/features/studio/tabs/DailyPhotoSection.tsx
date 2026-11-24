@@ -54,7 +54,7 @@ export function DailyPhotoSection() {
       const p = await latestDailyPhoto()
       if (!p) throw new Error('none')
       const data = await compressImage(new File([p.blob], 'daily.jpg', { type: p.blob.type }))
-      if (!(await customBackground.set(data))) throw new Error('space')
+      if (!(await customBackground.set(data, { text: `Photo: ${p.credit.author}, ${p.credit.licence}`, url: p.credit.pageUrl }))) throw new Error('space')
       set('backgroundId', 'custom')
     } catch (e) {
       setNote((e as Error).message === 'space' ? 'There isn’t enough space on this device to keep that image.' : 'That photo could not be saved.')

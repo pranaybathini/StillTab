@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Background } from '@/features/home/Background'
 import { Clock } from '@/features/home/Clock'
 import { DailyCredit } from '@/features/home/DailyCredit'
+import { customCredit } from '@/shared/platform/storage'
 import { Search } from '@/features/home/Search'
 import { Shortcuts } from '@/features/home/Shortcuts'
 import { Toast } from '@/shared/toast/Toast'
@@ -111,6 +112,7 @@ export default function App() {
   const pinnedFade = cn(chrome, 'transition-[opacity,visibility] duration-300', openWidget && 'invisible pointer-events-none opacity-0')
 
   const creditSide: DockAlign = dock.position === 'bottom' && dock.align === 'left' ? 'right' : 'left'
+  const savedCredit = bg.kind === 'custom' ? customCredit.get() : null
   const credit: ReactNode = (
     <p className="st-canvas-text hidden min-w-0 shrink truncate text-xs text-canvas-subtle sm:block">
       {bg.kind === 'photo' ? (
@@ -121,7 +123,13 @@ export default function App() {
           </a>
         </>
       ) : bg.kind === 'custom' ? (
-        'Your photo'
+        savedCredit ? (
+          <a href={savedCredit.url} target="_blank" rel="noreferrer noopener" className="underline decoration-canvas-line underline-offset-2 hover:text-canvas-muted">
+            {savedCredit.text}
+          </a>
+        ) : (
+          'Your photo'
+        )
       ) : bg.kind === 'daily' ? (
         <DailyCredit />
       ) : null}
