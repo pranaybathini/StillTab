@@ -13,14 +13,13 @@ const ACCENTS: { value: Accent; label: string; dark: string; light: string }[] =
   { value: 'mist', label: 'Mist', dark: '#e6e7e3', light: '#2a302d' },
 ]
 
-/** One click sets the panels, accent, clock font and widget style together; each can still be changed after. */
-const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont: ClockFont; widgetStyle: WidgetStyle; swatch: string }[] = [
+/** One click sets the panels, accent and clock font together; widget style is its own choice and is left alone. */
+const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont: ClockFont; swatch: string }[] = [
   {
     name: 'Calm',
     appearance: 'dark',
     accent: 'lichen',
     clockFont: 'soft',
-    widgetStyle: 'glass',
     swatch: 'linear-gradient(135deg,#2b3a34,#b5cf8f)',
   },
   {
@@ -28,7 +27,6 @@ const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont:
     appearance: 'light',
     accent: 'dune',
     clockFont: 'editorial',
-    widgetStyle: 'solid',
     swatch: 'linear-gradient(135deg,#f4efe4,#85621f)',
   },
   {
@@ -36,7 +34,6 @@ const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont:
     appearance: 'dark',
     accent: 'tide',
     clockFont: 'geometric',
-    widgetStyle: 'clear',
     swatch: 'linear-gradient(135deg,#0b1726,#8ec5d8)',
   },
   {
@@ -44,7 +41,6 @@ const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont:
     appearance: 'dark',
     accent: 'heather',
     clockFont: 'display',
-    widgetStyle: 'tinted',
     swatch: 'linear-gradient(135deg,#2a1f33,#d4a6d6)',
   },
   {
@@ -52,7 +48,6 @@ const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont:
     appearance: 'auto',
     accent: 'mist',
     clockFont: 'mono',
-    widgetStyle: 'solid',
     swatch: 'linear-gradient(135deg,#1c1f1e,#e6e7e3)',
   },
 ]
@@ -88,13 +83,11 @@ export function AppearanceTab() {
   const set = useWorkspace((s) => s.set)
   const widgetStyle = useWorkspace((s) => s.widgetStyle)
   const resolved = useResolvedAppearance()
-  const current = THEMES.find(
-    (t) => t.appearance === appearance && t.accent === accent && t.clockFont === clockFont && t.widgetStyle === widgetStyle,
-  )
+  const current = THEMES.find((t) => t.appearance === appearance && t.accent === accent && t.clockFont === clockFont)
 
   return (
     <>
-      <Section title="Theme" hint="Sets the panels, accent, clock font and widget style together. Fine-tune each below.">
+      <Section title="Theme" hint="Sets the panels, accent and clock font together. Fine-tune each below.">
         <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Theme">
           {THEMES.map((t) => (
             <button
@@ -106,7 +99,6 @@ export function AppearanceTab() {
                 set('appearance', t.appearance)
                 set('accent', t.accent)
                 set('clockFont', t.clockFont)
-                set('widgetStyle', t.widgetStyle)
               }}
               className={cn(
                 'grid justify-items-center gap-2 rounded-[14px] py-3 transition-colors',
