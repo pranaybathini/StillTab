@@ -16,6 +16,8 @@ type CanvasState = {
   unplaced: WidgetId[]
   /** Set once when a drag or resize starts and cleared when it ends (not on every pointer move). */
   active?: ActiveEdit
+  /** Screen whose drop target the dragged widget is over (to send the widget there). */
+  overScreen?: string
   /** Most recently touched widget, drawn on top. */
   raised?: WidgetId
   /** Briefly outlined after its dock icon is clicked, so you can see where it is. */

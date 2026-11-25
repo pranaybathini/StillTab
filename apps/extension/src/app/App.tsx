@@ -14,6 +14,7 @@ import { cn, useIdle, useMediaQuery } from '@stilltab/ui'
 import { useWeatherSync } from '@/features/widgets/weather/useWeatherSync'
 import { Canvas } from '@/features/widgets/shell/Canvas'
 import { ScreenSlide } from '@/features/screens/ScreenSlide'
+import { ScreenDropTargets } from '@/features/screens/ScreenDropTargets'
 import { useScreenNav } from '@/features/screens/useScreenNav'
 import { useBackground, useCanvasInk, useResolvedAppearance } from '@/state/selectors'
 import { useWorkspace } from '@/state/store'
@@ -22,6 +23,7 @@ import { CornerHint, useHotCorners } from '@/features/shell/useHotCorners'
 import { useIdleMode } from '@/features/shell/useIdleMode'
 import { Screensaver } from '@/features/shell/Screensaver'
 import { CommandPalette } from '@/features/palette/CommandPalette'
+import { pruneSites } from '@/features/widgets/tools/embedAccess'
 import { GameRoom } from '@/features/games/GameRoom'
 
 /** A cell of a three-part row: left, centre and right. */
@@ -49,6 +51,13 @@ export default function App() {
   const resumeFocus = useWorkspace((s) => s.resumeFocus)
   const set = useWorkspace((s) => s.set)
   useWeatherSync()
+  // Hand back access for sites no Website widget shows any more (a removed widget, an older backup).
+  useEffect(() => {
+    const used = Object.entries(useWorkspace.getState().widgetData)
+      .filter(([k, d]) => k.startsWith('embed') && d?.unblock === true && typeof d.url === 'string')
+      .map(([, d]) => d.url as string)
+    void pruneSites(used)
+  }, [])
 
   const [studio, setStudio] = useState<StudioTab | null>(null)
   const [openWidget, setOpenWidget] = useState<WidgetId | null>(null)
@@ -251,6 +260,7 @@ export default function App() {
         </div>
       </div>
 
+      {canvasOn && <ScreenDropTargets />}
       {screensaver && <Screensaver />}
       <CornerHint corner={armedCorner} />
       {gamesOpen && <GameRoom onClose={() => setGamesOpen(false)} />}

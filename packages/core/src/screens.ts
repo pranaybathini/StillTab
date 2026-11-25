@@ -120,6 +120,25 @@ export const removeScreen = (s: ScreenState, id: string): ScreenState => {
   }
 }
 
+/**
+ * Moves a widget from the active screen to another one: it leaves this page (and its free position) and is
+ * pinned on the target, which places it afresh. Does nothing for the active screen, an unknown screen, or a
+ * widget that is not pinned here.
+ */
+export const moveWidgetToScreen = (s: ScreenState, id: WidgetId, targetId: string): ScreenState => {
+  if (targetId === s.activeScreenId || !s.screens.some((x) => x.id === targetId) || !pinnedIds(s.pinned).includes(id)) return s
+  const { [id]: _gone, ...placements } = s.placements
+  void _gone
+  return {
+    ...pick(s),
+    pinned: without(s.pinned, (w) => w === id),
+    placements,
+    screens: s.screens.map((x) =>
+      x.id === targetId ? { ...x, pinned: { ...without(x.pinned, (w) => w === id), right: [...x.pinned.right, id] } } : x,
+    ),
+  }
+}
+
 /** Which other screen a widget is pinned on, if any (for "on Screen X" hints). */
 export const screenOfWidget = (s: Pick<ScreenState, 'screens'>, id: WidgetId): { id: string; name: string } | undefined => {
   const hit = s.screens.find((x) => pinnedIds(x.pinned).includes(id))

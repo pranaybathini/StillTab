@@ -2,7 +2,17 @@ import { RotateCcw } from 'lucide-react'
 import { Button } from '@stilltab/ui'
 
 /** Score chips and a New game button, shared by every game. */
-export function GameBar({ stats, onNew, children }: { stats: [string, number | string][]; onNew: () => void; children?: React.ReactNode }) {
+export function GameBar({
+  stats,
+  onNew,
+  newLabel = 'New game',
+  children,
+}: {
+  stats: [string, number | string][]
+  onNew: () => void
+  newLabel?: string
+  children?: React.ReactNode
+}) {
   return (
     <div className="flex w-full max-w-md flex-wrap items-center justify-center gap-2">
       {stats.map(([k, v]) => (
@@ -13,7 +23,7 @@ export function GameBar({ stats, onNew, children }: { stats: [string, number | s
       ))}
       {children}
       <Button variant="secondary" size="sm" icon={<RotateCcw size={14} />} onClick={onNew}>
-        New game
+        {newLabel}
       </Button>
     </div>
   )

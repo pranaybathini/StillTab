@@ -4,6 +4,7 @@ import {
   addScreen,
   MAX_SCREENS,
   moveScreen,
+  moveWidgetToScreen,
   nextScreen,
   normalizeScreens,
   prevScreen,
@@ -270,5 +271,20 @@ describe('per-screen page settings', () => {
     const w = sanitizeWorkspace({ quoteMode: 'off' }, createWorkspace(0))
     expect(w.showQuote).toBe(false)
     expect(w.quoteMode).toBe('daily')
+  })
+})
+
+describe('moveWidgetToScreen', () => {
+  it('takes a widget and its position to another screen', () => {
+    const s = moveWidgetToScreen(three(), 'tasks', 'b')
+    expect(s.pinned.right).toEqual([])
+    expect(s.placements.tasks).toBeUndefined()
+    expect(s.screens.find((x) => x.id === 'b')?.pinned.right).toEqual(['tasks'])
+  })
+  it('ignores the active screen, unknown screens and widgets not pinned here', () => {
+    const s = three()
+    expect(moveWidgetToScreen(s, 'tasks', s.activeScreenId)).toBe(s)
+    expect(moveWidgetToScreen(s, 'tasks', 'nope')).toBe(s)
+    expect(moveWidgetToScreen(s, 'notes', 'b')).toBe(s)
   })
 })

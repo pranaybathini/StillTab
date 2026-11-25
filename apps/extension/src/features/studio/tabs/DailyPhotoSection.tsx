@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { CalendarDays, Download, RefreshCw, Trash2 } from 'lucide-react'
-import { localDay } from '@stilltab/core'
 import { Button } from '@stilltab/ui'
 import { DAILY_BACKGROUND, DEFAULT_BACKGROUND_ID } from '@/data/backgrounds'
 import { compressImage } from '@/shared/platform/image'
-import { clearDailyPhotos, latestDailyPhoto, notifyDailyPhotoChange, refreshDailyNow, skipDailyPhoto } from '@/shared/platform/dailyPhoto'
+import { clearDailyPhotos, latestDailyPhoto, notifyDailyPhotoChange, skipDailyPhoto } from '@/shared/platform/dailyPhoto'
 import { customBackground } from '@/shared/platform/storage'
 import { useDailyPhoto } from '@/state/dailyPhoto'
 import { useWorkspace } from '@/state/store'
@@ -17,8 +16,8 @@ import { Section } from '../Section'
 export function DailyPhotoSection() {
   const active = useWorkspace((s) => s.backgroundId === DAILY_BACKGROUND.id)
   const set = useWorkspace((s) => s.set)
-  const { credit, day } = useDailyPhoto(active)
-  const [busy, setBusy] = useState<null | 'now' | 'skip' | 'save'>(null)
+  const { credit } = useDailyPhoto(active)
+  const [busy, setBusy] = useState<null | 'skip' | 'save'>(null)
   const [note, setNote] = useState<string>()
 
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
@@ -26,21 +25,6 @@ export function DailyPhotoSection() {
   const turnOn = () => {
     setNote(undefined)
     set('backgroundId', DAILY_BACKGROUND.id)
-  }
-
-  const useNow = async () => {
-    setBusy('now')
-    setNote(undefined)
-    const r = await refreshDailyNow({ force: !credit || day !== localDay(new Date()) })
-    notifyDailyPhotoChange()
-    setNote(
-      r.status === 'failed'
-        ? 'Couldn’t get a new photo just now. The last one stays. Stilltab will try again later.'
-        : offline
-          ? 'You’re offline. Showing the last photo.'
-          : undefined,
-    )
-    setBusy(null)
   }
 
   const skip = async () => {
@@ -85,15 +69,7 @@ export function DailyPhotoSection() {
           Turn on
         </Button>
       ) : (
-        <div className="grid grid-cols-[1fr_1fr_1.4fr_auto] gap-1 rounded-control bg-surface-sunken p-1">
-          <button
-            type="button"
-            className="flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-field px-2 text-sm text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40"
-            onClick={useNow}
-            disabled={busy !== null}
-          >
-            <CalendarDays size={14} aria-hidden /> <span className="truncate">{busy === 'now' ? '…' : 'Today'}</span>
-          </button>
+        <div className="grid grid-cols-[1fr_1.4fr_auto] gap-1 rounded-control bg-surface-sunken p-1">
           <button
             type="button"
             className="flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-field px-2 text-sm text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40"

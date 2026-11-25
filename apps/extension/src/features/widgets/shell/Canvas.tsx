@@ -3,6 +3,7 @@ import { RotateCcw } from 'lucide-react'
 import {
   allPinned,
   autoPlace,
+  findClearSpot,
   DEFAULT_WIDGET_WIDTH,
   inflate,
   intersects,
@@ -136,8 +137,15 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
           none.push(id)
           continue
         }
-        out[id] = rect
-        taken.push(rect)
+        // Never stack widgets: slide it to the nearest free spot, or hand it to the dock when the page is full.
+        const crowded = taken.some((t) => intersects(rect, t))
+        const clear = crowded ? findClearSpot(rect, zones, taken, size) : rect
+        if (!clear) {
+          none.push(id)
+          continue
+        }
+        out[id] = clear
+        taken.push(clear)
       }
     }
     return { layout: out, unplaced: none }

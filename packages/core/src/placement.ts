@@ -315,6 +315,16 @@ export const autoPlace = (size: Size, hard: readonly Rect[], soft: readonly Rect
   return best ?? resolveRect({ x: maxX, y: 0, ...size }, hard, canvas)
 }
 
+/**
+ * A spot for `r` clear of the hard zones AND every other widget, as near to `r` as possible; null when the
+ * canvas has no such room (a crowded or small window). Widgets never end up stacked on each other.
+ */
+export const findClearSpot = (r: Rect, hard: readonly Rect[], soft: readonly Rect[], canvas: Size): Rect | null => {
+  const rect = resolveRect(r, hard, canvas, soft, Infinity)
+  const bad = [...hard.map((z) => inflate(z, ZONE_MARGIN)), ...soft]
+  return bad.some((z) => overlapArea(rect, z) > 16) ? null : rect
+}
+
 export const ARRANGE_GAP = 16
 
 /**

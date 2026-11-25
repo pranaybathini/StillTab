@@ -2,12 +2,14 @@ import {
   activateScreen,
   addScreen,
   moveScreen,
+  moveWidgetToScreen,
   nextScreen,
   prevScreen,
   removeScreen,
   renameScreen,
   uid,
   type ScreenState,
+  type WidgetId,
 } from '@stilltab/core'
 import { useWorkspace } from '@/state/store'
 import { directionTo, withScreenTransition } from './screenTransition'
@@ -27,6 +29,8 @@ export const screenActions = {
   activate: (id: string) => void withScreenTransition(directionTo(id), () => apply((s) => activateScreen(s, id))),
   remove: (id: string) => apply((s) => removeScreen(s, id)),
   rename: (id: string, name: string) => apply((s) => renameScreen(s, id, name)),
+  /** Sends a widget on this screen to another one. */
+  sendWidget: (id: WidgetId, screenId: string) => apply((s) => moveWidgetToScreen(s, id, screenId)),
   move: (id: string, dir: -1 | 1) => apply((s) => moveScreen(s, id, dir)),
   /** Step to the neighbouring screen; does nothing at either end. */
   step: (dir: -1 | 1) => {

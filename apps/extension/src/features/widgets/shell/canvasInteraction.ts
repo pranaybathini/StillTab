@@ -15,6 +15,7 @@ import {
 import { useWorkspace } from '@/state/store'
 import { useCanvas } from './canvasStore'
 import { minSizeOf } from '@/features/widgets/registry'
+import { screenActions } from '@/features/screens/screenActions'
 
 /**
  * Moving and resizing widgets on the canvas.
@@ -120,7 +121,10 @@ export const canvasGrip = (id: WidgetId) => ({
     const { size, zones } = useCanvas.getState()
     const { hard, soft } = obstacles(id)
     let pos = start
-    useCanvas.setState({ raised: id, active: { id, mode: 'move', rect: start } })
+    const x0 = e.clientX
+    const y0 = e.clientY
+    let overScreen: string | undefined
+    useCanvas.setState({ raised: id, active: { id, mode: 'move', rect: start }, overScreen: undefined })
     el.style.willChange = 'transform'
     track(
       e,
@@ -131,13 +135,29 @@ export const canvasGrip = (id: WidgetId) => ({
         // Hint that this spot is not allowed: the widget will glide out of the focus area when dropped.
         const blocked = zones.some((z) => intersects(pos, inflate(z, ZONE_MARGIN)))
         el.style.opacity = blocked ? '0.6' : ''
+        // Over a screen's drop target (shown while dragging when there is more than one screen)?
+        const hit = document.elementFromPoint(x0 + dx, y0 + dy)?.closest<HTMLElement>('[data-screen-drop]')?.dataset.screenDrop
+        if (hit !== overScreen) {
+          overScreen = hit
+          useCanvas.setState({ overScreen: hit })
+        }
       },
       (moved, cancelled) => {
         const finish = () => {
           resetStyles(el)
-          useCanvas.setState({ active: undefined })
+          useCanvas.setState({ active: undefined, overScreen: undefined })
         }
         if (!moved) return finish()
+        if (overScreen && !cancelled) {
+          el.style.transition = 'transform 160ms ease-in, opacity 160ms'
+          el.style.opacity = '0'
+          el.style.transform += ' scale(0.8)'
+          const target = overScreen
+          return void window.setTimeout(() => {
+            screenActions.sendWidget(id, target)
+            finish()
+          }, 170)
+        }
         const target = cancelled ? start : resolveDrop(pos, hard, size, soft)
         settle(el, [target.x - start.x, target.y - start.y], () => {
           if (!cancelled) commit(id, target, autoHeight)

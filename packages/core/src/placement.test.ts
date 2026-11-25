@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  findClearSpot,
   arrangeRects,
   autoPlace,
   avoidZone,
@@ -529,7 +530,15 @@ describe('placement for crowded pages and widget minimums', () => {
   it('finds a free spot away from the edges', async () => {
     const { autoPlace } = await import('./placement')
     const canvas = { w: 1200, h: 400 }
-    const r = autoPlace({ w: 200, h: 200 }, [], [{ x: 0, y: 0, w: 300, h: 400 }, { x: 900, y: 0, w: 300, h: 400 }], canvas)
+    const r = autoPlace(
+      { w: 200, h: 200 },
+      [],
+      [
+        { x: 0, y: 0, w: 300, h: 400 },
+        { x: 900, y: 0, w: 300, h: 400 },
+      ],
+      canvas,
+    )
     expect(r.x).toBeGreaterThanOrEqual(316)
     expect(r.x + r.w).toBeLessThanOrEqual(884)
   })
@@ -537,5 +546,16 @@ describe('placement for crowded pages and widget minimums', () => {
     const { resizeRectFrom } = await import('./placement')
     const r = resizeRectFrom('se', { x: 0, y: 0, w: 320, h: 450 }, { dx: -300, dy: -300 }, [], { w: 1200, h: 800 }, { w: 260, h: 420 })
     expect([r.w, r.h]).toEqual([260, 420])
+  })
+})
+
+describe('findClearSpot', () => {
+  const canvas = { w: 1000, h: 600 }
+  it('moves a widget off another one, or says there is no room', () => {
+    const other = { x: 600, y: 0, w: 380, h: 580 }
+    const spot = findClearSpot({ x: 620, y: 20, w: 300, h: 200 }, [], [other], canvas)
+    expect(spot).not.toBeNull()
+    expect(spot && intersects(spot, other)).toBe(false)
+    expect(findClearSpot({ x: 0, y: 0, w: 900, h: 590 }, [], [other], canvas)).toBeNull()
   })
 })
