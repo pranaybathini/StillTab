@@ -22,3 +22,14 @@ export const hostOf = (url: string): string => {
     return url
   }
 }
+
+/** True only for http(s) links: anything stored or imported is checked with this before it becomes an href. */
+export const isWebUrl = (url: unknown): url is string => {
+  if (typeof url !== 'string') return false
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' || u.protocol === 'http:'
+  } catch {
+    return false
+  }
+}

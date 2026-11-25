@@ -78,3 +78,18 @@ describe('breathing sound settings', () => {
     expect(clean({ breathe: 'x' }).breathe).toEqual({ sound: 'off', volume: 0.5 })
   })
 })
+
+describe('shortcut links', () => {
+  it('drops shortcuts whose link is not http(s)', () => {
+    const d = createWorkspace()
+    const bad = ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'chrome://settings']
+    const ws = sanitizeWorkspace(
+      {
+        ...d,
+        shortcuts: [{ id: 'ok', title: 'Ok', url: 'https://example.com/' }, ...bad.map((url, i) => ({ id: `b${i}`, title: 'x', url }))],
+      },
+      d,
+    )
+    expect(ws.shortcuts.map((s) => s.id)).toEqual(['ok'])
+  })
+})

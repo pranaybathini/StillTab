@@ -1,3 +1,5 @@
+import { ProBadge } from '@/features/account/ProBadge'
+import { isProOnly } from '@stilltab/core'
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -323,7 +325,10 @@ function GameTile({ game: g, wide, onPlay }: { game: Game; wide: boolean; onPlay
             <g.icon size={22} strokeWidth={1.8} />
           </span>
           <span className="grid gap-0.5">
-            <span className="text-lg font-semibold text-fg">{g.name}</span>
+            <span className="flex items-center gap-2 text-lg font-semibold text-fg">
+              {g.name}
+              {isProOnly('game', g.id) && <ProBadge />}
+            </span>
             <span className="text-sm text-fg-muted">{g.blurb}</span>
             {b !== undefined && g.best && <span className="pt-1 text-xs text-fg-subtle tabular-nums">{g.best[1](b)}</span>}
           </span>

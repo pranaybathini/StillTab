@@ -150,7 +150,7 @@ export const customCredit = {
     try {
       const raw = window.localStorage.getItem(CREDIT_KEY)
       const v = raw ? (JSON.parse(raw) as PhotoCredit) : null
-      return v && typeof v.text === 'string' && typeof v.url === 'string' ? v : null
+      return v && typeof v.text === 'string' && typeof v.url === 'string' && /^https:\/\//i.test(v.url) ? v : null
     } catch {
       return null
     }

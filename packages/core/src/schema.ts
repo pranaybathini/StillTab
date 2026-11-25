@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { SIZE_LIMITS, type Placements } from './placement'
 import { isWidgetId } from './widgets'
+import { isWebUrl } from './url'
 import { pruneToCatalogue, sanitizeCustomWidgets } from './customWidgets'
 import { sanitizeCss } from './css'
 import { cleanNotifyMessage } from './notificationCopy'
@@ -46,7 +47,8 @@ const unique = <T>(xs: T[]) => [...new Set(xs)]
 const shortcut = z.looseObject({
   id: z.string().min(1),
   title: z.string(),
-  url: z.string(),
+  // Only web links: a backup cannot smuggle in javascript:, data: or file: shortcuts.
+  url: z.string().refine(isWebUrl),
   monogram: z.string().optional().catch(undefined),
   icon: z.string().optional().catch(undefined),
   folder: z

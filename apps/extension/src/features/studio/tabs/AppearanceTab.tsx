@@ -1,5 +1,7 @@
+import { ProBadge } from '@/features/account/ProBadge'
 import { Check } from 'lucide-react'
 import type { Accent, AnalogHands, AnalogStyle, Appearance, ClockFace, ClockFont, QuoteMode, WidgetStyle } from '@stilltab/core'
+import { isProOnly } from '@stilltab/core'
 import { cn, Segmented, Switch } from '@stilltab/ui'
 import { useResolvedAppearance } from '@/state/selectors'
 import { useWorkspace } from '@/state/store'
@@ -113,6 +115,7 @@ export function AppearanceTab() {
                 style={{ background: t.swatch }}
               />
               <span className={cn('text-xs', current === t ? 'text-fg' : 'text-fg-muted')}>{t.name}</span>
+              {isProOnly('theme', t.name) && <ProBadge />}
             </button>
           ))}
         </div>
