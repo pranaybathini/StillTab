@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Figtree, Fraunces } from 'next/font/google'
+import { Figtree } from 'next/font/google'
 import { Nav } from '@/components/Nav'
 import { Footer } from '@/components/Footer'
 import { site } from '@/lib/site'
 import './globals.css'
 
-// Figtree for text and Fraunces for display: the same pair the extension uses, so the site and the product match.
+// Figtree, the extension's own text face, for everything: one modern sans family.
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' })
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', axes: ['opsz'] })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -20,14 +19,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0d1210' },
-    { media: '(prefers-color-scheme: light)', color: '#f2f4ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0d0c' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f7f5' },
   ],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${figtree.variable} ${fraunces.variable}`}>
+    <html lang="en" className={figtree.variable}>
       <body className="min-h-[100dvh] bg-bg text-fg">
         <a
           href="#main"
@@ -36,7 +35,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Nav />
-        <main id="main">{children}</main>
+        <main id="main" className="pt-16">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>
