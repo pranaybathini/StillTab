@@ -186,3 +186,12 @@ export const normalizeScreens = <T extends ScreenState>(ws: T): T => {
   })
   return { ...ws, screens, screenOrder: [...order, ...ids.filter((id) => !order.includes(id))] }
 }
+
+/**
+ * The widgets the dock shows on the active screen: everything enabled except weather (it lives in the top bar)
+ * and widgets that belong to another screen. Those appear in that screen's dock instead.
+ */
+export const dockWidgets = (s: Pick<Workspace, 'enabled' | 'screens'>): WidgetId[] => {
+  const elsewhere = new Set<WidgetId>(s.screens.flatMap((x) => pinnedIds(x.pinned)))
+  return s.enabled.filter((id) => id !== 'weather' && !elsewhere.has(id))
+}

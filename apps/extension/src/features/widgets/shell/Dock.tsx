@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
 import { LayoutGrid, Plus, Search, Gamepad2, Settings2 } from 'lucide-react'
-import { allPinned, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
+import { allPinned, dockWidgets, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { useCanvas } from './canvasStore'
@@ -75,9 +75,11 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   const unplaced = useCanvas((s) => s.unplaced)
   const pinnedIds = allPinned(pinned)
   const enablePin = useWorkspace((s) => s.enablePin)
-  // Every widget that is on has an icon here (weather lives in the top bar). On a wide screen a click puts it
-  // on the page, or points to it there; on a narrow one it opens as a sheet.
-  const items = enabled.filter((id) => id !== 'weather')
+  const screens = useWorkspace((s) => s.screens)
+  // Every widget on this screen, or on none, has an icon here (weather lives in the top bar; widgets on another
+  // screen show in that screen's dock). On a wide screen a click puts it on the page, or points to it there; on a
+  // narrow one it opens as a sheet.
+  const items = dockWidgets({ enabled, screens })
   const onPage = (id: WidgetId) => pinnedVisible && pinnedIds.includes(id) && !unplaced.includes(id)
   const activate = (id: WidgetId) => {
     setPicker(false)

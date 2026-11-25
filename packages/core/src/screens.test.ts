@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   activateScreen,
+  dockWidgets,
   addScreen,
   MAX_SCREENS,
   moveScreen,
@@ -18,6 +19,7 @@ import {
 } from './screens'
 import { createWorkspace } from './workspace'
 import { sanitizeWorkspace } from './schema'
+import type { Workspace } from './types'
 
 const base = (): ScreenState => {
   const w = createWorkspace(0)
@@ -286,5 +288,12 @@ describe('moveWidgetToScreen', () => {
     expect(moveWidgetToScreen(s, 'tasks', s.activeScreenId)).toBe(s)
     expect(moveWidgetToScreen(s, 'tasks', 'nope')).toBe(s)
     expect(moveWidgetToScreen(s, 'notes', 'b')).toBe(s)
+  })
+})
+
+describe('dockWidgets', () => {
+  it('leaves out weather and widgets pinned on another screen', () => {
+    const screens = [{ id: 'work', name: 'Work', pinned: { left: ['notes'], right: [] }, placements: {} }] as Workspace['screens']
+    expect(dockWidgets({ enabled: ['tasks', 'notes', 'weather', 'focus'], screens })).toEqual(['tasks', 'focus'])
   })
 })
