@@ -3,12 +3,10 @@ import Link from 'next/link'
 import { ArrowRight, CloudSlash, DownloadSimple, LockSimple } from '@phosphor-icons/react/dist/ssr'
 import { PRICES } from '@stilltab/core'
 import { AddToChrome } from '@/components/AddToChrome'
-import { MarkCell } from '@/components/MarkCell'
+import { AdvantageTable } from '@/components/AdvantageTable'
 import { Reveal } from '@/components/Reveal'
-import { COMPETITORS, ROWS, STILLTAB } from '@/lib/competitors'
+import { HIGHLIGHTS } from '@/lib/advantages'
 import { formatPrice } from '@/lib/site'
-
-const TEASER_ROWS = ROWS.filter((r) => ['noAccount', 'local', 'layout', 'games', 'websites'].includes(r.id))
 
 const WIDGETS = [
   'Tasks',
@@ -50,7 +48,7 @@ export default function Home() {
               href="/compare"
               className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
             >
-              How it compares <ArrowRight size={16} aria-hidden />
+              What makes it different <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
           <p className="text-sm text-fg-subtle">Free forever for the essentials. No account, no tracking.</p>
@@ -174,49 +172,18 @@ export default function Home() {
       {/* Comparison teaser. */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="max-w-[18ch] font-display text-4xl leading-tight tracking-tight md:text-5xl">How it sits beside the others</h2>
+          <h2 className="max-w-[18ch] font-display text-4xl leading-tight tracking-tight md:text-5xl">
+            What you won’t find in most new tabs
+          </h2>
           <Link
             href="/compare"
             className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 px-5 text-sm font-medium hover:bg-surface"
           >
-            Full comparison <ArrowRight size={15} aria-hidden />
+            See everything <ArrowRight size={15} aria-hidden />
           </Link>
         </Reveal>
-        <Reveal className="overflow-x-auto rounded-3xl ring-1 ring-line">
-          <table className="w-full min-w-[720px] text-left">
-            <thead className="bg-surface text-sm">
-              <tr>
-                <th scope="col" className="p-4 font-medium text-fg-muted">
-                  Feature
-                </th>
-                <th scope="col" className="p-4 font-semibold text-accent">
-                  Stilltab
-                </th>
-                {COMPETITORS.map((c) => (
-                  <th key={c.id} scope="col" className="p-4 font-medium">
-                    {c.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {TEASER_ROWS.map((r) => (
-                <tr key={r.id}>
-                  <th scope="row" className="p-4 font-normal text-fg-muted">
-                    {r.label}
-                  </th>
-                  <td className="bg-accent-soft p-4">
-                    <MarkCell mark={STILLTAB[r.id]} />
-                  </td>
-                  {COMPETITORS.map((c) => (
-                    <td key={c.id} className="p-4">
-                      <MarkCell mark={c.rows[r.id]} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Reveal>
+          <AdvantageTable groups={[{ items: HIGHLIGHTS }]} />
         </Reveal>
       </section>
 

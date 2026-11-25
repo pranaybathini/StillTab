@@ -22,4 +22,4 @@ Everything works without keys: account, sign-in and checkout show "opens soon" n
 
 ## Fill before launch
 
-`NEXT_PUBLIC_PUBLISHER` (legal name), `NEXT_PUBLIC_SUPPORT_EMAIL`, `[JURISDICTION]` in `src/app/terms/page.tsx`, the store URL, and recheck `src/lib/competitors.ts` (dated comparison).
+`NEXT_PUBLIC_PUBLISHER` (legal name), `NEXT_PUBLIC_SUPPORT_EMAIL`, `[JURISDICTION]` in `src/app/terms/page.tsx`, the store URL. Keep `src/lib/advantages.ts` true to the current extension.

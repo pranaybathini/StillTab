@@ -3,9 +3,7 @@ import { planFor, type Plan } from './entitlement'
 import { supabaseAdmin } from './supabase/admin'
 
 /** The user's plan, computed from what Paddle's webhooks recorded. */
-export async function planOf(
-  userId: string,
-): Promise<{
+export async function planOf(userId: string): Promise<{
   plan: Plan
   subscription?: { id: string; status: string; current_period_end: string | null; scheduled_change: string | null; price_id: string | null }
 }> {

@@ -53,9 +53,7 @@ export function Footer() {
           </div>
         ))}
       </div>
-      <p className="mx-auto max-w-7xl px-4 pb-10 text-xs text-fg-subtle sm:px-6">
-        Chrome is a trademark of Google LLC. Other product names are trademarks of their owners and are used only to compare.
-      </p>
+      <p className="mx-auto max-w-7xl px-4 pb-10 text-xs text-fg-subtle sm:px-6">Chrome is a trademark of Google LLC.</p>
     </footer>
   )
 }
