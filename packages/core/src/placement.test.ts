@@ -524,3 +524,18 @@ describe('focus area as a hard zone', () => {
     for (const r of Object.values(out)) expect(intersects(r, zone)).toBe(false)
   })
 })
+
+describe('placement for crowded pages and widget minimums', () => {
+  it('finds a free spot away from the edges', async () => {
+    const { autoPlace } = await import('./placement')
+    const canvas = { w: 1200, h: 400 }
+    const r = autoPlace({ w: 200, h: 200 }, [], [{ x: 0, y: 0, w: 300, h: 400 }, { x: 900, y: 0, w: 300, h: 400 }], canvas)
+    expect(r.x).toBeGreaterThanOrEqual(316)
+    expect(r.x + r.w).toBeLessThanOrEqual(884)
+  })
+  it('keeps a widget at least its own minimum size', async () => {
+    const { resizeRectFrom } = await import('./placement')
+    const r = resizeRectFrom('se', { x: 0, y: 0, w: 320, h: 450 }, { dx: -300, dy: -300 }, [], { w: 1200, h: 800 }, { w: 260, h: 420 })
+    expect([r.w, r.h]).toEqual([260, 420])
+  })
+})

@@ -13,13 +13,19 @@ const paints = (cs: CSSStyleDeclaration) =>
  * Rectangles are viewport-relative (like getBoundingClientRect).
  */
 export function contentBounds(root: HTMLElement): DOMRect | Rect {
+  return visibleBounds(root) ?? root.getBoundingClientRect()
+}
+
+/** Like `contentBounds`, but null when nothing visible is inside (an empty top bar, a screen with the clock off). */
+export function visibleBounds(root: HTMLElement): Rect | null {
   let l = Infinity
   let t = Infinity
   let r = -Infinity
   let b = -Infinity
   const add = (el: Element) => {
     const box = el.getBoundingClientRect()
-    if (box.width <= 0 || box.height <= 0) return
+    // Screen-reader-only text is 1px: it is not something a widget could cover.
+    if (box.width <= 2 || box.height <= 2) return
     l = Math.min(l, box.left)
     t = Math.min(t, box.top)
     r = Math.max(r, box.right)
@@ -29,6 +35,6 @@ export function contentBounds(root: HTMLElement): DOMRect | Rect {
     if (el.closest('[aria-hidden="true"]') && !el.matches('svg, svg *')) continue
     if (el.childElementCount === 0 || paints(getComputedStyle(el))) add(el)
   }
-  if (!Number.isFinite(l)) return root.getBoundingClientRect()
+  if (!Number.isFinite(l)) return null
   return { x: l, y: t, w: r - l, h: b - t }
 }

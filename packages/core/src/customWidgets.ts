@@ -1,6 +1,6 @@
 import { parseWidgetDefinition, type WidgetDefinition } from './widgetDefinition'
 import { clearWidgetData } from './widgetData'
-import { isCustomWidgetId, isFirstPartyId } from './widgets'
+import { isCustomWidgetId, isFirstPartyId, isInstanceId } from './widgets'
 import type { WidgetId, Workspace } from './types'
 
 /**
@@ -222,7 +222,7 @@ export type CustomSlice = Pick<Workspace, 'customWidgets' | 'enabled' | 'pinned'
 /** Removes ids that no longer exist (deleted custom widgets) from every list that names a widget. */
 export const pruneToCatalogue = <T extends CustomSlice>(w: T): T => {
   const alive = new Set(w.customWidgets.map((d) => d.id))
-  const known = (id: string) => isFirstPartyId(id) || alive.has(id)
+  const known = (id: string) => isFirstPartyId(id) || isInstanceId(id) || alive.has(id)
   const keep = (ids: WidgetId[]) => ids.filter(known)
   let widgetData = w.widgetData
   for (const id of Object.keys(widgetData)) if (isCustomWidgetId(id) && !alive.has(id)) widgetData = clearWidgetData(widgetData, id)

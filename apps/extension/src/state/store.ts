@@ -12,6 +12,12 @@ import {
   allPinned,
   placePinned,
   prunePlacements,
+  enableAndPin,
+  isInstanceId,
+  makeInstanceId,
+  clearWidgetData,
+  writeWidgetData,
+  type MultiWidgetId,
   reconcileScreens,
   type Placement,
   nudgePinned,
@@ -46,6 +52,10 @@ type Actions = {
   // widgets
   toggleWidget: (id: WidgetId) => void
   togglePinned: (id: WidgetId) => void
+  /** Turns a widget on and pins it to the page (the picker and dock click). */
+  enablePin: (id: WidgetId) => void
+  /** Adds another copy of a widget that can appear more than once, pinned; `data` seeds its bucket. Returns its id. */
+  addCopy: (base: MultiWidgetId, data?: Record<string, unknown>) => WidgetId
   placePinned: (id: WidgetId, side: PinSide, index: number) => void
   /** Free placement on the canvas; `clearPlacement` returns the widget to its column. */
   setPlacement: (id: WidgetId, p: Placement) => void
@@ -85,7 +95,22 @@ export const useWorkspace = create<Workspace & Actions>()(
       reset: () => set(createWorkspace()),
       replaceWorkspace: (w) => set(w),
 
-      toggleWidget: (id) => set((s) => withPlacementsPruned(s, toggleEnabled(s, id))),
+      toggleWidget: (id) =>
+        set((s) => {
+          const next = withPlacementsPruned(s, toggleEnabled(s, id))
+          // A copy exists only while it is on: turning it off removes it and its data.
+          return isInstanceId(id) && !next.enabled.includes(id) ? { ...next, widgetData: clearWidgetData(s.widgetData, id) } : next
+        }),
+      enablePin: (id) => set((s) => withPlacementsPruned(s, enableAndPin(s, id))),
+      addCopy: (base, data) => {
+        const id = makeInstanceId(base, uid())
+        set((s) => {
+          let widgetData = s.widgetData
+          for (const [k, v] of Object.entries(data ?? {})) widgetData = writeWidgetData(widgetData, id, k, v)
+          return { ...withPlacementsPruned(s, enableAndPin(s, id)), widgetData }
+        })
+        return id
+      },
       togglePinned: (id) => set((s) => withPlacementsPruned(s, togglePinned(s, id))),
       setPlacement: (id, p) => set((s) => ({ placements: { ...s.placements, [id]: p } })),
       clearPlacement: (id) => set((s) => ({ placements: Object.fromEntries(Object.entries(s.placements).filter(([k]) => k !== id)) })),

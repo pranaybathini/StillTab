@@ -17,7 +17,7 @@ import { Section } from '../Section'
 const LAYOUTS: { value: Layout; label: string; description: string }[] = [
   { value: 'centered', label: 'Centred', description: 'Everything in one calm column' },
   { value: 'anchored', label: 'Anchored', description: 'Set low and left, the photo leads' },
-  { value: 'quiet', label: 'Quiet', description: 'Just the time until you move' },
+  { value: 'quiet', label: 'Quiet', description: 'Opens with only the time and the photo; move the pointer to bring the rest back' },
 ]
 
 const CORNER_LABELS: Record<Corner, string> = {
@@ -58,7 +58,7 @@ function LayoutPreview({ layout }: { layout: Layout }) {
           ))}
         </>
       )}
-      {layout === 'quiet' && <rect x="28" y="20" width="24" height="9" rx="2" fill="var(--st-fg-muted)" />}
+      {layout === 'quiet' && <rect x="31" y="21" width="18" height="7" rx="2" fill="var(--st-fg-subtle)" opacity="0.8" />}
     </svg>
   )
 }
@@ -99,6 +99,12 @@ export function LayoutTab() {
           <Switch label="Shortcuts" checked={s.showShortcuts} onChange={(v) => s.set('showShortcuts', v)} />
           <Switch label="Quote" checked={s.showQuote} onChange={(v) => s.set('showQuote', v)} />
           {s.showQuote && <Switch label="Quote author" checked={s.showAuthor} onChange={(v) => s.set('showAuthor', v)} />}
+          <Switch
+            label="Keep widgets clear of the clock"
+            description="Off: widgets can go anywhere, even over the clock, search and shortcuts"
+            checked={s.keepClockClear}
+            onChange={(v) => s.set('keepClockClear', v)}
+          />
         </div>
         <TextField
           label="Your name"

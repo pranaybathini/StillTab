@@ -1,12 +1,12 @@
 import type { SoundId } from '@stilltab/core'
 
 /**
- * Ambient soundscapes, synthesised with the Web Audio API.
+ * Ambient soundscapes through the Web Audio API.
  *
- * Generating sound (rather than shipping recordings) keeps the extension
- * small, works offline and avoids audio licensing. Each scape is a few
- * layers of shaped noise plus occasional random events (drops, crackles,
- * passing cars). Swap in licensed recordings later behind the same API.
+ * Rain, river, ocean, fire and city are real recordings shipped with the extension (`public/sounds/<id>.mp3`,
+ * Mixkit Sound Effects Free License), cut into seamless loops (the tail crossfaded into the head), so they
+ * work offline and nothing is fetched from the network. If a file cannot be loaded the synthesised scape
+ * below plays instead. White noise is generated.
  */
 
 type Scape = { stop: () => void }
@@ -146,7 +146,7 @@ const burst = (
   src.stop(t + opts.attack + opts.decay + 0.05)
 }
 
-const builders: Record<SoundId, (c: AudioContext, out: AudioNode) => Scape> = {
+const synth: Record<SoundId, (c: AudioContext, out: AudioNode) => Scape> = {
   white: (c, out) => {
     const n = noise(c, 'white')
     chain(n, filter(c, 'lowpass', 8000), gain(c, 0.32), out)
@@ -280,6 +280,51 @@ const builders: Record<SoundId, (c: AudioContext, out: AudioNode) => Scape> = {
     return { stop: () => (hum.stop(), air.stop(), drift.stop(), cars(), horns()) }
   },
 }
+
+const RECORDED: ReadonlySet<SoundId> = new Set(['rain', 'river', 'ocean', 'fire', 'city'])
+const decoded = new Map<SoundId, Promise<AudioBuffer>>()
+const loadRecording = (c: AudioContext, id: SoundId) => {
+  let hit = decoded.get(id)
+  if (!hit) {
+    hit = fetch(`/sounds/${id}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => c.decodeAudioData(b))
+    // A failed load is retried next time rather than cached.
+    hit.catch(() => decoded.delete(id))
+    decoded.set(id, hit)
+  }
+  return hit
+}
+
+/** A recorded loop; falls back to the synthesised scape if the file will not load. */
+const recorded = (id: SoundId) => (c: AudioContext, out: AudioNode): Scape => {
+  let stopped = false
+  let inner: Scape | null = null
+  loadRecording(c, id).then(
+    (buffer) => {
+      if (stopped) return
+      const src = c.createBufferSource()
+      src.buffer = buffer
+      src.loop = true
+      src.connect(out)
+      src.start()
+      inner = { stop: () => (src.stop(), src.disconnect()) }
+    },
+    () => {
+      if (!stopped) inner = synth[id](c, out)
+    },
+  )
+  return {
+    stop: () => {
+      stopped = true
+      inner?.stop()
+    },
+  }
+}
+
+const builders: Record<SoundId, (c: AudioContext, out: AudioNode) => Scape> = Object.fromEntries(
+  (Object.keys(synth) as SoundId[]).map((id) => [id, RECORDED.has(id) ? recorded(id) : synth[id]]),
+) as Record<SoundId, (c: AudioContext, out: AudioNode) => Scape>
 
 let volume = 0.6
 const curve = (v: number) => v * v * 0.9 // perceptual-ish

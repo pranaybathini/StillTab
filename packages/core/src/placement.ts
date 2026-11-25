@@ -221,14 +221,16 @@ export const resizeRectFrom = (
   delta: { dx: number; dy: number },
   zones: readonly Rect[],
   canvas: Size,
+  /** The widget's own smallest size (a calculator needs room for its keys); defaults to the shared limits. */
+  min?: Partial<Size>,
 ): Rect => {
   const west = handle.includes('w')
   const east = handle.includes('e')
   const north = handle.includes('n')
   const south = handle.includes('s')
   const inflated = zones.map((z) => inflate(z, ZONE_MARGIN)).filter((z) => !intersects(start, z))
-  const lenX: [number, number] = [Math.min(SIZE_LIMITS.minW, canvas.w), maxWidth(canvas)]
-  const lenY: [number, number] = [Math.min(SIZE_LIMITS.minH, canvas.h), canvas.h]
+  const lenX: [number, number] = [Math.min(Math.max(SIZE_LIMITS.minW, min?.w ?? 0), canvas.w), maxWidth(canvas)]
+  const lenY: [number, number] = [Math.min(Math.max(SIZE_LIMITS.minH, min?.h ?? 0), canvas.h), canvas.h]
 
   // Bounds along each axis from the zones that share the widget's row (for x) or column (for y).
   const boundsX: [number, number] = [0, canvas.w]
@@ -279,26 +281,40 @@ export const prunePlacements = (placements: Placements, onPage: readonly WidgetI
 const clearOf = (c: Rect, blocked: readonly Rect[], canvas: Size) =>
   c.x >= 0 && c.y >= 0 && c.x + c.w <= canvas.w && c.y + c.h <= canvas.h && !blocked.some((z) => intersects(c, z))
 
+/** Area two rectangles share. */
+const overlapArea = (a: Rect, b: Rect) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+
 /**
- * Default spot for a widget that has not been placed yet: the first free
- * place scanning down the right edge, then down the left edge, clear of the
- * hard zones (focus area) and the soft ones (other widgets). The user can
- * then drag it anywhere; this only decides where it starts.
+ * Default spot for a widget that has not been placed yet: the first free place down the right edge, then
+ * the left edge, then anywhere else on the page (right to left), clear of the hard zones (focus area) and the
+ * soft ones (other widgets). When nothing is free it takes the spot clear of the hard zones that covers the
+ * least of the other widgets, so a crowded page overlaps as little as possible. The user can then drag it anywhere.
  */
 export const autoPlace = (size: Size, hard: readonly Rect[], soft: readonly Rect[], canvas: Size): Rect => {
-  const blocked = [...hard, ...soft].map((z) => inflate(z, ZONE_MARGIN))
-  const edges = [canvas.w - size.w, 0]
-  for (const x of edges) {
+  const hardBlocked = hard.map((z) => inflate(z, ZONE_MARGIN))
+  const blocked = [...hardBlocked, ...soft.map((z) => inflate(z, ZONE_MARGIN))]
+  const maxX = Math.max(0, canvas.w - size.w)
+  const xs = [maxX, 0]
+  for (let x = maxX - 16; x > 0; x -= 16) xs.push(x)
+  let best: Rect | undefined
+  let bestCover = Infinity
+  for (const x of xs) {
     for (let y = 0; y + size.h <= canvas.h; y += 8) {
       const c = { x, y, ...size }
       if (clearOf(c, blocked, canvas)) return c
+      if (!clearOf(c, hardBlocked, canvas)) continue
+      const cover = soft.reduce((sum, r) => sum + overlapArea(c, r), 0)
+      if (cover < bestCover) {
+        bestCover = cover
+        best = c
+      }
     }
   }
-  // No gap big enough: keep clear of the focus area only, and let widgets overlap.
-  return resolveRect({ x: canvas.w - size.w, y: 0, ...size }, hard, canvas)
+  // Nothing clear of the focus area either (a tiny window): the caller hands it to the dock.
+  return best ?? resolveRect({ x: maxX, y: 0, ...size }, hard, canvas)
 }
 
-/** Gap kept between widgets when arranging them. */
 export const ARRANGE_GAP = 16
 
 /**

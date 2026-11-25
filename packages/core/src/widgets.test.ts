@@ -50,3 +50,21 @@ describe('widget layout', () => {
     it('ignores widgets that are not pinned', () => expect(nudge(p, 'notes', 1)).toBe(p))
   })
 })
+
+describe('copies and enable-and-pin', () => {
+  it('recognises copy ids only for multi widgets', async () => {
+    const { isInstanceId, isWidgetId, baseOf, makeInstanceId } = await import('./widgets')
+    const id = makeInstanceId('embed', 'AB12-cd34-ef')
+    expect(id).toBe('embed~ab12cd34ef')
+    expect(isInstanceId(id) && isWidgetId(id)).toBe(true)
+    expect(baseOf(id)).toBe('embed')
+    expect(isWidgetId('tasks~abcd1234')).toBe(false)
+  })
+  it('turns on and pins in one step, keeping catalogue order', async () => {
+    const { enableAndPin } = await import('./widgets')
+    const out = enableAndPin({ enabled: ['focus'], pinned: { left: [], right: [] } }, 'embed~abcd1234')
+    expect(out.enabled).toEqual(['focus', 'embed~abcd1234'])
+    expect(out.pinned.right).toEqual(['embed~abcd1234'])
+    expect(enableAndPin(out, 'embed~abcd1234')).toEqual(out)
+  })
+})

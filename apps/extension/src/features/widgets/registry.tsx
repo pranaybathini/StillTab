@@ -22,8 +22,11 @@ import {
 } from 'lucide-react'
 import {
   WIDGET_ORDER,
+  baseOf,
   isCustomWidgetId,
   isFirstPartyId,
+  isInstanceId,
+  readWidgetData,
   type FirstPartyId,
   type widgetDefinition as wd,
   type WidgetId,
@@ -56,6 +59,8 @@ export type WidgetDef = {
   description: string
   icon: LucideIcon
   Component: ComponentType
+  /** Smallest size it can be resized to on the page, when its content needs more than the shared minimum. */
+  minSize?: { w?: number; h?: number }
 }
 
 /**
@@ -89,11 +94,11 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     Component: TodoistWidget,
   },
   bookmarks: { id: 'bookmarks', title: 'Bookmarks', description: 'Search and open your bookmarks', icon: Bookmark, Component: BookmarksWidget },
-  timetracker: { id: 'timetracker', title: 'Time tracker', description: 'See where your hours go', icon: Clock4, Component: TimeTrackerWidget },
-  embed: { id: 'embed', title: 'Web page', description: 'Show one web page in a widget', icon: Globe, Component: EmbedWidget },
-  calculator: { id: 'calculator', title: 'Calculator', description: 'Quick sums, right on the page', icon: Calculator, Component: CalculatorWidget },
-  converter: { id: 'converter', title: 'Converter', description: 'Length, weight, temperature and more', icon: Scale, Component: ConverterWidget },
-  password: { id: 'password', title: 'Password', description: 'Generate a strong password, offline', icon: KeyRound, Component: PasswordWidget },
+  timetracker: { minSize: { w: 260, h: 180 }, id: 'timetracker', title: 'Time tracker', description: 'See where your hours go', icon: Clock4, Component: TimeTrackerWidget },
+  embed: { minSize: { w: 300, h: 320 }, id: 'embed', title: 'Web page', description: 'Show one web page in a widget', icon: Globe, Component: EmbedWidget },
+  calculator: { minSize: { w: 260, h: 420 }, id: 'calculator', title: 'Calculator', description: 'Quick sums, right on the page', icon: Calculator, Component: CalculatorWidget },
+  converter: { minSize: { w: 280, h: 320 }, id: 'converter', title: 'Converter', description: 'Length, weight, temperature and more', icon: Scale, Component: ConverterWidget },
+  password: { minSize: { w: 260, h: 380 }, id: 'password', title: 'Password', description: 'Generate a strong password, offline', icon: KeyRound, Component: PasswordWidget },
   stash: {
     id: 'stash',
     title: 'Tab stash',
@@ -125,11 +130,29 @@ export type WidgetCatalogue = {
 /** First-party widgets plus the user's own (`workspace.customWidgets`). */
 export function useWidgetCatalogue(): WidgetCatalogue {
   const custom = useWorkspace((s) => s.customWidgets)
+  // Copies may carry their own name (a Website widget): one stable string, so unrelated data writes do not re-render.
+  const names = useWorkspace((s) =>
+    JSON.stringify(s.enabled.filter(isInstanceId).map((id) => [id, readWidgetData(s.widgetData, id, 'title')])),
+  )
   return useMemo(() => {
     const entries = new Map<string, WidgetDef>(custom.map((d) => [d.id, customEntry(d)]))
-    return {
-      ids: [...WIDGET_ORDER, ...custom.map((d) => d.id).filter(isCustomWidgetId)],
-      get: (id) => (isFirstPartyId(id) ? WIDGETS[id] : entries.get(id)),
+    const titles = new Map<string, unknown>(JSON.parse(names) as [string, unknown][])
+    const copies = new Map<string, WidgetDef>()
+    const get = (id: WidgetId): WidgetDef | undefined => {
+      if (isFirstPartyId(id)) return WIDGETS[id]
+      if (!isInstanceId(id)) return entries.get(id)
+      let hit = copies.get(id)
+      if (!hit) {
+        const base = WIDGETS[baseOf(id) as FirstPartyId]
+        const t = titles.get(id)
+        hit = { ...base, id, title: typeof t === 'string' && t.trim() ? t.trim() : base.title }
+        copies.set(id, hit)
+      }
+      return hit
     }
-  }, [custom])
+    return { ids: [...WIDGET_ORDER, ...custom.map((d) => d.id).filter(isCustomWidgetId)], get }
+  }, [custom, names])
 }
+
+/** The smallest size a widget may be resized to (copies share their widget's). */
+export const minSizeOf = (id: WidgetId) => (isFirstPartyId(baseOf(id)) ? WIDGETS[baseOf(id) as FirstPartyId].minSize : undefined)

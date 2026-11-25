@@ -59,25 +59,28 @@ export const useDismiss = (ref: RefObject<HTMLElement | null>, onDismiss: () => 
 }
 
 /** True after `ms` without pointer or keyboard activity. */
-export const useIdle = (ms: number, enabled: boolean) => {
-  const [idle, setIdle] = useState(false)
+/** True after `ms` without input. `startIdle`: already idle when enabled, until the first input. */
+export const useIdle = (ms: number, enabled: boolean, startIdle = false) => {
+  const [idle, setIdle] = useState(enabled && startIdle)
   useEffect(() => {
     if (!enabled) {
       setIdle(false)
       return
     }
+    if (startIdle) setIdle(true)
     let t = window.setTimeout(() => setIdle(true), ms)
     const wake = () => {
       setIdle(false)
       window.clearTimeout(t)
       t = window.setTimeout(() => setIdle(true), ms)
     }
-    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin'] as const
+    // Autofocus on load fires focusin with no one at the keyboard: a page that starts idle ignores it (Tab sends keydown first).
+    const events = startIdle ? (['pointermove', 'pointerdown', 'keydown', 'wheel'] as const) : (['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin'] as const)
     events.forEach((e) => window.addEventListener(e, wake, { passive: true }))
     return () => {
       window.clearTimeout(t)
       events.forEach((e) => window.removeEventListener(e, wake))
     }
-  }, [ms, enabled])
+  }, [ms, enabled, startIdle])
   return idle
 }

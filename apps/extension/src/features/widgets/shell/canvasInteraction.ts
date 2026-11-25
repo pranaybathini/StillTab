@@ -14,6 +14,7 @@ import {
 } from '@stilltab/core'
 import { useWorkspace } from '@/state/store'
 import { useCanvas } from './canvasStore'
+import { minSizeOf } from '@/features/widgets/registry'
 
 /**
  * Moving and resizing widgets on the canvas.
@@ -177,8 +178,8 @@ const keyResize = (id: WidgetId, el: HTMLElement, e: KeyboardEvent) => {
   e.preventDefault()
   const step = e.shiftKey && !e.altKey ? KEY_STEP_BIG : KEY_STEP
   const { size } = useCanvas.getState()
-  const { hard, soft } = obstacles(id)
-  commit(id, resizeRectFrom('se', start, { dx: d[0] * step, dy: d[1] * step }, [...hard, ...soft], size), false)
+  const { hard } = obstacles(id)
+  commit(id, resizeRectFrom('se', start, { dx: d[0] * step, dy: d[1] * step }, hard, size, minSizeOf(id)), false)
   useCanvas.setState({ raised: id })
   return true
 }
@@ -197,7 +198,8 @@ export const canvasResizer = (id: WidgetId, handle: ResizeHandle) => ({
     e.preventDefault()
     e.stopPropagation()
     const { size } = useCanvas.getState()
-    const { hard, soft } = obstacles(id)
+    // Only the clock area, top bar and dock stop a resize; growing over another widget is the user's call.
+    const { hard } = obstacles(id)
     let live = start
     useCanvas.setState({ raised: id, active: { id, mode: 'resize', rect: start } })
     el.style.willChange = 'transform, width, height'
@@ -205,7 +207,7 @@ export const canvasResizer = (id: WidgetId, handle: ResizeHandle) => ({
     track(
       e,
       (dx, dy) => {
-        live = resizeRectFrom(handle, start, { dx, dy }, [...hard, ...soft], size)
+        live = resizeRectFrom(handle, start, { dx, dy }, hard, size, minSizeOf(id))
         el.style.transform = `translate3d(${live.x - start.x}px, ${live.y - start.y}px, 0)`
         el.style.setProperty('--rz-w', `${live.w}px`)
         el.style.setProperty('--rz-h', `${live.h}px`)

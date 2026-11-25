@@ -15,10 +15,11 @@ import {
 } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
-import { contentBounds } from './contentBounds'
+import { visibleBounds } from './contentBounds'
 import { canvasGrip, canvasResizer } from './canvasInteraction'
 import { useCanvas } from './canvasStore'
 import { WidgetFrame } from './WidgetFrame'
+import { minSizeOf } from '@/features/widgets/registry'
 
 /** Ids of the widgets drawn on the canvas: everything pinned to the page. */
 export const useCanvasIds = (): WidgetId[] => {
@@ -27,12 +28,21 @@ export const useCanvasIds = (): WidgetId[] => {
   return allPinned(pinned).filter((id) => enabled.includes(id))
 }
 
-const relativeTo = (el: HTMLElement, layer: Element): Rect => {
+/** Parts of the focus area measured one by one, so the corners beside a narrow clock stay free. */
+const FOCUS_PARTS = '[data-zone-part], [role="search"], nav[aria-label="Shortcuts"]'
+
+/**
+ * The no-go rectangles for one zone element, relative to the layer. Only what is really drawn counts: an
+ * empty top bar or a screen with the clock turned off leaves nothing behind. The focus area gives one
+ * rectangle per part (clock, search, shortcuts) rather than one box around them all.
+ */
+const zonesOf = (el: HTMLElement, layer: Element): Rect[] => {
   const o = layer.getBoundingClientRect()
-  // The focus area is a full-width column around a narrower clock and search: use what is really drawn.
-  const r = el.hasAttribute('data-zone-content') ? contentBounds(el) : el.getBoundingClientRect()
-  const box = 'left' in r ? { x: r.left, y: r.top, w: r.width, h: r.height } : r
-  return { x: box.x - o.left, y: box.y - o.top, w: box.w, h: box.h }
+  const parts = el.hasAttribute('data-zone-content') ? [...el.querySelectorAll<HTMLElement>(FOCUS_PARTS)] : [el]
+  return parts.flatMap((p) => {
+    const r = visibleBounds(p)
+    return r ? [{ x: r.x - o.left, y: r.y - o.top, w: r.w, h: r.h }] : []
+  })
 }
 
 /**
@@ -42,6 +52,7 @@ const relativeTo = (el: HTMLElement, layer: Element): Rect => {
  */
 export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElement | null>[]; className?: string }) {
   const layerRef = useRef<HTMLDivElement>(null)
+  const keepClockClear = useWorkspace((s) => s.keepClockClear)
   const ids = useCanvasIds()
   const idsKey = ids.join()
   const measureRef = useRef<() => void>(() => {})
@@ -54,7 +65,8 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
       useCanvas.setState({
         layer,
         size: { w: layer.clientWidth, h: layer.clientHeight },
-        zones: zoneRefs.flatMap((r) => (r.current ? [relativeTo(r.current, layer)] : [])),
+        // With "keep the clock clear" off, only the top bar and dock stay out of bounds.
+        zones: zoneRefs.flatMap((r) => (r.current && (keepClockClear || !r.current.hasAttribute('data-zone-content')) ? zonesOf(r.current, layer) : [])),
       })
     }
     measureRef.current = measure
@@ -73,10 +85,12 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
       window.removeEventListener('resize', measure)
       useCanvas.setState({ layer: null, zones: [], unplaced: [] })
     }
-  }, [zoneRefs, idsKey])
+  }, [zoneRefs, idsKey, keepClockClear])
 
   // Re-measure when anything that changes the focus area's position or content is toggled.
-  const focusLayout = useWorkspace((s) => `${s.layout}|${s.showSearch}|${s.showShortcuts}|${s.shortcuts.length}|${s.clockFont}`)
+  const focusLayout = useWorkspace(
+    (s) => `${s.layout}|${s.showSearch}|${s.showShortcuts}|${s.shortcuts.length}|${s.clockFont}|${s.showClock}|${s.showDate}|${s.showGreeting}|${s.showQuote}`,
+  )
   useEffect(() => {
     const t = requestAnimationFrame(() => measureRef.current())
     return () => cancelAnimationFrame(t)
@@ -100,8 +114,13 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
     const none: WidgetId[] = []
     const taken: Rect[] = []
     if (size.w > 0) {
-      for (const id of ids) {
-        const p = placements[id]
+      // Widgets the user has put somewhere keep their spot; new ones then find room around them.
+      const order = [...ids.filter((id) => placements[id]), ...ids.filter((id) => !placements[id])]
+      for (const id of order) {
+        const saved = placements[id]
+        // A size saved before the widget had a minimum (or from a larger screen) grows back to fit its content.
+        const min = minSizeOf(id)
+        const p = saved && min ? { ...saved, w: Math.max(saved.w, min.w ?? 0), h: saved.h === undefined ? undefined : Math.max(saved.h, min.h ?? 0) } : saved
         const h = heights[id] ?? 240
         const rect = p
           ? resolveRect(toRect(p, size, h), zones, size, taken)
@@ -151,6 +170,7 @@ function PlacedWidget({ id, rect, onHeight }: { id: WidgetId; rect: Rect; onHeig
   const clearPlacement = useWorkspace((s) => s.clearPlacement)
   const active = useCanvas((s) => (s.active?.id === id ? s.active : undefined))
   const raised = useCanvas((s) => s.raised === id)
+  const flash = useCanvas((s) => s.flash === id)
   const canvasHeight = useCanvas((s) => s.size.h)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -184,8 +204,9 @@ function PlacedWidget({ id, rect, onHeight }: { id: WidgetId; rect: Rect; onHeig
         id={id}
         variant="canvas"
         className={cn(
-          'st-scroll h-full max-h-[var(--widget-max-h)] content-start overflow-y-auto shadow-soft',
+          'st-scroll h-full max-h-[var(--widget-max-h)] overflow-y-auto shadow-soft',
           active && 'ring-1 ring-accent/50',
+          flash && 'ring-2 ring-accent transition-shadow',
         )}
         grip={canvasGrip(id)}
         action={placement ? { label: 'Reset position', icon: <RotateCcw size={14} />, run: () => clearPlacement(id) } : undefined}

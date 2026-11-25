@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
 import { LayoutGrid, Plus, Search, Settings2 } from 'lucide-react'
 import { allPinned, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
-import { cn, Dialog, useDismiss } from '@stilltab/ui'
+import { cn, Dialog, Segmented, useDismiss } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { useCanvas } from './canvasStore'
 import { useWidgetCatalogue } from '@/features/widgets/registry'
@@ -9,7 +9,10 @@ import { useFocusRemaining } from '@/features/widgets/focus/useFocusRemaining'
 import { WidgetFrame } from './WidgetFrame'
 import { useRevealed } from './useRevealed'
 import { WidgetPicker } from '@/features/widgets/picker/WidgetPicker'
+import { consumeDragClick, startDrag } from '@/features/widgets/picker/WidgetTile'
+import { dropWidget } from '@/features/widgets/picker/dropPin'
 import { WidgetBuilder } from '@/features/widgets/builder/WidgetBuilder'
+import { WebsiteBuilder } from '@/features/widgets/builder/WebsiteBuilder'
 import { ScreenDots } from '@/features/screens/ScreenDots'
 import { QuickSwitch } from '@/features/profiles/QuickSwitch'
 
@@ -28,7 +31,7 @@ type Props = {
 }
 
 /** Enabled widgets that are not pinned to the page get an icon in the dock; the rest sit behind the picker. */
-const MAX_CHIPS = 6
+const MAX_CHIPS = 8
 
 const roundBase =
   'st-canvas-text shrink-0 rounded-full text-canvas-muted transition-[background-color,color,transform] duration-200 ease-calm hover:bg-canvas-chip-hover hover:text-canvas active:scale-90 motion-reduce:transition-none'
@@ -70,12 +73,24 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   const remaining = useFocusRemaining()
   const unplaced = useCanvas((s) => s.unplaced)
   const pinnedIds = allPinned(pinned)
-  // Weather lives in the top bar; pinned widgets live on the page (on wide screens).
-  const items = enabled.filter((id) => id !== 'weather' && !(pinnedVisible && pinnedIds.includes(id) && !unplaced.includes(id)))
+  const enablePin = useWorkspace((s) => s.enablePin)
+  // Every widget that is on has an icon here (weather lives in the top bar). On a wide screen a click puts it
+  // on the page, or points to it there; on a narrow one it opens as a sheet.
+  const items = enabled.filter((id) => id !== 'weather')
+  const onPage = (id: WidgetId) => pinnedVisible && pinnedIds.includes(id) && !unplaced.includes(id)
+  const activate = (id: WidgetId) => {
+    setPicker(false)
+    if (!pinnedVisible || unplaced.includes(id)) return setOpen(open === id ? null : id)
+    setOpen(null)
+    if (!pinnedIds.includes(id)) enablePin(id)
+    useCanvas.setState({ raised: id, flash: id })
+    window.setTimeout(() => useCanvas.getState().flash === id && useCanvas.setState({ flash: undefined }), 900)
+  }
   const chips = items.slice(0, MAX_CHIPS)
   const more = items.length - chips.length
   // The widget builder opens in a dialog that owns Escape and outside clicks while it is up.
   const [builder, setBuilder] = useState<{ id?: string } | null>(null)
+  const [kind, setKind] = useState<'website' | 'widget'>('website')
   const close = useCallback(() => {
     setOpen(null)
     setPicker(false)
@@ -128,19 +143,19 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
                   key={id}
                   type="button"
                   aria-expanded={isOpen}
-                  aria-label={def.title}
-                  title={def.title}
-                  onClick={() => {
-                    setPicker(false)
-                    setOpen(isOpen ? null : id)
-                  }}
+                  aria-label={onPage(id) ? `${def.title} (on the page)` : def.title}
+                  title={pinnedVisible ? `${def.title}: click to put it on the page, or drag it there` : def.title}
+                  onPointerDown={(e) => pinnedVisible && startDrag(e, (x, y) => dropWidget(id, x, y))}
+                  onClick={() => !consumeDragClick() && activate(id)}
                   className={cn(
+                    'relative touch-none',
                     live ? wide : round,
                     live && 'text-sm font-medium tabular-nums',
                     isOpen && 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg',
                   )}
                 >
                   <Icon size={16} strokeWidth={1.8} aria-hidden />
+                  {onPage(id) && <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60" />}
                   {live && <span>{formatDuration(remaining)}</span>}
                   {live && <span className="sr-only">remaining in focus session</span>}
                 </button>
@@ -180,8 +195,8 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             </button>
             <button
               type="button"
-              aria-label="New custom widget"
-              title="New custom widget"
+              aria-label="Add a website or create a widget"
+              title="Add a website or create a widget"
               onClick={() => {
                 close()
                 setBuilder({})
@@ -205,9 +220,26 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             </button>
           </div>
         </div>
-        <Dialog open={!!builder} onClose={() => setBuilder(null)} title={builder?.id ? 'Edit widget' : 'Create a widget'}>
+        <Dialog open={!!builder} onClose={() => setBuilder(null)} title={builder?.id ? 'Edit widget' : kind === 'website' ? 'Add a website' : 'Create a widget'}>
           <div className="st-scroll -mx-1 max-h-[70vh] overflow-y-auto px-1">
-            <WidgetBuilder editId={builder?.id} onDone={() => setBuilder(null)} />
+            {!builder?.id && (
+              <div className="mb-4">
+                <Segmented<'website' | 'widget'>
+                  label="What to create"
+                  value={kind}
+                  onChange={setKind}
+                  options={[
+                    { value: 'website', label: 'Website' },
+                    { value: 'widget', label: 'Widget' },
+                  ]}
+                />
+              </div>
+            )}
+            {!builder?.id && kind === 'website' ? (
+              <WebsiteBuilder onDone={() => setBuilder(null)} />
+            ) : (
+              <WidgetBuilder editId={builder?.id} onDone={() => setBuilder(null)} />
+            )}
           </div>
         </Dialog>
       </div>

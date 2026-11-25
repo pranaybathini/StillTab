@@ -1,9 +1,10 @@
-import type { ComponentType } from 'react'
+import { useMemo, type ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { isWidgetId, type widgetDefinition as wd, type WidgetId } from '@stilltab/core'
 import { BLOCK_RENDERERS } from './blocks'
 import type { BlockContext } from './context'
 import type { FieldBindings } from './useField'
+import { useWidgetId } from './widgetId'
 
 export type DefinedWidget = { id: WidgetId; title: string; description: string; icon: LucideIcon; Component: ComponentType }
 
@@ -22,7 +23,13 @@ export function defineFirstParty(def: wd.WidgetDefinition, icon: LucideIcon, bin
   }
 
   function DefinitionWidget() {
-    return <DefinitionBlocks def={def} ctx={ctx} />
+    // A copy of this widget (`countdown~abc`) keeps its fields in its own bucket.
+    const wid = useWidgetId(def.id as WidgetId)
+    const here = useMemo<BlockContext>(
+      () => (wid === def.id ? ctx : { ...ctx, where: (n) => (bind[n] ? { kind: 'workspace', key: bind[n] } : { kind: 'bucket', widget: wid, name: n }) }),
+      [wid],
+    )
+    return <DefinitionBlocks def={def} ctx={here} />
   }
   if (!isWidgetId(def.id)) throw new Error(`Widget "${def.id}" is not a valid widget id`)
   return { id: def.id, title: def.name, description: def.description, icon, Component: DefinitionWidget }

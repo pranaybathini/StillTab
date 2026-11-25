@@ -15,7 +15,7 @@ export function CalculatorWidget() {
     setExpr((e) => e + map(k))
   }
   return (
-    <div className="grid gap-3">
+    <div className="grid h-full grid-rows-[auto_auto_minmax(0,1fr)] gap-3">
       <input
         aria-label="Expression"
         className={`${inputClass} text-right tabular-nums`}
@@ -28,13 +28,13 @@ export function CalculatorWidget() {
       <p className="h-6 text-right text-lg tabular-nums text-fg" aria-live="polite">
         {result !== null ? `= ${Number(result.toPrecision(12))}` : ''}
       </p>
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid auto-rows-[minmax(2.5rem,1fr)] grid-cols-4 gap-1.5">
         {KEYS.map((k) => (
           <button
             key={k}
             type="button"
             onClick={() => press(k)}
-            className="h-10 rounded-field bg-surface-sunken text-base text-fg transition-colors hover:bg-surface-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-accent"
+            className="min-h-10 rounded-field bg-surface-sunken text-base text-fg transition-colors hover:bg-surface-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-accent"
           >
             {k}
           </button>

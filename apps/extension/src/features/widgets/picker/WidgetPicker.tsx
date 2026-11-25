@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, LayoutDashboard, Plus, Search, UserPen } from 'lucide-react'
-import { allPinned, MAX_CUSTOM_WIDGETS, screenOfWidget } from '@stilltab/core'
+import { allPinned, isMultiWidget, MAX_CUSTOM_WIDGETS, screenOfWidget, type WidgetId } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import { useWidgetCatalogue } from '@/features/widgets/registry'
 import { CustomWidgetsSection } from '@/features/widgets/builder/CustomWidgetsSection'
@@ -26,7 +26,11 @@ export function WidgetPicker({ canvasOn, onBuild }: Props) {
   const pinned = useWorkspace((s) => s.pinned)
   const screens = useWorkspace((s) => s.screens)
   const custom = useWorkspace((s) => s.customWidgets.length)
-  const toggle = useWorkspace((s) => s.toggleWidget)
+  const toggleWidget = useWorkspace((s) => s.toggleWidget)
+  const enablePin = useWorkspace((s) => s.enablePin)
+  const addCopy = useWorkspace((s) => s.addCopy)
+  // Turning a widget on also puts it on the page (it shows in the dock too); weather lives in the top bar.
+  const toggle = (id: WidgetId) => (!enabled.includes(id) && canvasOn && id !== 'weather' ? enablePin(id) : toggleWidget(id))
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'grid' | 'mine'>('grid')
   const search = useRef<HTMLInputElement>(null)
@@ -136,6 +140,7 @@ export function WidgetPicker({ canvasOn, onBuild }: Props) {
                   pinned={pinnedIds.includes(id)}
                   elsewhere={screenOfWidget({ screens }, id)?.name}
                   onToggle={() => toggle(id)}
+                  onAddCopy={isMultiWidget(id) ? () => addCopy(id) : undefined}
                   onDropAt={(x, y) => {
                     if (canvasOn && id !== 'weather') dropWidget(id, x, y)
                   }}

@@ -3,15 +3,17 @@ import { Pause, Play, RotateCcw, X } from 'lucide-react'
 import { readWidgetData, timeTracker as tt, uid, writeWidgetData } from '@stilltab/core'
 import { cn, inputClass, useNow } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
+import { useWidgetId } from '@/features/widgets/runtime/widgetId'
 
 /** A stopwatch per task: one runs at a time, the totals stay until you reset them. */
 export function TimeTrackerWidget() {
-  const state = tt.readTracker(useWorkspace((s) => readWidgetData(s.widgetData, 'timetracker', 'state')))
+  const wid = useWidgetId('timetracker')
+  const state = tt.readTracker(useWorkspace((s) => readWidgetData(s.widgetData, wid, 'state')))
   const set = useWorkspace((s) => s.set)
   const [label, setLabel] = useState('')
   const now = useNow(state.running ? 1000 : 60_000).getTime()
 
-  const write = (next: tt.TrackerState) => set('widgetData', writeWidgetData(useWorkspace.getState().widgetData, 'timetracker', 'state', next))
+  const write = (next: tt.TrackerState) => set('widgetData', writeWidgetData(useWorkspace.getState().widgetData, wid, 'state', next))
   const add = () => {
     write(tt.addItem(state, label, uid()))
     setLabel('')

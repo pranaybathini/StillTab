@@ -12,7 +12,8 @@ const greetingFor = (h: number) => {
   return 'Good night'
 }
 
-export function Clock({ align = 'center' }: { align?: 'center' | 'start' }) {
+/** `bare`: Quiet layout at rest — only the time, with date, greeting and quote faded out. */
+export function Clock({ align = 'center', bare = false }: { align?: 'center' | 'start'; bare?: boolean }) {
   const now = useNow(1000)
   const hour12 = useWorkspace((s) => s.hour12)
   const name = useWorkspace((s) => s.name.trim())
@@ -39,9 +40,10 @@ export function Clock({ align = 'center' }: { align?: 'center' | 'start' }) {
     context = `${what}, ${formatDuration(left)} ${focus.status === 'paused' ? 'paused' : 'left'}`
   }
 
+  const fade = cn('transition-opacity duration-700 ease-calm', bare && 'opacity-0')
   return (
     <div className={cn('st-canvas-text grid', align === 'center' ? 'justify-items-center text-center' : 'justify-items-start text-left')}>
-      {showDate && <p className="text-sm font-medium text-canvas-muted">{date}</p>}
+      {showDate && <p className={cn('text-sm font-medium text-canvas-muted', fade)}>{date}</p>}
       {showClock && clockFace === 'analog' && (
         <div className={cn(showDate && 'mt-3')}>
           <AnalogClock now={now} />
@@ -63,7 +65,7 @@ export function Clock({ align = 'center' }: { align?: 'center' | 'start' }) {
       )}
       {showGreeting && (
         <p
-          className={cn('font-display text-lg text-canvas', (showClock || showDate) && 'mt-4')}
+          className={cn('font-display text-lg text-canvas', (showClock || showDate) && 'mt-4', fade)}
           style={{ fontVariationSettings: "'opsz' 24, 'SOFT' 50" }}
         >
           {greetingFor(h)}
@@ -75,7 +77,7 @@ export function Clock({ align = 'center' }: { align?: 'center' | 'start' }) {
           mode={quoteMode}
           author={showAuthor}
           align={align}
-          className={cn('max-w-[34rem]', showGreeting ? 'mt-3' : showClock || showDate ? 'mt-4' : '')}
+          className={cn('max-w-[34rem]', showGreeting ? 'mt-3' : showClock || showDate ? 'mt-4' : '', fade)}
         />
       )}
       {context && (

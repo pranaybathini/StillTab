@@ -209,6 +209,7 @@ export const workspaceSchema = (d: Workspace) =>
     showClock: bool(d.showClock),
     showGreeting: bool(d.showGreeting),
     showSearch: bool(d.showSearch),
+    keepClockClear: bool(d.keepClockClear),
     showShortcuts: bool(d.showShortcuts),
     showQuote: bool(d.showQuote),
     showAuthor: bool(d.showAuthor),

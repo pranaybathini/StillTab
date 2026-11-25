@@ -1,5 +1,5 @@
 /** Domain types for the local workspace. No framework or browser imports here. */
-import type { WIDGET_ORDER } from './widgets'
+import type { MULTI_WIDGETS, WIDGET_ORDER } from './widgets'
 import type { WidgetDefinition } from './widgetDefinition'
 import type { Placements } from './placement'
 import type { WidgetData } from './widgetData'
@@ -12,7 +12,11 @@ import type { IdleSettings } from './idle'
 export type FirstPartyId = (typeof WIDGET_ORDER)[number]
 /** A user-made widget (`workspace.customWidgets`). Narrow with `isCustomWidgetId`. */
 export type CustomWidgetId = `custom:${string}`
-export type WidgetId = FirstPartyId | CustomWidgetId
+/** First-party widgets that can be added more than once (each copy keeps its own data). */
+export type MultiWidgetId = (typeof MULTI_WIDGETS)[number]
+/** A second (third…) copy of a first-party widget: `embed~k3j9x2`. Narrow with `isInstanceId`. */
+export type InstanceWidgetId = `${MultiWidgetId}~${string}`
+export type WidgetId = FirstPartyId | CustomWidgetId | InstanceWidgetId
 
 export type Shortcut = {
   id: string
@@ -146,6 +150,8 @@ export type Workspace = {
   showShortcuts: boolean
   showQuote: boolean
   showAuthor: boolean
+  /** Widgets keep clear of the clock, search and shortcuts. Off: they may go anywhere except the top bar and dock. */
+  keepClockClear: boolean
   searchEngine: SearchEngine
   // widgets
   enabled: WidgetId[]

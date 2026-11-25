@@ -57,7 +57,8 @@ export default function App() {
 
   const quiet = layout === 'quiet'
   const busy = !!studio || !!openWidget || weatherOpen || pickerOpen || paletteOpen
-  const idle = useIdle(2800, quiet && !busy)
+  // Quiet opens with only the time showing; any movement brings the rest back for a few seconds.
+  const idle = useIdle(2800, quiet && !busy, true)
   // Calm mode: from the idle timer, or asked for by a hot corner (`forced`). Any input ends it.
   const idleCalm = useIdleMode(idleSetting.minutes, !busy)
   const [forced, setForced] = useState<IdleMode | null>(null)
@@ -208,8 +209,8 @@ export default function App() {
               align === 'center' ? 'justify-items-center' : 'justify-items-start',
             )}
           >
-            <div className={cn('transition-opacity duration-700 ease-calm', screensaver && 'opacity-0')}>
-              <Clock align={align} />
+            <div data-zone-part className={cn('transition-opacity duration-700 ease-calm', screensaver && 'opacity-0')}>
+              <Clock align={align} bare={quiet && idle} />
             </div>
             {(showSearch || showShortcuts) && (
               <div

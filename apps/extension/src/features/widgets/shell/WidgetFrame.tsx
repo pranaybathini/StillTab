@@ -5,6 +5,7 @@ import { useWidgetCatalogue } from '@/features/widgets/registry'
 import { useWorkspace } from '@/state/store'
 import { cn, IconButton } from '@stilltab/ui'
 import { WidgetBoundary } from './WidgetBoundary'
+import { WidgetIdContext } from '@/features/widgets/runtime/widgetId'
 
 type Props = {
   id: WidgetId
@@ -27,7 +28,7 @@ export function WidgetFrame({ id, variant, onClose, className, grip, action }: P
   const { Component } = def
 
   return (
-    <section aria-label={def.title} className={cn('st-surface grid grid-cols-[minmax(0,1fr)] gap-4 p-5', className)}>
+    <section aria-label={def.title} className={cn('st-surface grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-4 p-5', className)}>
       <header className="-mt-1 -mr-2 flex min-w-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1">
           {grip && (
@@ -70,7 +71,12 @@ export function WidgetFrame({ id, variant, onClose, className, grip, action }: P
         </div>
       </header>
       <WidgetBoundary name={def.title}>
-        <Component />
+        {/* Fills the space a resized widget is given; widgets that can use it (Web page, Calculator) stretch with h-full. */}
+        <div className="h-full min-h-0">
+          <WidgetIdContext.Provider value={id}>
+            <Component />
+          </WidgetIdContext.Provider>
+        </div>
       </WidgetBoundary>
     </section>
   )

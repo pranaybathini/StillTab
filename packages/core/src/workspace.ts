@@ -58,6 +58,7 @@ export const createWorkspace = (now = Date.now()): Workspace => ({
   showClock: true,
   showGreeting: true,
   showSearch: true,
+  keepClockClear: true,
   showShortcuts: true,
   showQuote: true,
   showAuthor: true,

@@ -1,4 +1,5 @@
 import type { PointerEvent } from 'react'
+import { Plus } from 'lucide-react'
 import { cn } from '@stilltab/ui'
 import type { WidgetDef } from '@/features/widgets/registry'
 
@@ -9,6 +10,8 @@ type Props = {
   /** Name of another screen that already holds this widget. */
   elsewhere?: string
   onToggle: () => void
+  /** For widgets that can appear more than once: add another copy. */
+  onAddCopy?: () => void
   /** Dragged and released at a screen point: on the page pins, on the dock unpins. */
   onDropAt: (x: number, y: number) => void
 }
@@ -17,11 +20,18 @@ type Props = {
 const TOP_BAR: ReadonlySet<string> = new Set(['weather'])
 
 let justDragged = false
+/** True for the click that ends a drag, so it is not also taken as a click. */
+export const consumeDragClick = () => {
+  const was = justDragged
+  justDragged = false
+  return was
+}
 
 /** Pointer drag with our own ghost (no browser drag image, so nothing flies back on release). */
-function startDrag(e: PointerEvent<HTMLButtonElement>, onDropAt: (x: number, y: number) => void) {
+export function startDrag(e: PointerEvent<HTMLElement>, onDropAt: (x: number, y: number) => void) {
   if (e.button !== 0) return
-  const src = e.currentTarget.querySelector('span')
+  // The picker's icon plate, or a dock icon itself.
+  const src = e.currentTarget.hasAttribute('data-tile') ? e.currentTarget.querySelector('span') : e.currentTarget
   const x0 = e.clientX
   const y0 = e.clientY
   let ghost: HTMLElement | null = null
@@ -53,7 +63,7 @@ function startDrag(e: PointerEvent<HTMLButtonElement>, onDropAt: (x: number, y: 
 }
 
 /** One icon tile: click to turn the widget on or off; drag it onto the page to pin it there, or back onto the dock. */
-export function WidgetTile({ def, on, pinned, elsewhere, onToggle, onDropAt }: Props) {
+export function WidgetTile({ def, on, pinned, elsewhere, onToggle, onAddCopy, onDropAt }: Props) {
   const Icon = def.icon
   const caption = elsewhere ? `on ${elsewhere}` : on ? (pinned ? 'on page' : TOP_BAR.has(def.id) ? 'in top bar' : 'in dock') : ''
   return (
@@ -85,6 +95,17 @@ export function WidgetTile({ def, on, pinned, elsewhere, onToggle, onDropAt }: P
         <span className="line-clamp-2 min-h-[2.5em] w-full text-center text-xs leading-tight text-fg">{def.title}</span>
         <span className="h-3.5 text-[11px] leading-[14px] text-fg-subtle">{caption}</span>
       </button>
+      {onAddCopy && on && (
+        <button
+          type="button"
+          aria-label={`Add another ${def.title}`}
+          title={`Add another ${def.title}`}
+          onClick={onAddCopy}
+          className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-surface-strong text-fg-muted shadow-soft hover:text-fg"
+        >
+          <Plus size={13} aria-hidden />
+        </button>
+      )}
     </li>
   )
 }

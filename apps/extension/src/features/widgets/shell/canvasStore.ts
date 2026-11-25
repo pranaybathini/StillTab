@@ -18,6 +18,8 @@ type CanvasState = {
   active?: ActiveEdit
   /** Most recently touched widget, drawn on top. */
   raised?: WidgetId
+  /** Briefly outlined after its dock icon is clicked, so you can see where it is. */
+  flash?: WidgetId
 }
 
 /** Transient canvas state (never persisted). The persisted part is `workspace.placements`. */
