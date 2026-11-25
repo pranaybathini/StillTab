@@ -43,7 +43,8 @@ const erase = async (key: string): Promise<void> => {
   }
 }
 
-export type SecretName = 'calendar-feed' | 'todoist-token'
+/** `calendar-feed:<widget id>` belongs to an extra Calendar widget. */
+export type SecretName = 'calendar-feed' | 'todoist-token' | `calendar-feed:${string}`
 
 export const secrets = {
   get: (name: SecretName) => read(`stilltab:secret:${name}`),

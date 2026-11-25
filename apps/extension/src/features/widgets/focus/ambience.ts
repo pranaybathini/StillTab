@@ -297,30 +297,32 @@ const loadRecording = (c: AudioContext, id: SoundId) => {
 }
 
 /** A recorded loop; falls back to the synthesised scape if the file will not load. */
-const recorded = (id: SoundId) => (c: AudioContext, out: AudioNode): Scape => {
-  let stopped = false
-  let inner: Scape | null = null
-  loadRecording(c, id).then(
-    (buffer) => {
-      if (stopped) return
-      const src = c.createBufferSource()
-      src.buffer = buffer
-      src.loop = true
-      src.connect(out)
-      src.start()
-      inner = { stop: () => (src.stop(), src.disconnect()) }
-    },
-    () => {
-      if (!stopped) inner = synth[id](c, out)
-    },
-  )
-  return {
-    stop: () => {
-      stopped = true
-      inner?.stop()
-    },
+const recorded =
+  (id: SoundId) =>
+  (c: AudioContext, out: AudioNode): Scape => {
+    let stopped = false
+    let inner: Scape | null = null
+    loadRecording(c, id).then(
+      (buffer) => {
+        if (stopped) return
+        const src = c.createBufferSource()
+        src.buffer = buffer
+        src.loop = true
+        src.connect(out)
+        src.start()
+        inner = { stop: () => (src.stop(), src.disconnect()) }
+      },
+      () => {
+        if (!stopped) inner = synth[id](c, out)
+      },
+    )
+    return {
+      stop: () => {
+        stopped = true
+        inner?.stop()
+      },
+    }
   }
-}
 
 const builders: Record<SoundId, (c: AudioContext, out: AudioNode) => Scape> = Object.fromEntries(
   (Object.keys(synth) as SoundId[]).map((id) => [id, RECORDED.has(id) ? recorded(id) : synth[id]]),

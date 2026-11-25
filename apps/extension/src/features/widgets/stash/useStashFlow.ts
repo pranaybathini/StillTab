@@ -1,6 +1,14 @@
 import { useCallback, useState } from 'react'
 import { CLOSE_CONFIRM_OVER, planStash, restoreOrder, skippedSummary, type Stash, type StashTab } from '@stilltab/core'
-import { closeTabs, hasTabsPermission, inIncognito, listWindowTabs, openTabs, requestTabsPermission, type OpenTarget } from '@/shared/platform/tabs'
+import {
+  closeTabs,
+  hasTabsPermission,
+  inIncognito,
+  listWindowTabs,
+  openTabs,
+  requestTabsPermission,
+  type OpenTarget,
+} from '@/shared/platform/tabs'
 import { useStash } from '@/state/stashStore'
 
 export type StashOptions = { includePinned: boolean; dedupe: boolean; closeAfter: boolean }
@@ -75,7 +83,8 @@ export function useStashFlow(options: StashOptions) {
 
   /** First click: ask permission with an explanation. Later clicks go straight through. */
   const begin = useCallback(async () => {
-    if (inIncognito()) return setNotice({ tone: 'error', text: 'Private window: stashing is off here so private browsing is never saved to disk.' })
+    if (inIncognito())
+      return setNotice({ tone: 'error', text: 'Private window: stashing is off here so private browsing is never saved to disk.' })
     if (await hasTabsPermission()) return stashWindow()
     setNotice(null)
     setPhase({ kind: 'explain' })

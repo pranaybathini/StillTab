@@ -196,6 +196,7 @@ export const workspaceSchema = (d: Workspace) =>
     blur: num(d.blur),
     appearance: oneOf(['auto', 'light', 'dark'] as const, d.appearance),
     accent: oneOf(['lichen', 'tide', 'dune', 'heather', 'mist'] as const, d.accent),
+    widgetStyle: oneOf(['glass', 'clear', 'solid', 'tinted'] as const, d.widgetStyle),
     clockFont: oneOf(CLOCK_FONTS, d.clockFont),
     clockFace: oneOf(['digital', 'analog'] as const, d.clockFace),
     analogStyle: oneOf(ANALOG_STYLES, d.analogStyle),

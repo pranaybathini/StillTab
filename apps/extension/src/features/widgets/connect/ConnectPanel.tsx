@@ -51,7 +51,9 @@ export function ConnectPanel({ intro, fieldLabel, placeholder, masked, help, why
     if (!granted) {
       setBusy(false)
       setDenied(true)
-      return setError(`Access to ${p.origin.replace(/^https:\/\//, '').replace(/\/\*$/, '')} wasn’t allowed, so nothing was connected. Choose Try again when you’re ready.`)
+      return setError(
+        `Access to ${p.origin.replace(/^https:\/\//, '').replace(/\/\*$/, '')} wasn’t allowed, so nothing was connected. Choose Try again when you’re ready.`,
+      )
     }
     try {
       await verify(p.value)

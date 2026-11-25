@@ -98,7 +98,12 @@ export function ImportBackup() {
                 {w}
               </p>
             ))}
-            {ok.stash && <p>Includes {ok.stash.sessions.length} stashed {ok.stash.sessions.length === 1 ? 'session' : 'sessions'}, which replace your current ones.</p>}
+            {ok.stash && (
+              <p>
+                Includes {ok.stash.sessions.length} stashed {ok.stash.sessions.length === 1 ? 'session' : 'sessions'}, which replace your
+                current ones.
+              </p>
+            )}
             <p className="text-sm text-fg-subtle">Your custom background photo is not part of a backup.</p>
           </div>
         )}

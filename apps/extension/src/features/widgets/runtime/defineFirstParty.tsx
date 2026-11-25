@@ -23,10 +23,10 @@ export function defineFirstParty(def: wd.WidgetDefinition, icon: LucideIcon, bin
   }
 
   function DefinitionWidget() {
-    // A copy of this widget (`countdown~abc`) keeps its fields in its own bucket.
+    // A copy of this widget (`notes~abc`) keeps every field in its own bucket, even ones the first copy keeps in the workspace.
     const wid = useWidgetId(def.id as WidgetId)
     const here = useMemo<BlockContext>(
-      () => (wid === def.id ? ctx : { ...ctx, where: (n) => (bind[n] ? { kind: 'workspace', key: bind[n] } : { kind: 'bucket', widget: wid, name: n }) }),
+      () => (wid === def.id ? ctx : { ...ctx, where: (n) => ({ kind: 'bucket', widget: wid, name: n }) }),
       [wid],
     )
     return <DefinitionBlocks def={def} ctx={here} />

@@ -6,6 +6,15 @@ export const FEED_TTL_MS = 15 * 60_000
 /** Larger feeds are refused outright (a year of busy calendars is well under this). */
 export const MAX_FEED_CHARS = 2_000_000
 const CACHE = 'calendar-feed'
+/** One cache entry per feed, so two Calendar widgets do not keep replacing each other's copy. */
+const cacheKey = (url: string) => {
+  let h = 0
+  for (const ch of url) h = (Math.imul(31, h) + ch.charCodeAt(0)) | 0
+  return `${CACHE}:${(h >>> 0).toString(36)}`
+}
+
+/** Where a Calendar widget keeps its feed address: the first one under its old name, extra ones by their id. */
+export const calendarSecret = (widgetId: string) => (widgetId === 'calendar' ? 'calendar-feed' : (`calendar-feed:${widgetId}` as const))
 
 export type CachedFeed = { url: string; text: string }
 
@@ -38,10 +47,14 @@ export const feedOrigin = (url: string | null | undefined): string | undefined =
 export const feedCache = {
   get: (url: string) =>
     fetchCache
-      .get<CachedFeed>(CACHE, FEED_TTL_MS)
+      .get<CachedFeed>(cacheKey(url), FEED_TTL_MS)
       .then((c) => (c && c.value.url === url ? { text: c.value.text, fetchedAt: c.fetchedAt, stale: c.stale } : null)),
-  set: (url: string, text: string) => fetchCache.set(CACHE, { url, text } satisfies CachedFeed, MAX_FEED_CHARS + 1000),
-  clear: () => fetchCache.remove(CACHE),
+  set: (url: string, text: string) => fetchCache.set(cacheKey(url), { url, text } satisfies CachedFeed, MAX_FEED_CHARS + 1000),
+  clear: async (url: string) => {
+    await fetchCache.remove(cacheKey(url))
+    // Entry from before feeds were cached one by one.
+    await fetchCache.remove(CACHE)
+  },
 }
 
 export const eventsFrom = (text: string) => parseIcs(text)

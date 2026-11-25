@@ -1,0 +1,5 @@
+export * as g2048 from './g2048'
+export * as snake from './snake'
+export * as mines from './mines'
+export * as tictactoe from './tictactoe'
+export * as memory from './memory'

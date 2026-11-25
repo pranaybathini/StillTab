@@ -9,7 +9,11 @@ export function TabFavicon({ url, size = 16 }: { url: string; size?: number }) {
   useEffect(() => setFailed(false), [src])
   if (!src || failed) {
     return (
-      <span aria-hidden className="grid shrink-0 place-items-center rounded-[4px] bg-surface-hover text-[10px] font-medium uppercase text-fg-muted" style={{ width: size, height: size }}>
+      <span
+        aria-hidden
+        className="grid shrink-0 place-items-center rounded-[4px] bg-surface-hover text-[10px] font-medium uppercase text-fg-muted"
+        style={{ width: size, height: size }}
+      >
         {hostOf(url).charAt(0)}
       </span>
     )

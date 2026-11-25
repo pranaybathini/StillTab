@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
-import { LayoutGrid, Plus, Search, Settings2 } from 'lucide-react'
+import { LayoutGrid, Plus, Search, Gamepad2, Settings2 } from 'lucide-react'
 import { allPinned, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
-import { cn, Dialog, Segmented, useDismiss } from '@stilltab/ui'
+import { cn, Dialog, useDismiss } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { useCanvas } from './canvasStore'
 import { useWidgetCatalogue } from '@/features/widgets/registry'
@@ -25,6 +25,7 @@ type Props = {
   onCustomise: (tab?: 'profiles') => void
   /** Opens the command palette (Ctrl/Cmd+K). */
   onSearch: () => void
+  onGames: () => void
   pinnedVisible: boolean
   /** The dock's footprint; stays put while the dock is slid away, so the canvas keeps clear of it. */
   zoneRef: RefObject<HTMLDivElement | null>
@@ -63,7 +64,7 @@ const SHEET: Record<DockPosition, Record<DockAlign, string>> = {
  * widget) and the widget picker. Everything sits at the dock's position and alignment; the screen dots are
  * their own element at the bottom of the page. One widget (or the picker) opens at a time, as a popover toward the page.
  */
-export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, pinnedVisible, zoneRef }: Props) {
+export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, onGames, pinnedVisible, zoneRef }: Props) {
   const { position, align, autoHide } = useWorkspace((s) => s.dock)
   const ref = useRef<HTMLDivElement>(null)
   const catalogue = useWidgetCatalogue()
@@ -90,7 +91,6 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   const more = items.length - chips.length
   // The widget builder opens in a dialog that owns Escape and outside clicks while it is up.
   const [builder, setBuilder] = useState<{ id?: string } | null>(null)
-  const [kind, setKind] = useState<'website' | 'widget'>('website')
   const close = useCallback(() => {
     setOpen(null)
     setPicker(false)
@@ -155,7 +155,9 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
                   )}
                 >
                   <Icon size={16} strokeWidth={1.8} aria-hidden />
-                  {onPage(id) && <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60" />}
+                  {onPage(id) && (
+                    <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60" />
+                  )}
                   {live && <span>{formatDuration(remaining)}</span>}
                   {live && <span className="sr-only">remaining in focus session</span>}
                 </button>
@@ -190,13 +192,25 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             >
               <Search size={17} strokeWidth={1.8} />
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                onGames()
+              }}
+              aria-label="Game room"
+              title="Game room"
+              className={circle}
+            >
+              <Gamepad2 size={17} strokeWidth={1.8} />
+            </button>
             <button type="button" onClick={() => onCustomise()} aria-label="Settings" title="Settings" className={circle}>
               <Settings2 size={17} strokeWidth={1.8} />
             </button>
             <button
               type="button"
-              aria-label="Add a website or create a widget"
-              title="Add a website or create a widget"
+              aria-label="Add a website"
+              title="Add a website"
               onClick={() => {
                 close()
                 setBuilder({})
@@ -220,22 +234,9 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             </button>
           </div>
         </div>
-        <Dialog open={!!builder} onClose={() => setBuilder(null)} title={builder?.id ? 'Edit widget' : kind === 'website' ? 'Add a website' : 'Create a widget'}>
+        <Dialog open={!!builder} onClose={() => setBuilder(null)} title={builder?.id ? 'Edit widget' : 'Add a website'}>
           <div className="st-scroll -mx-1 max-h-[70vh] overflow-y-auto px-1">
-            {!builder?.id && (
-              <div className="mb-4">
-                <Segmented<'website' | 'widget'>
-                  label="What to create"
-                  value={kind}
-                  onChange={setKind}
-                  options={[
-                    { value: 'website', label: 'Website' },
-                    { value: 'widget', label: 'Widget' },
-                  ]}
-                />
-              </div>
-            )}
-            {!builder?.id && kind === 'website' ? (
+            {!builder?.id ? (
               <WebsiteBuilder onDone={() => setBuilder(null)} />
             ) : (
               <WidgetBuilder editId={builder?.id} onDone={() => setBuilder(null)} />

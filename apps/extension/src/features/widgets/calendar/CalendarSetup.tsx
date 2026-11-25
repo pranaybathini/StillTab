@@ -58,7 +58,7 @@ export function CalendarSetup({ onConnect }: { onConnect: (url: string) => Promi
 
   const back = async (s: Extract<Step, { name: 'preview' }>) => {
     if (!s.hadAccess) await revokeOrigin(s.origin)
-    await feedCache.clear()
+    await feedCache.clear(s.url)
     setStep({ name: 'edit' })
   }
 
@@ -66,7 +66,8 @@ export function CalendarSetup({ onConnect }: { onConnect: (url: string) => Promi
     return (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <p className="text-sm text-fg">
-          Found your {step.label} calendar. {step.sample.length ? 'Here’s what’s coming up:' : 'It has nothing in the next two weeks, but it’s readable.'}
+          Found your {step.label} calendar.{' '}
+          {step.sample.length ? 'Here’s what’s coming up:' : 'It has nothing in the next two weeks, but it’s readable.'}
         </p>
         {step.sample.length > 0 && (
           <ul className="grid divide-y divide-line/60 rounded-field bg-surface-sunken px-3" aria-label="Next events">
@@ -159,8 +160,16 @@ export function CalendarSetup({ onConnect }: { onConnect: (url: string) => Promi
           aria-describedby="cal-hint"
         />
       </label>
-      <p id="cal-hint" role={parsed && !parsed.ok ? 'alert' : undefined} className={cn('text-xs', parsed && !parsed.ok ? 'text-danger' : 'text-fg-subtle')}>
-        {parsed && !parsed.ok ? parsed.message : host ? `Looks like a ${parsed?.ok ? parsed.label : ''} address.` : 'The address is a secret: anyone who has it can read this calendar.'}
+      <p
+        id="cal-hint"
+        role={parsed && !parsed.ok ? 'alert' : undefined}
+        className={cn('text-xs', parsed && !parsed.ok ? 'text-danger' : 'text-fg-subtle')}
+      >
+        {parsed && !parsed.ok
+          ? parsed.message
+          : host
+            ? `Looks like a ${parsed?.ok ? parsed.label : ''} address.`
+            : 'The address is a secret: anyone who has it can read this calendar.'}
       </p>
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -184,8 +193,8 @@ export function CalendarSetup({ onConnect }: { onConnect: (url: string) => Promi
       <p className="flex items-start gap-1.5 text-xs text-fg-subtle">
         <Lock size={12} className="mt-0.5 shrink-0" aria-hidden />
         <span>
-          The address stays on this device and is left out of backups. Your browser downloads the calendar straight from the host above: no Stilltab
-          server is involved.
+          The address stays on this device and is left out of backups. Your browser downloads the calendar straight from the host above: no
+          Stilltab server is involved.
         </span>
       </p>
     </form>

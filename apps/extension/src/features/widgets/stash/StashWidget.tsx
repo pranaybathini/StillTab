@@ -32,7 +32,8 @@ export function StashWidget() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {inIncognito() ? (
         <p className="rounded-field bg-surface-sunken px-3 py-2 text-sm text-fg-muted">
-          Stashing is off in private windows, so private browsing is never written to disk. You can still reopen stashes you saved elsewhere.
+          Stashing is off in private windows, so private browsing is never written to disk. You can still reopen stashes you saved
+          elsewhere.
         </p>
       ) : (
         <>
@@ -45,7 +46,8 @@ export function StashWidget() {
               <p className="flex items-start gap-2 text-sm text-fg-muted">
                 <ShieldCheck size={16} aria-hidden className="mt-0.5 shrink-0 text-fg-subtle" />
                 <span>
-                  To save your tabs, Stilltab needs to read the titles and addresses of the tabs in this window. They are stored only on this device, never sent anywhere. Chrome will ask you to allow it.
+                  To save your tabs, Stilltab needs to read the titles and addresses of the tabs in this window. They are stored only on
+                  this device, never sent anywhere. Chrome will ask you to allow it.
                 </span>
               </p>
               <div className="flex gap-2">
@@ -77,9 +79,7 @@ export function StashWidget() {
 
           {phase.kind === 'confirmClose' && (
             <div role="alertdialog" aria-label="Confirm closing tabs" className="grid gap-3 rounded-field bg-surface-sunken p-3">
-              <p className="text-sm text-fg">
-                Save and close {phase.count} tabs? You can undo this right after.
-              </p>
+              <p className="text-sm text-fg">Save and close {phase.count} tabs? You can undo this right after.</p>
               <div className="flex gap-2">
                 <Button variant="primary" size="sm" onClick={() => void phase.run()}>
                   Save and close {phase.count}
@@ -103,7 +103,10 @@ export function StashWidget() {
       )}
 
       {notice && (
-        <div role={notice.tone === 'error' ? 'alert' : 'status'} className="flex items-start justify-between gap-2 rounded-field bg-surface-sunken px-3 py-2">
+        <div
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+          className="flex items-start justify-between gap-2 rounded-field bg-surface-sunken px-3 py-2"
+        >
           <p className={notice.tone === 'error' ? 'text-sm text-danger' : 'text-sm text-fg-muted'}>{notice.text}</p>
           <div className="flex shrink-0 gap-1">
             {notice.undo && (

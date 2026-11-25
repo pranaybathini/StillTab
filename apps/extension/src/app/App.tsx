@@ -22,6 +22,7 @@ import { CornerHint, useHotCorners } from '@/features/shell/useHotCorners'
 import { useIdleMode } from '@/features/shell/useIdleMode'
 import { Screensaver } from '@/features/shell/Screensaver'
 import { CommandPalette } from '@/features/palette/CommandPalette'
+import { GameRoom } from '@/features/games/GameRoom'
 
 /** A cell of a three-part row: left, centre and right. */
 const CELL: Record<DockAlign, string> = { left: 'justify-start', center: 'justify-center', right: 'justify-end' }
@@ -31,6 +32,7 @@ export default function App() {
   const ink = useCanvasInk()
   const bg = useBackground()
   const accent = useWorkspace((s) => s.accent)
+  const widgetStyle = useWorkspace((s) => s.widgetStyle)
   const clockFont = useWorkspace((s) => s.clockFont)
   const layout = useWorkspace((s) => s.layout)
   const showSearch = useWorkspace((s) => s.showSearch)
@@ -53,10 +55,11 @@ export default function App() {
   const [weatherOpen, setWeatherOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [gamesOpen, setGamesOpen] = useState(false)
   const canvasOn = useMediaQuery(`(min-width: ${CANVAS_MIN_WIDTH}px)`)
 
   const quiet = layout === 'quiet'
-  const busy = !!studio || !!openWidget || weatherOpen || pickerOpen || paletteOpen
+  const busy = !!studio || !!openWidget || weatherOpen || pickerOpen || paletteOpen || gamesOpen
   // Quiet opens with only the time showing; any movement brings the rest back for a few seconds.
   const idle = useIdle(2800, quiet && !busy, true)
   // Calm mode: from the idle timer, or asked for by a hot corner (`forced`). Any input ends it.
@@ -125,7 +128,12 @@ export default function App() {
         </>
       ) : bg.kind === 'custom' ? (
         savedCredit ? (
-          <a href={savedCredit.url} target="_blank" rel="noreferrer noopener" className="underline decoration-canvas-line underline-offset-2 hover:text-canvas-muted">
+          <a
+            href={savedCredit.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="underline decoration-canvas-line underline-offset-2 hover:text-canvas-muted"
+          >
             {savedCredit.text}
           </a>
         ) : (
@@ -150,6 +158,7 @@ export default function App() {
       }}
       onCustomise={(tab) => openStudio(tab)}
       onSearch={() => setPaletteOpen(true)}
+      onGames={() => setGamesOpen(true)}
       pinnedVisible={canvasOn}
       zoneRef={dockRef}
     />
@@ -160,6 +169,7 @@ export default function App() {
       id="st-root"
       data-appearance={appearance}
       data-accent={accent}
+      data-widget-style={widgetStyle}
       data-clock-font={clockFont}
       data-ink={ink}
       className="relative h-full overflow-clip"
@@ -243,6 +253,7 @@ export default function App() {
 
       {screensaver && <Screensaver />}
       <CornerHint corner={armedCorner} />
+      {gamesOpen && <GameRoom onClose={() => setGamesOpen(false)} />}
       {studio && <Studio tab={studio} setTab={setStudio} onClose={() => setStudio(null)} />}
       <CommandPalette
         open={paletteOpen}

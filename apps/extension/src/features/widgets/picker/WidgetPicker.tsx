@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowLeft, LayoutDashboard, Plus, Search, UserPen } from 'lucide-react'
-import { allPinned, isMultiWidget, MAX_CUSTOM_WIDGETS, screenOfWidget, type WidgetId } from '@stilltab/core'
+import { ArrowLeft, LayoutDashboard, Search, UserPen } from 'lucide-react'
+import { allPinned, isMultiWidget, screenOfWidget, type WidgetId } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import { useWidgetCatalogue } from '@/features/widgets/registry'
 import { CustomWidgetsSection } from '@/features/widgets/builder/CustomWidgetsSection'
@@ -50,7 +50,6 @@ export function WidgetPicker({ canvasOn, onBuild }: Props) {
     const d = catalogue.get(id)
     return d && matchesQuery(query, d.title, d.description)
   })
-  const full = custom >= MAX_CUSTOM_WIDGETS
 
   const tiles = () => [...(grid.current?.querySelectorAll<HTMLButtonElement>('[data-tile]') ?? [])]
   const onGridKey = (e: KeyboardEvent) => {
@@ -147,24 +146,6 @@ export function WidgetPicker({ canvasOn, onBuild }: Props) {
                 />
               )
             })}
-            {!query.trim() && (
-              <li>
-                <button
-                  type="button"
-                  data-tile
-                  disabled={full}
-                  title={full ? `Limit of ${MAX_CUSTOM_WIDGETS} widgets reached` : 'Build a widget of your own'}
-                  onClick={() => onBuild()}
-                  className="flex w-full flex-col items-center gap-1 rounded-[14px] px-1 pt-2.5 pb-1.5 transition-colors hover:bg-surface-hover disabled:opacity-40 disabled:pointer-events-none"
-                >
-                  <span className="grid size-11 place-items-center rounded-[14px] border border-dashed border-line-strong text-fg-muted">
-                    <Plus size={20} aria-hidden />
-                  </span>
-                  <span className="line-clamp-2 w-full text-center text-xs leading-tight text-fg">Create widget</span>
-                  <span className="h-3.5" />
-                </button>
-              </li>
-            )}
           </ul>
           {shown.length === 0 && <p className="py-4 text-center text-sm text-fg-muted">No widget matches “{query.trim()}”.</p>}
           <label className="flex h-10 items-center gap-2 rounded-full bg-surface-sunken px-3.5 text-fg-muted focus-within:ring-2 focus-within:ring-accent">

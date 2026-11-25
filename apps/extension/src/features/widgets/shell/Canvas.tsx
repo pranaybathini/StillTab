@@ -66,7 +66,9 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
         layer,
         size: { w: layer.clientWidth, h: layer.clientHeight },
         // With "keep the clock clear" off, only the top bar and dock stay out of bounds.
-        zones: zoneRefs.flatMap((r) => (r.current && (keepClockClear || !r.current.hasAttribute('data-zone-content')) ? zonesOf(r.current, layer) : [])),
+        zones: zoneRefs.flatMap((r) =>
+          r.current && (keepClockClear || !r.current.hasAttribute('data-zone-content')) ? zonesOf(r.current, layer) : [],
+        ),
       })
     }
     measureRef.current = measure
@@ -89,7 +91,8 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
 
   // Re-measure when anything that changes the focus area's position or content is toggled.
   const focusLayout = useWorkspace(
-    (s) => `${s.layout}|${s.showSearch}|${s.showShortcuts}|${s.shortcuts.length}|${s.clockFont}|${s.showClock}|${s.showDate}|${s.showGreeting}|${s.showQuote}`,
+    (s) =>
+      `${s.layout}|${s.showSearch}|${s.showShortcuts}|${s.shortcuts.length}|${s.clockFont}|${s.showClock}|${s.showDate}|${s.showGreeting}|${s.showQuote}`,
   )
   useEffect(() => {
     const t = requestAnimationFrame(() => measureRef.current())
@@ -120,7 +123,10 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
         const saved = placements[id]
         // A size saved before the widget had a minimum (or from a larger screen) grows back to fit its content.
         const min = minSizeOf(id)
-        const p = saved && min ? { ...saved, w: Math.max(saved.w, min.w ?? 0), h: saved.h === undefined ? undefined : Math.max(saved.h, min.h ?? 0) } : saved
+        const p =
+          saved && min
+            ? { ...saved, w: Math.max(saved.w, min.w ?? 0), h: saved.h === undefined ? undefined : Math.max(saved.h, min.h ?? 0) }
+            : saved
         const h = heights[id] ?? 240
         const rect = p
           ? resolveRect(toRect(p, size, h), zones, size, taken)

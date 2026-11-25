@@ -64,7 +64,11 @@ export function StashCard({ stash, visible, searching, onRestore, onRename, onDe
             onClick={() => setOpen((v) => !v)}
             className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left hover:bg-surface-hover"
           >
-            <ChevronRight size={14} aria-hidden className={cn('shrink-0 text-fg-subtle transition-transform duration-200 ease-calm', expanded && 'rotate-90')} />
+            <ChevronRight
+              size={14}
+              aria-hidden
+              className={cn('shrink-0 text-fg-subtle transition-transform duration-200 ease-calm', expanded && 'rotate-90')}
+            />
             <span className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
               <span className="truncate text-base text-fg">{stash.name}</span>
               <span className="truncate text-sm text-fg-subtle">
@@ -108,7 +112,12 @@ export function StashCard({ stash, visible, searching, onRestore, onRename, onDe
                   </span>
                   <span className="truncate text-xs text-fg-subtle">{hostOf(t.url)}</span>
                 </button>
-                <IconButton size="sm" label={`Remove ${t.title} from stash`} onClick={() => onRemoveTab(i)} className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100">
+                <IconButton
+                  size="sm"
+                  label={`Remove ${t.title} from stash`}
+                  onClick={() => onRemoveTab(i)}
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                >
                   <X size={13} />
                 </IconButton>
               </li>
@@ -116,7 +125,11 @@ export function StashCard({ stash, visible, searching, onRestore, onRename, onDe
           })}
           {!all && visible.length > FIRST_ROWS && (
             <li>
-              <button type="button" onClick={() => setAll(true)} className="h-8 w-full rounded-md text-sm text-fg-muted hover:bg-surface-hover hover:text-fg">
+              <button
+                type="button"
+                onClick={() => setAll(true)}
+                className="h-8 w-full rounded-md text-sm text-fg-muted hover:bg-surface-hover hover:text-fg"
+              >
                 Show all {visible.length} tabs
               </button>
             </li>

@@ -28,7 +28,10 @@ export function WidgetFrame({ id, variant, onClose, className, grip, action }: P
   const { Component } = def
 
   return (
-    <section aria-label={def.title} className={cn('st-surface grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-4 p-5', className)}>
+    <section
+      aria-label={def.title}
+      className={cn('st-surface st-widget grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-4 p-5', className)}
+    >
       <header className="-mt-1 -mr-2 flex min-w-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1">
           {grip && (

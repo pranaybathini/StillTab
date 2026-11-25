@@ -44,10 +44,7 @@ export const GUIDE_TABS: readonly GuideTab[] = [
     id: 'proton',
     label: 'Other',
     placeholder: 'https://calendar.proton.me/api/calendar/v1/url/…',
-    steps: [
-      'Proton Calendar: Settings, Calendars, then “Share via link”, and copy the link.',
-      'Paste it below.',
-    ],
+    steps: ['Proton Calendar: Settings, Calendars, then “Share via link”, and copy the link.', 'Paste it below.'],
     note: 'Stilltab can read calendars from Google, Outlook, iCloud and Proton only. Fastmail and other hosts aren’t supported yet.',
   },
 ]

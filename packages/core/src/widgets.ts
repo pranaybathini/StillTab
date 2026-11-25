@@ -32,8 +32,8 @@ export const isCustomWidgetId = (id: string): id is CustomWidgetId => CUSTOM_ID_
 export const isFirstPartyId = (id: string): id is FirstPartyId => (WIDGET_ORDER as readonly string[]).includes(id)
 
 /** Widgets that can be added more than once: their data lives in the per-widget bucket, keyed by the copy's id. */
-export const MULTI_WIDGETS = ['embed', 'countdown', 'timetracker'] as const
-const INSTANCE_ID_PATTERN = /^(embed|countdown|timetracker)~[a-z0-9]{4,24}$/
+export const MULTI_WIDGETS = ['embed', 'countdown', 'timetracker', 'notes', 'calendar', 'clocks'] as const
+const INSTANCE_ID_PATTERN = /^(embed|countdown|timetracker|notes|calendar|clocks)~[a-z0-9]{4,24}$/
 export const isMultiWidget = (id: string): id is MultiWidgetId => (MULTI_WIDGETS as readonly string[]).includes(id)
 export const isInstanceId = (id: string): id is InstanceWidgetId => INSTANCE_ID_PATTERN.test(id)
 /** The catalogue entry a widget is drawn from: a copy maps to its first-party widget. */

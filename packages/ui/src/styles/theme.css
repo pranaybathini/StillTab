@@ -87,6 +87,21 @@
     -webkit-backdrop-filter: blur(22px) saturate(1.1);
     backdrop-filter: blur(22px) saturate(1.1);
   }
+  /* Widget style (Style → Widgets): glass is the default above. */
+  [data-widget-style='clear'] .st-widget {
+    background: color-mix(in oklab, var(--st-surface) 45%, transparent);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+    backdrop-filter: blur(8px) saturate(1.2);
+  }
+  [data-widget-style='solid'] .st-widget {
+    background: var(--st-surface-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-widget-style='tinted'] .st-widget {
+    background: color-mix(in oklab, var(--st-accent) 22%, var(--st-surface-strong));
+    border-color: color-mix(in oklab, var(--st-accent) 35%, var(--st-line));
+  }
   /* Popovers and dialogs sit over busy content, so they are nearly opaque. */
   .st-surface-solid {
     background: var(--st-surface-strong);

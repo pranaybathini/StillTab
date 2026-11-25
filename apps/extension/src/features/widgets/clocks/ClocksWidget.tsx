@@ -1,4 +1,5 @@
-import { offsetLabel } from '@stilltab/core'
+import { offsetLabel, writeWidgetData } from '@stilltab/core'
+import { useWidgetId } from '@/features/widgets/runtime/widgetId'
 import { Select, useNow } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 
@@ -16,7 +17,16 @@ export const CITY_ZONES: Record<string, string> = {
 }
 
 export function ClocksWidget() {
-  const cities = useWorkspace((s) => s.clockCities)
+  const wid = useWidgetId('clocks')
+  // The first World clocks keeps its cities in the workspace; extra copies keep theirs in their own bucket.
+  const shared = useWorkspace((s) => s.clockCities)
+  const own = useWorkspace((s) => s.widgetData[wid]?.cities)
+  const cities =
+    wid === 'clocks' ? shared : Array.isArray(own) ? own.filter((c): c is string => typeof c === 'string' && c in CITY_ZONES) : []
+  const setCities = (next: string[]) =>
+    wid === 'clocks'
+      ? set('clockCities', next)
+      : set('widgetData', writeWidgetData(useWorkspace.getState().widgetData, wid, 'cities', next))
   const hour12 = useWorkspace((s) => s.hour12)
   const set = useWorkspace((s) => s.set)
   const now = useNow(30_000)
@@ -47,12 +57,7 @@ export function ClocksWidget() {
               <div className="flex items-baseline gap-2">
                 <button
                   type="button"
-                  onClick={() =>
-                    set(
-                      'clockCities',
-                      cities.filter((c) => c !== city),
-                    )
-                  }
+                  onClick={() => setCities(cities.filter((c) => c !== city))}
                   className="text-xs text-fg-subtle opacity-0 hover:text-fg group-hover:opacity-100 focus-visible:opacity-100"
                 >
                   Remove
@@ -76,7 +81,7 @@ export function ClocksWidget() {
             size="sm"
             value=""
             placeholder="Add a city…"
-            onChange={(c) => set('clockCities', [...cities, c])}
+            onChange={(c) => setCities([...cities, c])}
             options={available.map((c) => ({
               value: c,
               label: c,

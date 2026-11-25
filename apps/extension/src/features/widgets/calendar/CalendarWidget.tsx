@@ -3,9 +3,12 @@ import { Button, cn, IconButton } from '@stilltab/ui'
 import { groupByDay, nextUp, nextUpLine, type DayGroup, type Occurrence } from '@stilltab/core'
 import { disconnect } from '@/features/widgets/connect/ConnectPanel'
 import { useSecret } from '@/features/widgets/connect/useSecret'
+import { useWidgetId } from '@/features/widgets/runtime/widgetId'
+import { secrets } from '@/shared/platform/secrets'
+import { useWorkspace } from '@/state/store'
 import { requestOrigin } from '@/shared/platform/network'
 import { CalendarSetup } from './CalendarSetup'
-import { feedCache, feedOrigin } from './feed'
+import { calendarSecret, feedCache, feedOrigin } from './feed'
 import { setTopbarPref, useTopbarPref } from './topbarPref'
 import { useCalendar } from './useCalendar'
 
@@ -126,8 +129,21 @@ function Feed({ url, onDisconnect }: { url: string; onDisconnect: () => void }) 
   )
 }
 
+/** Another Calendar widget reads from the same site: its access must not be handed back. */
+const originShared = async (origin: string | undefined, self: string): Promise<boolean> => {
+  if (!origin) return false
+  const ids = useWorkspace.getState().enabled.filter((id) => id === 'calendar' || id.startsWith('calendar~'))
+  for (const id of ids) {
+    if (id === self) continue
+    const other = await secrets.get(calendarSecret(id))
+    if (other && feedOrigin(other) === origin) return true
+  }
+  return false
+}
+
 export function CalendarWidget() {
-  const [url, save] = useSecret('calendar-feed')
+  const wid = useWidgetId('calendar')
+  const [url, save] = useSecret(calendarSecret(wid))
   if (url === undefined) return null
 
   if (!url) {
@@ -137,10 +153,13 @@ export function CalendarWidget() {
     <Feed
       url={url}
       onDisconnect={() =>
-        void disconnect(feedOrigin(url), async () => {
-          await feedCache.clear()
-          await save(null)
-        })
+        void (async () => {
+          const origin = feedOrigin(url)
+          await disconnect((await originShared(origin, wid)) ? undefined : origin, async () => {
+            await feedCache.clear(url)
+            await save(null)
+          })
+        })()
       }
     />
   )

@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import type { Accent, AnalogHands, AnalogStyle, Appearance, ClockFace, ClockFont, QuoteMode } from '@stilltab/core'
+import type { Accent, AnalogHands, AnalogStyle, Appearance, ClockFace, ClockFont, QuoteMode, WidgetStyle } from '@stilltab/core'
 import { cn, Segmented, Switch } from '@stilltab/ui'
 import { useResolvedAppearance } from '@/state/selectors'
 import { useWorkspace } from '@/state/store'
@@ -11,6 +11,50 @@ const ACCENTS: { value: Accent; label: string; dark: string; light: string }[] =
   { value: 'dune', label: 'Dune', dark: '#e9c584', light: '#85621f' },
   { value: 'heather', label: 'Heather', dark: '#d4a6d6', light: '#74497a' },
   { value: 'mist', label: 'Mist', dark: '#e6e7e3', light: '#2a302d' },
+]
+
+/** One click sets the panels, accent, clock font and widget style together; each can still be changed after. */
+const THEMES: { name: string; appearance: Appearance; accent: Accent; clockFont: ClockFont; widgetStyle: WidgetStyle; swatch: string }[] = [
+  {
+    name: 'Calm',
+    appearance: 'dark',
+    accent: 'lichen',
+    clockFont: 'soft',
+    widgetStyle: 'glass',
+    swatch: 'linear-gradient(135deg,#2b3a34,#b5cf8f)',
+  },
+  {
+    name: 'Paper',
+    appearance: 'light',
+    accent: 'dune',
+    clockFont: 'editorial',
+    widgetStyle: 'solid',
+    swatch: 'linear-gradient(135deg,#f4efe4,#85621f)',
+  },
+  {
+    name: 'Midnight',
+    appearance: 'dark',
+    accent: 'tide',
+    clockFont: 'geometric',
+    widgetStyle: 'clear',
+    swatch: 'linear-gradient(135deg,#0b1726,#8ec5d8)',
+  },
+  {
+    name: 'Bloom',
+    appearance: 'dark',
+    accent: 'heather',
+    clockFont: 'display',
+    widgetStyle: 'tinted',
+    swatch: 'linear-gradient(135deg,#2a1f33,#d4a6d6)',
+  },
+  {
+    name: 'Mono',
+    appearance: 'auto',
+    accent: 'mist',
+    clockFont: 'mono',
+    widgetStyle: 'solid',
+    swatch: 'linear-gradient(135deg,#1c1f1e,#e6e7e3)',
+  },
 ]
 
 const CLOCK_FONTS: { value: ClockFont; label: string; family: string; variation: string; weight: number }[] = [
@@ -42,10 +86,58 @@ export function AppearanceTab() {
   const analogSweep = useWorkspace((s) => s.analogSweep)
   const quoteMode = useWorkspace((s) => s.quoteMode)
   const set = useWorkspace((s) => s.set)
+  const widgetStyle = useWorkspace((s) => s.widgetStyle)
   const resolved = useResolvedAppearance()
+  const current = THEMES.find(
+    (t) => t.appearance === appearance && t.accent === accent && t.clockFont === clockFont && t.widgetStyle === widgetStyle,
+  )
 
   return (
     <>
+      <Section title="Theme" hint="Sets the panels, accent, clock font and widget style together. Fine-tune each below.">
+        <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Theme">
+          {THEMES.map((t) => (
+            <button
+              key={t.name}
+              type="button"
+              role="radio"
+              aria-checked={current === t}
+              onClick={() => {
+                set('appearance', t.appearance)
+                set('accent', t.accent)
+                set('clockFont', t.clockFont)
+                set('widgetStyle', t.widgetStyle)
+              }}
+              className={cn(
+                'grid justify-items-center gap-2 rounded-[14px] py-3 transition-colors',
+                current === t ? 'bg-surface-hover' : 'hover:bg-surface-sunken',
+              )}
+            >
+              <span
+                className={cn(
+                  'size-9 rounded-full shadow-[inset_0_0_0_1px_var(--st-line)]',
+                  current === t && 'ring-2 ring-accent ring-offset-2 ring-offset-surface',
+                )}
+                style={{ background: t.swatch }}
+              />
+              <span className={cn('text-xs', current === t ? 'text-fg' : 'text-fg-muted')}>{t.name}</span>
+            </button>
+          ))}
+        </div>
+      </Section>
+      <Section title="Widgets" hint="How widget panels sit over your photo.">
+        <Segmented<WidgetStyle>
+          label="Widget style"
+          value={widgetStyle}
+          onChange={(v) => set('widgetStyle', v)}
+          options={[
+            { value: 'glass', label: 'Glass' },
+            { value: 'clear', label: 'Clear' },
+            { value: 'solid', label: 'Solid' },
+            { value: 'tinted', label: 'Tinted' },
+          ]}
+        />
+      </Section>
       <Section title="Panels" hint="How widgets and menus look over your photo.">
         <Segmented<Appearance>
           label="Panel appearance"
@@ -112,7 +204,13 @@ export function AppearanceTab() {
                 >
                   <span
                     className="text-[1.6rem] leading-none text-fg"
-                    style={{ fontFamily: f.family, fontVariationSettings: f.value === 'editorial' ? "'opsz' 11" : f.variation, fontWeight: f.value === 'editorial' ? 600 : f.weight, fontSize: f.value === 'editorial' ? '1.9rem' : undefined, letterSpacing: '-0.03em' }}
+                    style={{
+                      fontFamily: f.family,
+                      fontVariationSettings: f.value === 'editorial' ? "'opsz' 11" : f.variation,
+                      fontWeight: f.value === 'editorial' ? 600 : f.weight,
+                      fontSize: f.value === 'editorial' ? '1.9rem' : undefined,
+                      letterSpacing: '-0.03em',
+                    }}
                   >
                     9:41
                   </span>

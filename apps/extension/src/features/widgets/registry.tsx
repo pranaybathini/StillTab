@@ -27,6 +27,7 @@ import {
   isFirstPartyId,
   isInstanceId,
   readWidgetData,
+  refusesFraming,
   type FirstPartyId,
   type widgetDefinition as wd,
   type WidgetId,
@@ -93,12 +94,53 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     icon: SquareCheckBig,
     Component: TodoistWidget,
   },
-  bookmarks: { id: 'bookmarks', title: 'Bookmarks', description: 'Search and open your bookmarks', icon: Bookmark, Component: BookmarksWidget },
-  timetracker: { minSize: { w: 260, h: 180 }, id: 'timetracker', title: 'Time tracker', description: 'See where your hours go', icon: Clock4, Component: TimeTrackerWidget },
-  embed: { minSize: { w: 300, h: 320 }, id: 'embed', title: 'Web page', description: 'Show one web page in a widget', icon: Globe, Component: EmbedWidget },
-  calculator: { minSize: { w: 260, h: 420 }, id: 'calculator', title: 'Calculator', description: 'Quick sums, right on the page', icon: Calculator, Component: CalculatorWidget },
-  converter: { minSize: { w: 280, h: 320 }, id: 'converter', title: 'Converter', description: 'Length, weight, temperature and more', icon: Scale, Component: ConverterWidget },
-  password: { minSize: { w: 260, h: 380 }, id: 'password', title: 'Password', description: 'Generate a strong password, offline', icon: KeyRound, Component: PasswordWidget },
+  bookmarks: {
+    id: 'bookmarks',
+    title: 'Bookmarks',
+    description: 'Search and open your bookmarks',
+    icon: Bookmark,
+    Component: BookmarksWidget,
+  },
+  timetracker: {
+    minSize: { w: 260, h: 180 },
+    id: 'timetracker',
+    title: 'Time tracker',
+    description: 'See where your hours go',
+    icon: Clock4,
+    Component: TimeTrackerWidget,
+  },
+  embed: {
+    minSize: { w: 300, h: 320 },
+    id: 'embed',
+    title: 'Website',
+    description: 'A site, live on the page or as a shortcut tile',
+    icon: Globe,
+    Component: EmbedWidget,
+  },
+  calculator: {
+    minSize: { w: 260, h: 420 },
+    id: 'calculator',
+    title: 'Calculator',
+    description: 'Quick sums, right on the page',
+    icon: Calculator,
+    Component: CalculatorWidget,
+  },
+  converter: {
+    minSize: { w: 280, h: 320 },
+    id: 'converter',
+    title: 'Converter',
+    description: 'Length, weight, temperature and more',
+    icon: Scale,
+    Component: ConverterWidget,
+  },
+  password: {
+    minSize: { w: 260, h: 380 },
+    id: 'password',
+    title: 'Password',
+    description: 'Generate a strong password, offline',
+    icon: KeyRound,
+    Component: PasswordWidget,
+  },
   stash: {
     id: 'stash',
     title: 'Tab stash',
@@ -155,4 +197,12 @@ export function useWidgetCatalogue(): WidgetCatalogue {
 }
 
 /** The smallest size a widget may be resized to (copies share their widget's). */
-export const minSizeOf = (id: WidgetId) => (isFirstPartyId(baseOf(id)) ? WIDGETS[baseOf(id) as FirstPartyId].minSize : undefined)
+export const minSizeOf = (id: WidgetId) => {
+  const base = baseOf(id)
+  if (!isFirstPartyId(base)) return undefined
+  // A Website shown as a shortcut tile is small; as a live page it needs room.
+  const d = useWorkspace.getState().widgetData[id]
+  const link = d?.mode === 'link' || (d?.mode === undefined && typeof d?.url === 'string' && refusesFraming(d.url))
+  if (base === 'embed' && link) return { w: 240, h: 140 }
+  return WIDGETS[base].minSize
+}

@@ -67,6 +67,8 @@ export type FocusState = {
 
 export type Appearance = 'auto' | 'light' | 'dark'
 export type Accent = 'lichen' | 'tide' | 'dune' | 'heather' | 'mist'
+/** How widget panels sit over the photo. */
+export type WidgetStyle = 'glass' | 'clear' | 'solid' | 'tinted'
 export const CLOCK_FONTS = ['system', 'soft', 'editorial', 'rounded', 'geometric', 'condensed', 'mono', 'display'] as const
 export type ClockFont = (typeof CLOCK_FONTS)[number]
 export type ClockFace = 'digital' | 'analog'
@@ -134,6 +136,7 @@ export type Workspace = {
   blur: number // background blur in px, 0–24
   appearance: Appearance
   accent: Accent
+  widgetStyle: WidgetStyle
   clockFont: ClockFont
   clockFace: ClockFace
   analogStyle: AnalogStyle
