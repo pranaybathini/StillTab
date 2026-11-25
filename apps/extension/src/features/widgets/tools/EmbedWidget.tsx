@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { AppWindow, ExternalLink, Link2, Pencil, ShieldCheck, ShieldOff, Smartphone } from 'lucide-react'
+import { AppWindow, ExternalLink, Link2, Pencil, Smartphone } from 'lucide-react'
 import { hostOfUrl, normaliseUrl, refusesFraming, writeWidgetData } from '@stilltab/core'
 import { Button, cn, inputClass } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { useWidgetId } from '@/features/widgets/runtime/widgetId'
 import { SiteIcon } from '@/features/home/Shortcuts'
-import { applyRule, askAccess, canUnblock, releaseSite } from './embedAccess'
 
 /** Phone width for "Mobile view": the page lays itself out as it would on a phone. */
 const MOBILE_W = 390
@@ -99,9 +98,6 @@ export function EmbedWidget() {
   const set = useWorkspace((s) => s.set)
   const url = typeof data?.url === 'string' && /^https:\/\//i.test(data.url) ? data.url : ''
   const mobile = data?.mobile === true
-  const unblocked = data?.unblock === true
-  const [reload, setReload] = useState(0)
-  const [note, setNote] = useState<string>()
   const mode: EmbedMode = data?.mode === 'link' || data?.mode === 'page' ? data.mode : defaultMode(url)
   const title = (typeof data?.title === 'string' && data.title.trim()) || hostOfUrl(url)
   const [editing, setEditing] = useState(!url)
@@ -118,26 +114,6 @@ export function EmbedWidget() {
       write('mode', defaultMode(href))
     }
     setEditing(false)
-  }
-
-  /** Asks for this one site's access, then lets it load here. Runs from a click. */
-  const letLoad = () => {
-    setNote(undefined)
-    void askAccess(url).then(async (ok) => {
-      if (!ok || !(await applyRule(url))) return setNote('Access wasn’t given, so the site stays as it was.')
-      write('unblock', true)
-      write('mode', 'page')
-      setReload((n) => n + 1)
-    })
-  }
-  const stopLoading = () => {
-    write('unblock', false)
-    write('mode', 'link')
-    // Hand the access back unless another Website widget shows the same site.
-    const same = Object.entries(useWorkspace.getState().widgetData).some(
-      ([k, d]) => k !== wid && k.startsWith('embed') && d?.unblock === true && d.url === url,
-    )
-    if (!same) void releaseSite(url)
   }
 
   if (editing || !url) {
@@ -177,12 +153,7 @@ export function EmbedWidget() {
 
   return (
     <div className="group/embed relative flex h-full flex-col">
-      {mode === 'link' ? (
-        <SiteTile url={url} title={title} />
-      ) : (
-        <EmbedFrame key={reload} url={url} mobile={mobile} className="min-h-60 flex-1" />
-      )}
-      {note && <p className="px-1 pt-1 text-xs text-fg-subtle">{note}</p>}
+      {mode === 'link' ? <SiteTile url={url} title={title} /> : <EmbedFrame url={url} mobile={mobile} className="min-h-60 flex-1" />}
       <div
         className={cn(
           'absolute flex items-center gap-0.5 rounded-full bg-surface-strong p-0.5 shadow-soft transition-opacity',
@@ -199,16 +170,6 @@ export function EmbedWidget() {
               <Smartphone size={13} />
             </Tool>
           </>
-        )}
-        {canUnblock() && (mode === 'link' || !unblocked) && (
-          <Tool label="Let this site load here (asks Chrome for this site only)" onClick={letLoad}>
-            <ShieldCheck size={13} />
-          </Tool>
-        )}
-        {canUnblock() && unblocked && (
-          <Tool label="Stop loading this site here" on onClick={stopLoading}>
-            <ShieldOff size={13} />
-          </Tool>
         )}
         <Tool
           label={mode === 'page' ? 'Show as a shortcut (for sites that stay blank)' : 'Show the page here'}
