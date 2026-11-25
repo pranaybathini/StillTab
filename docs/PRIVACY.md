@@ -8,7 +8,8 @@ This draft is derived from the extension source code. Re-verify against the ship
 
 ## Summary
 
-- Stilltab has no accounts, no backend of ours, and no analytics, telemetry or error reporting. We do not receive any of your data.
+- Stilltab needs no account and has no analytics, telemetry or error reporting. Without an account we receive none of your data.
+- Optional, for Pro only: an account on the Stilltab website (email via Supabase, payments via Paddle as merchant of record, hosting on Vercel). A linked browser checks its plan about once a day with a device token. Your workspace is never sent. The website's privacy page (`apps/web/src/app/privacy/page.tsx`) covers this in full and should be the published policy.
 - Everything you create (tasks, notes, settings, layout, shortcuts, focus history) is stored on your device only.
 - The extension contacts third-party services only for features you use: weather (Open-Meteo, and BigDataCloud if you use device location), the optional daily photo (Wikimedia Commons), and, only if you connect them, your calendar provider (Google, Outlook, iCloud or Proton) and Todoist.
 - It can reach only a short, named list of sites that need your permission (see "Permissions"). It has no permission to read every website.
@@ -68,7 +69,7 @@ Stilltab asks for the minimum at install and asks for the rest only when you use
 
 ## What we do not do
 
-- No accounts or sign-in.
+- No sign-in is needed to use the extension (accounts exist only for Pro).
 - No analytics, advertising, tracking, telemetry or crash reporting (a search of the source found none, and no such dependency in the package manifests).
 - We do not read your browsing history, open tabs or page content.
 - We do not sell or share data. We do not receive it in the first place.
