@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+
+/*
+ * Stilltab site tokens. One accent (lichen), forest-night neutrals, both colour schemes.
+ * Shape rule: panels and images 24px (rounded-3xl), controls are pills (rounded-full), inputs 14px.
+ */
+:root {
+  --bg: #f2f4ee;
+  --surface: #fafbf7;
+  --surface-2: #e8ece2;
+  --line: rgb(20 30 22 / 0.1);
+  --fg: #141a16;
+  --fg-muted: #4a5548;
+  --fg-subtle: #6a7466;
+  --accent: #4d6a2a;
+  --accent-soft: rgb(77 106 42 / 0.12);
+  --accent-fg: #f4f8ee;
+  --shadow: 0 24px 60px -24px rgb(30 45 20 / 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1210;
+    --surface: #141b18;
+    --surface-2: #1b2420;
+    --line: rgb(226 236 220 / 0.09);
+    --fg: #e9efe5;
+    --fg-muted: #aab5a6;
+    --fg-subtle: #808b7d;
+    --accent: #b5cf8f;
+    --accent-soft: rgb(181 207 143 / 0.12);
+    --accent-fg: #16200f;
+    --shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --shadow-soft: var(--shadow);
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  font-family: var(--font-sans);
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Long-form policy pages. */
+.prose-st {
+  max-width: 68ch;
+  color: var(--fg-muted);
+  line-height: 1.75;
+}
+.prose-st h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--fg);
+}
+.prose-st h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+.prose-st p,
+.prose-st ul,
+.prose-st table {
+  margin: 0.75rem 0;
+}
+.prose-st ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.prose-st li {
+  margin: 0.35rem 0;
+}
+.prose-st a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+.prose-st strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.prose-st table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+.prose-st th,
+.prose-st td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-st thead th {
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
+}
+.prose-st code {
+  font-size: 0.875em;
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

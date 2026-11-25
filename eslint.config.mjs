@@ -35,7 +35,7 @@ const featurePattern = (names, why) => ({
 })
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/.output/**', '**/.wxt/**', '**/coverage/**', '**/*.tsbuildinfo'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/.output/**', '**/.wxt/**', '**/coverage/**', '**/.next/**', '**/*.tsbuildinfo'] },
 
   js.configs.recommended,
   ...tseslint.configs.recommended,
