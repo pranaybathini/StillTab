@@ -1,3 +1,4 @@
+import { asset } from '@/shared/platform/asset'
 import type { SoundId } from '@stilltab/core'
 
 /**
@@ -286,7 +287,7 @@ const decoded = new Map<SoundId, Promise<AudioBuffer>>()
 const loadRecording = (c: AudioContext, id: SoundId) => {
   let hit = decoded.get(id)
   if (!hit) {
-    hit = fetch(`/sounds/${id}.mp3`)
+    hit = fetch(asset(`sounds/${id}.mp3`))
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((b) => c.decodeAudioData(b))
     // A failed load is retried next time rather than cached.

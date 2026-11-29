@@ -1,3 +1,4 @@
+import { asset } from '@/shared/platform/asset'
 export type PhotoCategory = 'nature' | 'mountains' | 'water' | 'sky' | 'abstract' | 'city'
 
 export const PHOTO_CATEGORIES: { id: PhotoCategory; title: string }[] = [
@@ -54,15 +55,20 @@ export type Background =
  * `thumbs/<id>.jpg` for the picker), so the new tab works offline and never contacts a third party.
  * `src` records the Unsplash photo each file came from.
  */
-export const photoUrl = (b: Extract<Background, { kind: 'photo' }>) => `/backgrounds/${b.id}.jpg`
-export const thumbUrl = (b: Extract<Background, { kind: 'photo' }>) => `/backgrounds/thumbs/${b.id}.jpg`
+export const photoUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/${b.id}.jpg`)
+export const thumbUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/thumbs/${b.id}.jpg`)
 export const videoUrl = (b: Extract<Background, { kind: 'video' }>) => ({
-  video: `/backgrounds/video/${b.id}.mp4`,
-  poster: `/backgrounds/video/${b.id}.jpg`,
+  video: asset(`backgrounds/video/${b.id}.mp4`),
+  poster: asset(`backgrounds/video/${b.id}.jpg`),
 })
 
 /** The opt-in daily photo (cached from Wikimedia Commons; see shared/platform/dailyPhoto.ts). */
-export const DAILY_BACKGROUND: Extract<Background, { kind: 'daily' }> = { id: 'daily', kind: 'daily', title: 'Daily photo', tone: '#2a2d2b' }
+export const DAILY_BACKGROUND: Extract<Background, { kind: 'daily' }> = {
+  id: 'daily',
+  kind: 'daily',
+  title: 'Daily photo',
+  tone: '#2a2d2b',
+}
 
 export const CUSTOM_VIDEO_BACKGROUND: Extract<Background, { kind: 'customVideo' }> = {
   id: 'customVideo',

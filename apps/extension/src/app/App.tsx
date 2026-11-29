@@ -24,6 +24,8 @@ import { useIdleMode } from '@/features/shell/useIdleMode'
 import { Screensaver } from '@/features/shell/Screensaver'
 import { CommandPalette } from '@/features/palette/CommandPalette'
 import { GameRoom } from '@/features/games/GameRoom'
+import { DemoBar } from '@/features/demo/DemoBar'
+import { isDemo } from '@/shared/platform/asset'
 
 /** A cell of a three-part row: left, centre and right. */
 const CELL: Record<DockAlign, string> = { left: 'justify-start', center: 'justify-center', right: 'justify-end' }
@@ -41,8 +43,10 @@ export default function App() {
   const focusRef = useRef<HTMLDivElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
-  // What widgets keep clear of (hard zones): the top bar, the dock and the focus area (clock, greeting, quote, search, shortcuts).
-  const zoneRefs = useMemo(() => [topRef, dockRef, focusRef], [])
+  const demoRef = useRef<HTMLDivElement>(null)
+  // What widgets keep clear of (hard zones): the top bar, the dock, the focus area (clock, greeting, quote, search,
+  // shortcuts) and, in the online demo, its bar.
+  const zoneRefs = useMemo(() => [topRef, dockRef, focusRef, demoRef], [])
   const dock = useWorkspace((s) => s.dock)
   const idleSetting = useWorkspace((s) => s.idle)
   const hotCorners = useWorkspace((s) => s.hotCorners)
@@ -187,8 +191,13 @@ export default function App() {
       <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-4 p-[var(--st-edge)]">
         <div className={cn('grid grid-cols-[1fr_auto_1fr] items-start gap-4', chrome)}>
           {(['left', 'center'] as const).map((a) => (
-            <div key={a} className={cn('flex', CELL[a])}>
+            <div key={a} className={cn('flex gap-3', CELL[a])}>
               {dock.position === 'top' && dock.align === a && dockEl}
+              {isDemo && a === 'center' && (
+                <div ref={demoRef}>
+                  <DemoBar onProfiles={() => openStudio('profiles')} />
+                </div>
+              )}
             </div>
           ))}
           <div className="flex items-start justify-end gap-3">

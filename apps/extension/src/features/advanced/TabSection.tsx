@@ -1,3 +1,4 @@
+import { asset } from '@/shared/platform/asset'
 import { useMemo } from 'react'
 import { DEFAULT_TAB_TITLE, TAB_EMOJI_PALETTE, TAB_GLYPHS, TAB_TILE_COLORS, type TabIcon } from '@stilltab/core'
 import { Segmented, Switch, TextField } from '@stilltab/ui'
@@ -49,7 +50,7 @@ export function TabSection() {
         {previewIcon ? (
           <img src={previewIcon} alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
         ) : (
-          <img src="/icon/32.png" alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
+          <img src={asset('icon/32.png')} alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
         )}
         <span className="truncate">{shownTitle}</span>
       </div>

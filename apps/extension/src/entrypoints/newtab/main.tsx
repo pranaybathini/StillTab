@@ -1,3 +1,5 @@
+// Must stay the first import: writes the online demo's starting data before the store reads it.
+import '@/features/demo/seedFirst'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@/app/index.css'
