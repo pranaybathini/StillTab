@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, Check, CloudSlash, LockSimple } from '@phosphor-icons/react/dist/ssr'
 import { games, PRICES } from '@stilltab/core'
 import { AddToChrome } from '@/components/AddToChrome'
+import { TryOnline } from '@/components/TryOnline'
 import { LiveHero } from '@/components/home/LiveHero'
 import { Showcase } from '@/components/home/Showcase'
 import { StyleDemo } from '@/components/home/StyleDemo'
@@ -169,7 +170,10 @@ export default function Home() {
             <CloudSlash size={28} className="opacity-80" aria-hidden />
             <h2 className="max-w-[16ch] text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.04em]">Open a calmer tab.</h2>
             <p className="max-w-[40ch] text-lg text-white/85">Free, private, and ready in one click.</p>
-            <AddToChrome onPhoto />
+            <div className="flex flex-wrap justify-center gap-3">
+              <AddToChrome onPhoto />
+              <TryOnline onPhoto />
+            </div>
           </div>
         </div>
       </section>

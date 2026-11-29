@@ -10,6 +10,8 @@ cp apps/web/.env.example apps/web/.env.local
 npm run dev -w @stilltab/web
 ```
 
+The online demo at `/try` is the extension's own web build: `predev`/`prebuild` run `npm run build:demo` in `apps/extension`, which writes it to `public/try` (git-ignored). It has its own CSP in `next.config.ts`. First-time visitors get four ready-made profiles with several screens each (`apps/extension/src/features/demo/demoSeed.ts`).
+
 Everything works without keys: account, sign-in and checkout show "opens soon" notices until the env is filled in.
 
 ## Deploy on Vercel

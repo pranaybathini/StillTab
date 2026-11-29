@@ -44,7 +44,13 @@ export function Nav() {
             </li>
           ))}
         </ul>
-        <div className="ml-auto md:ml-0">
+        <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <a
+            href="/try"
+            className={`hidden rounded-full px-3 py-2 text-sm transition-colors sm:inline ${overPhoto ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}
+          >
+            Try it
+          </a>
           <AddToChrome size="sm" onPhoto={overPhoto} />
         </div>
       </nav>

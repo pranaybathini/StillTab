@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { MagnifyingGlass, Pause, Play } from '@phosphor-icons/react'
 import { AddToChrome } from '../AddToChrome'
+import { TryOnline } from '../TryOnline'
 
 export const HERO_PHOTOS = [
   { id: 'lake-dusk', name: 'Violet lake' },
@@ -96,17 +97,12 @@ export function LiveHero() {
               The calm new tab for Chrome.
             </h1>
             <p className="max-w-[44ch] text-base text-white/80 sm:text-lg">
-              A beautiful photo, the time, and the small tools you use every day. No account, no tracking. This page is a live preview: try
-              it.
+              A beautiful photo, the time, and the small tools you use every day. No account, no tracking. Try the real thing right here in
+              your browser, nothing to install.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <AddToChrome onPhoto />
-              <a
-                href="#features"
-                className="inline-flex h-12 items-center rounded-full px-5 text-white/90 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35)] backdrop-blur-md hover:bg-white/10"
-              >
-                See what it does
-              </a>
+              <TryOnline onPhoto />
             </div>
           </div>
 

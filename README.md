@@ -6,7 +6,7 @@ Working name; not brand-validated.
 ```bash
 npm install
 npm run dev          # builds the extension into apps/extension/.output/chrome-mv3-dev and hot-reloads it
-npm run dev:web      # optional: the same UI as a plain web page at http://localhost:5173
+npm run dev:web      # optional: the same UI as a plain web page at http://localhost:5199
 npm run check        # typecheck + unit tests + production build (run before finishing any change)
 ```
 
