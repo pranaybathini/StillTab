@@ -9,7 +9,7 @@ export const ADVANTAGES: AdvantageGroup[] = [
   {
     group: 'Privacy',
     items: [
-      { title: 'No account, ever, for the free plan', detail: 'Install and use it. Nothing to sign up for.' },
+      { title: 'No account needed', detail: 'Install and use it. Nothing to sign up for.' },
       { title: 'Your tasks and notes stay on your device', detail: 'Stored by Chrome in your profile. We never receive them.' },
       { title: 'No analytics or tracking at all', detail: 'No usage data, no crash reports, no advertising.' },
       { title: 'Never asks to read the sites you visit', detail: 'Extra permissions are asked for one feature at a time.' },
@@ -29,7 +29,7 @@ export const ADVANTAGES: AdvantageGroup[] = [
     ],
   },
   {
-    group: 'Built-in tools, free',
+    group: 'Built-in tools',
     items: [
       { title: 'Focus timer with ambient sound', detail: 'Ends on time even with the tab closed.' },
       { title: 'Guided breathing', detail: 'Box and 4-7-8 breathing, with optional sound.' },
@@ -49,7 +49,7 @@ export const ADVANTAGES: AdvantageGroup[] = [
     group: 'Your data',
     items: [
       { title: 'Earlier versions', detail: 'Automatic snapshots you can roll back to.' },
-      { title: 'Backups and export, free forever', detail: 'Never moved behind a paid plan.' },
+      { title: 'Backups and export', detail: 'Save everything to a file and bring it back.' },
     ],
   },
 ]

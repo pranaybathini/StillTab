@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <Policy
       title="Privacy"
-      intro="The short version: the extension keeps your data in your browser and has no analytics. An account exists only if you buy Pro, and it holds your plan, not your content."
+      intro="The short version: there are no accounts, the extension keeps your data in your browser, and there is no analytics."
     >
       <p>
         This policy covers the Stilltab Chrome extension and this website. Stilltab is published by {site.publisher} (“we”). Questions:{' '}
@@ -63,11 +63,6 @@ export default function Privacy() {
             <td>A normal page load, as if you opened it in a tab</td>
             <td>While that widget is on the page</td>
           </tr>
-          <tr>
-            <td>This website (Pro only)</td>
-            <td>A device token, to check your plan about once a day</td>
-            <td>Only after you link the browser to an account</td>
-          </tr>
         </tbody>
       </table>
       <p>Like any web request, these reach the service with your IP address. Each service has its own privacy policy.</p>
@@ -81,52 +76,36 @@ export default function Privacy() {
         <li>No remote code. Photos, fonts and sounds ship inside the extension.</li>
       </ul>
 
-      <h2>Accounts and Pro</h2>
-      <p>You need an account only to buy Pro. When you have one, we hold:</p>
-      <ul>
-        <li>
-          <strong>Your email address</strong> and sign-in records, kept by our authentication provider, Supabase.
-        </li>
-        <li>
-          <strong>Your plan</strong>: the Paddle customer and subscription ids, status and renewal date.
-        </li>
-        <li>
-          <strong>Linked browsers</strong>: a name you choose, when it was linked and last checked, and a one-way hash of its token.
-        </li>
-      </ul>
-      <p>We use this only to provide Pro, answer you, and meet legal and tax duties. We never sell it and never use it for advertising.</p>
-      <h3>Payments</h3>
-      <p>
-        Paddle.com is our reseller and merchant of record. Paddle processes your payment, card details and billing address under its own
-        privacy policy, and we never see your full card number. Paddle tells us your email, country, plan and payment status.
-      </p>
-      <h3>Who processes data for us</h3>
-      <ul>
-        <li>Supabase (accounts and database)</li>
-        <li>Paddle (payments, tax, receipts)</li>
-        <li>Vercel (hosting this website; keeps short-lived request logs including IP addresses)</li>
-      </ul>
-      <p>These providers may process data outside your country under standard contractual safeguards.</p>
-
       <h2>This website</h2>
       <p>
-        No analytics or advertising cookies. When you sign in, we set the cookies needed to keep you signed in. Paddle’s checkout sets its
-        own cookies when you open it.
+        No accounts, forms, analytics or advertising cookies. It is hosted by Vercel, which keeps short-lived request logs including IP
+        addresses.
+      </p>
+
+      <h3>The online demo</h3>
+      <p>
+        The demo runs Stilltab in your browser tab. What you change there is stored in that browser only. Its weather and daily photo
+        features contact Open-Meteo, BigDataCloud and Wikimedia Commons as described above.
+      </p>
+
+      <h2>Donations and email</h2>
+      <p>
+        Stilltab is free. If a donation link is shown and you use it, the payment happens on that service’s own site under its privacy
+        policy. If you email us, we use your message and address only to answer you.
       </p>
 
       <h2>Your rights</h2>
       <p>
-        You can ask to see, correct, export or delete your account data at any time by writing to <Mail /> from your account’s address.
-        Deleting your account removes your email, plan records and linked browsers within 30 days; Paddle keeps transaction records for as
-        long as tax law requires. If you are in the EU or UK you can also complain to your data protection authority. Uninstalling the
-        extension deletes everything it stored in your browser.
+        We hold no account or usage data about you. To ask about or delete email you have sent us, write to <Mail />. If you are in the EU
+        or UK you can also complain to your data protection authority. Uninstalling the extension deletes everything it stored in your
+        browser.
       </p>
 
       <h2>Children</h2>
       <p>Stilltab is not aimed at children under 13, and we do not knowingly hold data about them.</p>
 
       <h2>Changes</h2>
-      <p>We will update this page and its date when anything changes, and tell account holders by email about important changes.</p>
+      <p>We will update this page and its date when anything changes.</p>
     </Policy>
   )
 }

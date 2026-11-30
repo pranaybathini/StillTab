@@ -1,14 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Check, CloudSlash, LockSimple } from '@phosphor-icons/react/dist/ssr'
-import { games, PRICES } from '@stilltab/core'
+import { games, PAID_PLANS, PRICES } from '@stilltab/core'
 import { AddToChrome } from '@/components/AddToChrome'
 import { TryOnline } from '@/components/TryOnline'
 import { LiveHero } from '@/components/home/LiveHero'
 import { Showcase } from '@/components/home/Showcase'
 import { StyleDemo } from '@/components/home/StyleDemo'
 import { Reveal } from '@/components/Reveal'
-import { formatPrice } from '@/lib/site'
+import { formatPrice, site } from '@/lib/site'
 
 const MARQUEE = [
   'lake-dusk',
@@ -76,7 +76,7 @@ export default function Home() {
             <div className="grid h-full content-between gap-8 rounded-[28px] bg-fg p-8 text-bg">
               <LockSimple size={32} weight="duotone" aria-hidden />
               <div className="grid gap-3">
-                <h3 className="text-2xl font-semibold tracking-[-0.03em]">Nothing leaves your browser.</h3>
+                <h3 className="text-2xl font-semibold tracking-[-0.03em]">Your data stays in your browser.</h3>
                 <ul className="grid gap-2 text-bg/75">
                   {['No account to make', 'No analytics or tracking', 'Never reads the sites you visit'].map((t) => (
                     <li key={t} className="flex items-center gap-2">
@@ -131,35 +131,57 @@ export default function Home() {
       </section>
 
       {/* Pricing, short. */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-          <Reveal className="grid gap-5">
-            <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Free for good. Pro if you want more.</h2>
-            <p className="max-w-[46ch] text-lg text-fg-muted">
-              The essentials never cost anything and never move behind a paywall. Pro adds the full library, every theme and game, and more
-              screens.
+      {PAID_PLANS && (
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+            <Reveal className="grid gap-5">
+              <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Free for good. Pro if you want more.</h2>
+              <p className="max-w-[46ch] text-lg text-fg-muted">
+                The essentials never cost anything and never move behind a paywall. Pro adds the full library, every theme and game, and
+                more screens.
+              </p>
+              <Link
+                href="/pricing"
+                className="inline-flex w-fit items-center gap-2 font-medium underline decoration-accent decoration-2 underline-offset-4"
+              >
+                Compare plans <ArrowRight size={16} aria-hidden />
+              </Link>
+            </Reveal>
+            <Reveal delay={0.08} className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-2 rounded-[28px] bg-surface p-8 ring-1 ring-line">
+                <p className="font-medium">Free</p>
+                <p className="text-5xl font-semibold tracking-[-0.04em]">$0</p>
+                <p className="text-sm text-fg-subtle">No account needed</p>
+              </div>
+              <div className="grid gap-2 rounded-[28px] bg-accent p-8 text-accent-fg">
+                <p className="font-medium">Pro</p>
+                <p className="text-5xl font-semibold tracking-[-0.04em]">{formatPrice(PRICES.yearly)}</p>
+                <p className="text-sm opacity-80">a year, or {formatPrice(PRICES.monthly)} a month. Free during early access.</p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* Support, in place of pricing while everything is free. */}
+      {!PAID_PLANS && site.donateUrl && (
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <Reveal className="grid justify-items-start gap-5">
+            <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Free, supported by donations.</h2>
+            <p className="max-w-[52ch] text-lg text-fg-muted">
+              Nothing is locked. If Stilltab makes your day a little calmer, you can help keep it going.
             </p>
-            <Link
-              href="/pricing"
-              className="inline-flex w-fit items-center gap-2 font-medium underline decoration-accent decoration-2 underline-offset-4"
+            <a
+              href={site.donateUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-accent-fg transition-transform duration-200 ease-calm hover:-translate-y-px active:translate-y-px"
             >
-              Compare plans <ArrowRight size={16} aria-hidden />
-            </Link>
+              Support Stilltab
+            </a>
           </Reveal>
-          <Reveal delay={0.08} className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2 rounded-[28px] bg-surface p-8 ring-1 ring-line">
-              <p className="font-medium">Free</p>
-              <p className="text-5xl font-semibold tracking-[-0.04em]">$0</p>
-              <p className="text-sm text-fg-subtle">No account needed</p>
-            </div>
-            <div className="grid gap-2 rounded-[28px] bg-accent p-8 text-accent-fg">
-              <p className="font-medium">Pro</p>
-              <p className="text-5xl font-semibold tracking-[-0.04em]">{formatPrice(PRICES.yearly)}</p>
-              <p className="text-sm opacity-80">a year, or {formatPrice(PRICES.monthly)} a month. Free during early access.</p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Close. */}
       <section className="px-4 pt-10 sm:px-6">

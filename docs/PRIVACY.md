@@ -1,15 +1,14 @@
-# Stilltab Privacy Policy (DRAFT)
+# Stilltab Privacy Policy
 
-Last updated: [DATE]
-Contact: [CONTACT EMAIL / SUPPORT URL]
-Publisher: [LEGAL NAME / DEVELOPER ACCOUNT]
+Last updated: 1 December 2026
+Contact: pranaybathini.dev@gmail.com
+Publisher: Pranay Bathini
 
-This draft is derived from the extension source code. Re-verify against the shipped build before publishing, and have it legally reviewed.
+The published policy is https://stilltab.pranaybathini.com/privacy (`apps/web/src/app/privacy/page.tsx`). This file is the detailed reference behind it, derived from the extension source code. Re-verify against the shipped build before publishing.
 
 ## Summary
 
-- Stilltab needs no account and has no analytics, telemetry or error reporting. Without an account we receive none of your data.
-- Optional, for Pro only: an account on the Stilltab website (email via Supabase, payments via Paddle as merchant of record, hosting on Vercel). A linked browser checks its plan about once a day with a device token. Your workspace is never sent. The website's privacy page (`apps/web/src/app/privacy/page.tsx`) covers this in full and should be the published policy.
+- Stilltab has no accounts and no analytics, telemetry or error reporting. We receive none of your data.
 - Everything you create (tasks, notes, settings, layout, shortcuts, focus history) is stored on your device only.
 - The extension contacts third-party services only for features you use: weather (Open-Meteo, and BigDataCloud if you use device location), the optional daily photo (Wikimedia Commons), and, only if you connect them, your calendar provider (Google, Outlook, iCloud or Proton) and Todoist.
 - It can reach only a short, named list of sites that need your permission (see "Permissions"). It has no permission to read every website.
@@ -69,7 +68,7 @@ Stilltab asks for the minimum at install and asks for the rest only when you use
 
 ## What we do not do
 
-- No sign-in is needed to use the extension (accounts exist only for Pro).
+- There is no sign-in.
 - No analytics, advertising, tracking, telemetry or crash reporting (a search of the source found none, and no such dependency in the package manifests).
 - We do not read your browsing history, open tabs or page content.
 - We do not sell or share data. We do not receive it in the first place.
@@ -116,9 +115,3 @@ No host permission is needed for weather (Open-Meteo, BigDataCloud) or the daily
 Content security policy: `script-src 'self'; object-src 'self'; img-src 'self' data: blob: chrome-extension:; media-src 'self' blob:; font-src 'self'`. No remote code, no remote images or fonts.
 
 Single purpose: one customisable new tab page (see STORE-LISTING.md).
-
-## Notes for the publisher (delete before publishing)
-
-- Remote code: none. Data use disclosures are drafted in STORE-LISTING.md.
-- Re-verify the permission list against `apps/extension/wxt.config.ts` at submission time. Other workstreams (tab stash, palette, daily photo, quick links) were still landing when this was written; `tabs`, `bookmarks` and `topSites` were taken from the manifest as it stood on 2026-11-24.
-- "Reset saved data" is still only on the crash screen (see Deleting your data); update this page if it moves to Settings.

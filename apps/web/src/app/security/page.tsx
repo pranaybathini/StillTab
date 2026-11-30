@@ -25,21 +25,17 @@ export default function Security() {
         <li>Backups you import are checked against a strict schema before anything is applied.</li>
       </ul>
 
-      <h2>Accounts and payments</h2>
+      <h2>This website</h2>
       <ul>
-        <li>No passwords: sign-in is by email link or Google.</li>
-        <li>Paddle handles all card data. We never see or store card numbers.</li>
-        <li>Every payment notification is verified with Paddle’s signature and handled once, so it cannot be forged or replayed.</li>
-        <li>Database rows are locked to their owner with row-level security. Linked browser tokens are stored only as one-way hashes.</li>
-        <li>Your plan reaches the extension as a short-lived signed statement, which the extension checks with a key built into it.</li>
-        <li>This site sends strict security headers: a content security policy, HSTS, and no framing by other sites.</li>
+        <li>No accounts or payments, so there is no user database to protect.</li>
+        <li>Strict security headers: a content security policy, HSTS, and no framing by other sites.</li>
       </ul>
 
       <h2>Reporting a vulnerability</h2>
       <p>
         Please write to <Mail /> with “Security” in the subject and enough detail to reproduce the problem. We will reply within three
         working days, keep you updated, and credit you if you wish. Please do not access other people’s data, run denial-of-service tests,
-        or use automated scanners against payment flows.
+        or run automated scanners against the site.
       </p>
     </Policy>
   )

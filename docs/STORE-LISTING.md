@@ -40,6 +40,9 @@ Small tools, close by
 - Tab stash: save the tabs of a window to a list and reopen them later.
 - Build your own simple widgets without code.
 
+Free
+- Everything is free. There are no in-app purchases.
+
 Your data
 - Your tasks, notes, settings and layout are stored in your browser on your device. There are no accounts, no ads, no analytics and no Stilltab server.
 - Some features contact outside services, and only when you use them: weather (Open-Meteo, plus BigDataCloud if you use your location), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
@@ -106,7 +109,7 @@ Confirm these with whoever owns legal review. They are deliberately conservative
 
 Use certifications (all three): data is not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used for creditworthiness or lending.
 
-Privacy policy URL: [HOSTED PRIVACY POLICY URL] (publish the content of PRIVACY.md on a stable HTTPS page; it must list Open-Meteo, BigDataCloud, Wikimedia Commons, Todoist and the calendar providers).
+Privacy policy URL: https://stilltab.pranaybathini.com/privacy (it must list Open-Meteo, BigDataCloud, Wikimedia Commons, Todoist and the calendar providers).
 
 ## Screenshot shot-list
 

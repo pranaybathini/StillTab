@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-30T18:59:03.278Z",
+        "reason": "Assistant triage: documented display face (docs/DESIGN.md:27, packages/ui tokens.css:25); flagged file is generated demo build output"
+      }
+    ]
+  }
+}

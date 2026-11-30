@@ -16,7 +16,7 @@ export default function ComparePage() {
         <h1 className="max-w-[20ch] font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.05] tracking-tight">
           What you get here that most new tabs don’t.
         </h1>
-        <p className="max-w-[56ch] text-fg-muted">Everything below is in Stilltab today, and almost all of it is free.</p>
+        <p className="max-w-[56ch] text-fg-muted">Everything below is in Stilltab today, and all of it is free.</p>
       </header>
       <AdvantageTable groups={ADVANTAGES} />
       <div className="mt-14">

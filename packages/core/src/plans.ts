@@ -9,6 +9,13 @@ export type PlanTier = 'free' | 'pro'
 
 export const EARLY_ACCESS = true
 
+/**
+ * Whether paid plans exist at all. Off for the free launch: no Pro labels, account linking, pricing, sign-in or
+ * checkout anywhere. The code stays for later. Before turning it on: only new things may become Pro, and the
+ * privacy, terms, refunds and security pages and the store listing must describe accounts and payments again.
+ */
+export const PAID_PLANS: boolean = false
+
 export const PRICES = { monthly: 2.99, yearly: 19.99, lifetime: 49, currency: 'USD' } as const
 
 /** What the free plan includes where Pro removes a limit. */

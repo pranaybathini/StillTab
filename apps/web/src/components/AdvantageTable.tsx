@@ -5,16 +5,16 @@ import type { Advantage, AdvantageGroup } from '@/lib/advantages'
 export function AdvantageTable({ groups }: { groups: AdvantageGroup[] | { group?: undefined; items: Advantage[] }[] }) {
   return (
     <div className="overflow-x-auto rounded-3xl ring-1 ring-line">
-      <table className="w-full min-w-[520px] text-left">
+      <table className="w-full text-left sm:min-w-[520px]">
         <thead className="bg-surface text-sm">
           <tr>
             <th scope="col" className="p-4 font-medium text-fg-muted">
               Feature
             </th>
-            <th scope="col" className="w-32 p-4 font-semibold text-accent">
+            <th scope="col" className="w-20 p-3 font-semibold text-accent sm:w-32 sm:p-4">
               Stilltab
             </th>
-            <th scope="col" className="w-36 p-4 font-medium text-fg-muted">
+            <th scope="col" className="w-20 p-3 font-medium text-fg-muted sm:w-36 sm:p-4">
               Most new tabs
             </th>
           </tr>
@@ -38,10 +38,10 @@ export function AdvantageTable({ groups }: { groups: AdvantageGroup[] | { group?
                   <span className="block text-fg">{a.title}</span>
                   <span className="block text-sm text-fg-subtle">{a.detail}</span>
                 </th>
-                <td className="bg-accent-soft p-4">
+                <td className="bg-accent-soft p-3 sm:p-4">
                   <Check size={18} weight="bold" className="text-accent" aria-label="Yes" />
                 </td>
-                <td className="p-4">
+                <td className="p-3 sm:p-4">
                   <X size={18} className="text-fg-subtle" aria-label="No" />
                 </td>
               </tr>

@@ -1,4 +1,5 @@
 'use client'
+import { PAID_PLANS } from '@stilltab/core'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -8,8 +9,12 @@ import { AddToChrome } from './AddToChrome'
 const LINKS = [
   { href: '/#features', label: 'Features' },
   { href: '/compare', label: 'Why Stilltab' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/account', label: 'Account' },
+  ...(PAID_PLANS
+    ? [
+        { href: '/pricing', label: 'Pricing' },
+        { href: '/account', label: 'Account' },
+      ]
+    : []),
 ]
 
 /** Fixed bar. Over the home page's photo it is clear glass with white text; elsewhere, and once scrolled, it is solid. */
