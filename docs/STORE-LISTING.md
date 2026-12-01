@@ -34,7 +34,7 @@ Get around fast
 
 Small tools, close by
 - Tasks, a focus timer (Pomodoro) with optional end-of-session notifications, breathing exercise, notes, a gratitude line, a daily intention, a countdown and world clocks.
-- Weather for a place you search for, or for your approximate location if you allow it.
+- Weather, starting with an approximate city from your time zone; search for another place, or use your location if you allow it.
 - Calendar: connect a Google, Outlook, iCloud or Proton calendar with its private iCal link and see the coming week, plus the next event at a glance (optionally in the top bar).
 - Todoist: see what's due, tick tasks off and add new ones.
 - Tab stash: save the tabs of a window to a list and reopen them later.
@@ -45,7 +45,7 @@ Free
 
 Your data
 - Your tasks, notes, settings and layout are stored in your browser on your device. There are no accounts, no ads, no analytics and no Stilltab server.
-- Some features contact outside services, and only when you use them: weather (Open-Meteo, plus BigDataCloud if you use your location), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
+- Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
 - Stilltab asks for extra permissions only at the moment you use a feature, and there is no permission to read every website. You can back up and restore your settings to a file.
 
 Stilltab does not change your browser's search settings or homepage. It replaces the new tab page only, and does not apply in Incognito windows.
@@ -102,7 +102,7 @@ Confirm these with whoever owns legal review. They are deliberately conservative
 | Financial and payment information | No | |
 | Authentication information | Yes (declare) | The Todoist token and calendar secret link are stored on the device and sent only to Todoist or the calendar provider the user connected, to fetch their own data. Not sent to us. |
 | Personal communications | No | |
-| Location | Yes (declare, optional) | Approximate position, rounded to about 1 km, sent to Open-Meteo and BigDataCloud only after the user taps "Use my location". A typed city name goes to Open-Meteo. |
+| Location | Yes (declare, optional) | Approximate position, rounded to about 1 km, sent to Open-Meteo and BigDataCloud only after the user taps "Use my location". A typed city name, or by default the city named by the browser's time zone, goes to Open-Meteo. |
 | Web history | No | Top sites, bookmarks and tab URLs are read on the device after opt-in and never transmitted. If reviewers treat the tab stash as web history, declare it as "stored locally, not transmitted". |
 | User activity | No | No analytics or telemetry. |
 | Website content | No | |

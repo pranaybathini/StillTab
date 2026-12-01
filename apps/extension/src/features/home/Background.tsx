@@ -92,7 +92,9 @@ export function Background() {
   }, [clip])
 
   const shaded = bg.kind === 'photo' || bg.kind === 'video' || bg.kind === 'live'
-  const overlay = bg.kind === 'paper' ? 0 : (shaded ? bg.overlay : 0.28) + readability
+  // A daily photo is unknown in advance and often bright, so it gets more shade than your own picture.
+  const unshaded = bg.kind === 'daily' ? 0.42 : 0.28
+  const overlay = bg.kind === 'paper' ? 0 : (shaded ? bg.overlay : unshaded) + readability
   const ready = !!src && loadedSrc === src && !failed
   // Scale up slightly while blurred so soft edges never show.
   const filterStyle = { filter: blur ? `blur(${blur}px)` : undefined, transform: `scale(${blur ? 1 + blur / 200 + 0.02 : 1})` }

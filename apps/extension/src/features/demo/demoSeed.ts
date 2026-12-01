@@ -62,8 +62,18 @@ const tasks = (now: number, titles: [string, boolean][]): Task[] =>
 
 const link = (id: string, title: string, url: string, icon: string): Shortcut => ({ id, title, url, icon })
 
+/** The demo shows lived-in widgets; a real install starts empty. */
+const sample = (now: number) => ({
+  tasks: tasks(now, [
+    ['Reply to Maya about Saturday', false],
+    ['Book the dentist', false],
+    ['Water the plants', true],
+  ]),
+  note: 'Gift ideas for Dad — the walking guide to the Lake District, good coffee beans.\n\nThat book Sam mentioned: The Overstory.',
+})
+
 const personal = (now: number): Workspace =>
-  withScreens({ ...createWorkspace(now), backgroundId: 'green-hills', hintDismissed: true }, [
+  withScreens({ ...createWorkspace(now), ...sample(now), backgroundId: 'green-hills', hintDismissed: true }, [
     { id: 'demo-home', name: 'Home', right: ['tasks', 'weather'] },
     {
       id: 'demo-focus',
@@ -162,6 +172,7 @@ const minimal = (now: number): Workspace =>
   withScreens(
     {
       ...createWorkspace(now),
+      ...sample(now),
       backgroundId: 'sage',
       appearance: 'light',
       accent: 'dune',
@@ -187,7 +198,7 @@ const RESTART_KEY = 'stilltab-demo:restart'
  * Bump whenever PROFILES changes: a browser holding data seeded by an older version (or by none) is reset to the
  * new tour on its next visit, so returning visitors see what the demo offers now.
  */
-const SEED_VERSION = '3'
+const SEED_VERSION = '4'
 const SEED_KEY = 'stilltab:demo:seed'
 
 /**

@@ -31,6 +31,8 @@ export function visibleBounds(root: HTMLElement): Rect | null {
     r = Math.max(r, box.right)
     b = Math.max(b, box.bottom)
   }
+  // The root counts too when it draws itself (the search pill), or its padding would be left unprotected.
+  if (paints(getComputedStyle(root))) add(root)
   for (const el of root.querySelectorAll('*')) {
     if (el.closest('[aria-hidden="true"]') && !el.matches('svg, svg *')) continue
     if (el.childElementCount === 0 || paints(getComputedStyle(el))) add(el)

@@ -23,7 +23,10 @@ export default function Privacy() {
         synced by Chrome through your own Google account; tasks, notes and secrets are never synced.
       </p>
       <h3>Services the extension contacts</h3>
-      <p>Only when you use the feature that needs them, and with no cookies:</p>
+      <p>
+        Only for the feature that needs them, and with no cookies. All are off until you use them, except weather: it is on when you
+        install, and finds an approximate city from your browser’s time zone. Turn the Weather widget off to stop it.
+      </p>
       <table>
         <thead>
           <tr>
@@ -35,8 +38,8 @@ export default function Privacy() {
         <tbody>
           <tr>
             <td>Open-Meteo</td>
-            <td>The city you search, or rounded coordinates (about 1 km)</td>
-            <td>Weather widget</td>
+            <td>The city named by your time zone or one you search, then its coordinates (device location is rounded to about 1 km)</td>
+            <td>From first use, while Weather is on</td>
           </tr>
           <tr>
             <td>BigDataCloud</td>

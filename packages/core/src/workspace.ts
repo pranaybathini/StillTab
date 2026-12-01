@@ -6,7 +6,7 @@ import { defaultHotCorners } from './hotCorners'
 import { defaultIdle } from './idle'
 import { DEFAULT_SCREEN_NAME, FIRST_SCREEN_ID } from './screens'
 import type { StashState } from './stash'
-import type { Shortcut, Task, Workspace } from './types'
+import type { Shortcut, Workspace } from './types'
 
 /** Bump when the persisted shape changes, and add a step to `migrate`. */
 export const WORKSPACE_VERSION = 3
@@ -25,20 +25,11 @@ export const defaultShortcuts = (): Shortcut[] => [
   { id: 's-spotify', title: 'Spotify', url: 'https://open.spotify.com', icon: 'music' },
 ]
 
-export const defaultTasks = (now: number): Task[] => [
-  { id: 't-1', title: 'Reply to Maya about Saturday', done: false, createdAt: now - 3_600_000 },
-  { id: 't-2', title: 'Book the dentist', done: false, createdAt: now - 7_200_000 },
-  { id: 't-3', title: 'Water the plants', done: true, createdAt: now - 86_400_000, completedAt: now - 1_800_000 },
-]
-
-export const DEFAULT_NOTE =
-  'Gift ideas for Dad — the walking guide to the Lake District, good coffee beans.\n\nThat book Sam mentioned: The Overstory.'
-
 export const DEFAULT_TAB_TITLE = 'New Tab'
 /** A crescent moon: calm, reads clearly at 16px on light and dark tab strips, and fits a quiet new-tab page. */
 export const DEFAULT_TAB_EMOJI = '🌙'
 
-export const createWorkspace = (now = Date.now()): Workspace => ({
+export const createWorkspace = (_now = Date.now()): Workspace => ({
   name: '',
   backgroundId: DEFAULT_BACKGROUND_ID,
   readability: 0.1,
@@ -67,8 +58,8 @@ export const createWorkspace = (now = Date.now()): Workspace => ({
   enabled: [...DEFAULT_ENABLED],
   pinned: { left: [], right: [] },
   shortcuts: defaultShortcuts(),
-  tasks: defaultTasks(now),
-  note: DEFAULT_NOTE,
+  tasks: [],
+  note: '',
   intention: { day: '', text: '' },
   focus: {
     mode: 'focus',
@@ -131,7 +122,13 @@ export const migrate = (persisted: unknown, fromVersion: number): Record<string,
 /** Turns persisted data into a valid workspace, filling anything missing or malformed from `current`. */
 export const mergeWorkspace = (persisted: unknown, current: Workspace): Workspace => sanitizeWorkspace(persisted, current)
 
-export type WorkspaceExport = { format: typeof EXPORT_FORMAT; schemaVersion: number; exportedAt: string; data: Workspace; stash?: StashState }
+export type WorkspaceExport = {
+  format: typeof EXPORT_FORMAT
+  schemaVersion: number
+  exportedAt: string
+  data: Workspace
+  stash?: StashState
+}
 
 /** `stash` (tab stash sessions) lives outside the workspace; it rides along as its own versioned section. */
 export const buildExport = (data: Workspace, now = new Date(), stash?: StashState): WorkspaceExport => ({

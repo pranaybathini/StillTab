@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useEffect, useCallback, useRef, useState, type RefObject } from 'react'
 import { LayoutGrid, Plus, Search, Gamepad2, Settings2 } from 'lucide-react'
 import { allPinned, dockWidgets, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
@@ -81,11 +81,25 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   // narrow one it opens as a sheet.
   const items = dockWidgets({ enabled, screens })
   const onPage = (id: WidgetId) => pinnedVisible && pinnedIds.includes(id) && !unplaced.includes(id)
+  // The canvas only finds out a new widget does not fit after laying it out: then open it here, so the first click
+  // always shows something. Only just after the click, so a later window resize never opens a sheet by itself.
+  const justPinned = useRef<WidgetId | null>(null)
+  useEffect(() => {
+    const id = justPinned.current
+    if (!id || !unplaced.includes(id)) return
+    justPinned.current = null
+    setOpen(id)
+  }, [unplaced, setOpen])
   const activate = (id: WidgetId) => {
+    justPinned.current = null
     setPicker(false)
     if (!pinnedVisible || unplaced.includes(id)) return setOpen(open === id ? null : id)
     setOpen(null)
-    if (!pinnedIds.includes(id)) enablePin(id)
+    if (!pinnedIds.includes(id)) {
+      enablePin(id)
+      justPinned.current = id
+      window.setTimeout(() => justPinned.current === id && (justPinned.current = null), 900)
+    }
     useCanvas.setState({ raised: id, flash: id })
     window.setTimeout(() => useCanvas.getState().flash === id && useCanvas.setState({ flash: undefined }), 900)
   }

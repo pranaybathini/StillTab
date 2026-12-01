@@ -76,3 +76,11 @@ describe('clock typeface', () => {
     expect(migrate({ clockFont: 'editorial' }, 2).clockFont).toBe('editorial')
   })
 })
+
+describe('a new workspace', () => {
+  it('starts with no made-up tasks or notes', () => {
+    const w = createWorkspace(0)
+    expect(w.tasks).toEqual([])
+    expect(w.note).toBe('')
+  })
+})

@@ -10,7 +10,7 @@ The published policy is https://stilltab.pranaybathini.com/privacy (`apps/web/sr
 
 - Stilltab has no accounts and no analytics, telemetry or error reporting. We receive none of your data.
 - Everything you create (tasks, notes, settings, layout, shortcuts, focus history) is stored on your device only.
-- The extension contacts third-party services only for features you use: weather (Open-Meteo, and BigDataCloud if you use device location), the optional daily photo (Wikimedia Commons), and, only if you connect them, your calendar provider (Google, Outlook, iCloud or Proton) and Todoist.
+- Weather is on when you install: it sends the city named by your browser's time zone to Open-Meteo and shows its forecast. Turn the Weather widget off to stop it. Otherwise the extension contacts third-party services only for features you use: weather (Open-Meteo, and BigDataCloud if you use device location), the optional daily photo (Wikimedia Commons), and, only if you connect them, your calendar provider (Google, Outlook, iCloud or Proton) and Todoist.
 - It can reach only a short, named list of sites that need your permission (see "Permissions"). It has no permission to read every website.
 - Backgrounds, fonts and icons ship inside the extension. The new tab page loads no remote images, fonts or scripts.
 
@@ -40,8 +40,8 @@ Sync is off by default. If you turn it on in Customise > More, a subset of the a
 
 | Service | What is sent | When | Optional? |
 |---|---|---|---|
-| Open-Meteo geocoding (`geocoding-api.open-meteo.com`) | The city text you type in Weather search, plus your IP address (inherent to any request) | As you search for a city | Yes: only if you use the Weather widget and search |
-| Open-Meteo forecast (`api.open-meteo.com`) | Latitude and longitude of your chosen place (device fixes are rounded to 2 decimals, about 1 km), temperature unit, timezone=auto, plus your IP | When the Weather widget loads and periodically refreshes (stale after 30 min) | Yes: only if Weather is used |
+| Open-Meteo geocoding (`geocoding-api.open-meteo.com`) | The city named by your browser's time zone (first use) or the text you type in Weather search, plus your IP address (inherent to any request) | On first use while Weather is on, and as you search for a city | On by default; turn the Weather widget off |
+| Open-Meteo forecast (`api.open-meteo.com`) | Latitude and longitude of your chosen place (device fixes are rounded to 2 decimals, about 1 km), temperature unit, timezone=auto, plus your IP | While Weather is on: when it loads and periodically refreshes (stale after 30 min) | On by default; turn the Weather widget off |
 | BigDataCloud reverse geocoding (`api-bdc.io`, `/data/reverse-geocode-client`) | Coordinates rounded to about 1 km (`roundCoord`), language `en`, plus your IP. No cookies, no referrer. | Only for a place set from "Use my location", when set and when you have moved about 2 km | Yes: only if you tap "Use my location". Falls back to "Near you" on failure. |
 | Your calendar provider: `calendar.google.com`, `outlook.office365.com` or `outlook.live.com`, `*.icloud.com`, `calendar.proton.me` (the one that hosts the iCal link you paste) | A GET to the exact link you pasted (it contains your secret token). No cookies. Stilltab shows you the host and the next events before it saves anything. | When you press "Check calendar", then when the Calendar widget or the optional top-bar line loads and refreshes (cache about 15 min) | Yes: only if you connect a calendar; the browser asks permission for that one host |
 | Wikimedia Commons (`commons.wikimedia.org`, images from `upload.wikimedia.org` and `thumb.wikimedia.org`) | Anonymous GETs for a featured photo and its credit. No cookies, no referrer. Your IP address and browser User-Agent, as with any request. | Roughly once a day, only while the daily photo is your chosen background | Yes: off until you turn on the daily photo |
