@@ -1,7 +1,8 @@
 import { useEffect, useCallback, useRef, useState, type RefObject } from 'react'
-import { LayoutGrid, Plus, Search, Gamepad2, Settings2 } from 'lucide-react'
-import { allPinned, dockWidgets, formatDuration, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
+import { LayoutGrid, Plus, Search, Gamepad2, Settings2, X } from 'lucide-react'
+import { allPinned, dockWidgets, formatDuration, fromRect, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
+import { useToast } from '@/shared/toast/toastStore'
 import { useWorkspace } from '@/state/store'
 import { useCanvas } from './canvasStore'
 import { useWidgetCatalogue } from '@/features/widgets/registry'
@@ -75,6 +76,8 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   const unplaced = useCanvas((s) => s.unplaced)
   const pinnedIds = allPinned(pinned)
   const enablePin = useWorkspace((s) => s.enablePin)
+  const removeWidget = useWorkspace((s) => s.removeWidget)
+  const toast = useToast((s) => s.show)
   const screens = useWorkspace((s) => s.screens)
   // Every widget on this screen, or on none, has an icon here (weather lives in the top bar; widgets on another
   // screen show in that screen's dock). On a wide screen a click puts it on the page, or points to it there; on a
@@ -102,6 +105,19 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
     }
     useCanvas.setState({ raised: id, flash: id })
     window.setTimeout(() => useCanvas.getState().flash === id && useCanvas.setState({ flash: undefined }), 900)
+  }
+  const remove = (id: WidgetId, title: string) => {
+    if (open === id) setOpen(null)
+    const { placed, size } = useCanvas.getState()
+    const spot = placed[id]
+    const undo = removeWidget(id)
+    const run = () => {
+      undo()
+      // A widget never moved by hand has no saved spot: keep it where it was seen, not wherever auto-placing lands now.
+      const { placements, setPlacement } = useWorkspace.getState()
+      if (spot && !placements[id]) setPlacement(id, fromRect(spot, size, true))
+    }
+    toast({ message: `Removed ${title}`, action: { label: 'Undo', run } })
   }
   const chips = items.slice(0, MAX_CHIPS)
   const more = items.length - chips.length
@@ -146,7 +162,8 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
           <nav
             aria-label="Dock"
             data-dock
-            className="flex items-center gap-1 rounded-full bg-canvas-chip p-1 shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl"
+            // The blur makes the bar its own layer, which traps the profile menu: lift the bar over the widgets while it is open.
+            className="relative flex items-center gap-1 rounded-full bg-canvas-chip p-1 shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl has-[[role=listbox]]:z-30"
           >
             {chips.map((id) => {
               const def = catalogue.get(id)
@@ -155,28 +172,40 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
               const isOpen = open === id
               const live = id === 'focus' && focus.status !== 'idle'
               return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-label={onPage(id) ? `${def.title} (on the page)` : def.title}
-                  title={pinnedVisible ? `${def.title}: click to put it on the page, or drag it there` : def.title}
-                  onPointerDown={(e) => pinnedVisible && startDrag(e, (x, y) => dropWidget(id, x, y))}
-                  onClick={() => !consumeDragClick() && activate(id)}
-                  className={cn(
-                    'relative touch-none',
-                    live ? wide : round,
-                    live && 'text-sm font-medium tabular-nums',
-                    isOpen && 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg',
-                  )}
-                >
-                  <Icon size={16} strokeWidth={1.8} aria-hidden />
-                  {onPage(id) && (
-                    <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60" />
-                  )}
-                  {live && <span>{formatDuration(remaining)}</span>}
-                  {live && <span className="sr-only">remaining in focus session</span>}
-                </button>
+                <span key={id} className="group/chip relative flex">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-label={onPage(id) ? `${def.title} (on the page)` : def.title}
+                    title={pinnedVisible ? `${def.title}: click to put it on the page, or drag it there` : def.title}
+                    onPointerDown={(e) => pinnedVisible && startDrag(e, (x, y) => dropWidget(id, x, y))}
+                    onClick={() => !consumeDragClick() && activate(id)}
+                    onKeyDown={(e) => (e.key === 'Delete' || e.key === 'Backspace') && remove(id, def.title)}
+                    className={cn(
+                      'relative touch-none',
+                      live ? wide : round,
+                      live && 'text-sm font-medium tabular-nums',
+                      isOpen && 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg',
+                    )}
+                  >
+                    <Icon size={16} strokeWidth={1.8} aria-hidden />
+                    {onPage(id) && (
+                      <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60" />
+                    )}
+                    {live && <span>{formatDuration(remaining)}</span>}
+                    {live && <span className="sr-only">remaining in focus session</span>}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${def.title}`}
+                    title={`Remove ${def.title}`}
+                    onClick={() => remove(id, def.title)}
+                    // Shows after a short pause, so moving along the dock does not flash a button over every icon.
+                    className="absolute -top-3 -right-1.5 z-10 grid size-5 place-items-center rounded-full bg-surface-strong text-fg-muted opacity-0 shadow-soft transition-opacity duration-150 [text-shadow:none] group-hover/chip:opacity-100 group-hover/chip:delay-300 hover:text-fg focus-visible:opacity-100 pointer-coarse:hidden"
+                  >
+                    <X size={11} strokeWidth={2.4} aria-hidden />
+                  </button>
+                </span>
               )
             })}
             {more > 0 && (

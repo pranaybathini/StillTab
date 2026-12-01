@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { sanitizeWorkspace } from './schema'
+import { applySections, extractSections } from './sync/sections'
 import { buildExport, createWorkspace, EXPORT_FORMAT, mergeWorkspace, migrate, WORKSPACE_VERSION } from './workspace'
 
 describe('workspace', () => {
@@ -82,5 +84,22 @@ describe('a new workspace', () => {
     const w = createWorkspace(0)
     expect(w.tasks).toEqual([])
     expect(w.note).toBe('')
+  })
+})
+
+describe('glass opacity', () => {
+  const base = createWorkspace()
+  const read = (glassOpacity: unknown) => sanitizeWorkspace({ ...base, glassOpacity }, base).glassOpacity
+
+  it('starts close to the original glass look', () => {
+    expect(base.glassOpacity).toBe(0.82)
+  })
+  it('keeps a value in range and replaces a bad one', () => {
+    expect(read(0.5)).toBe(0.5)
+    for (const bad of [0.1, 2, Number.NaN, 'half', undefined]) expect(read(bad)).toBe(0.82)
+  })
+  it('syncs with the rest of the look', () => {
+    const look = extractSections({ ...base, glassOpacity: 0.5 }, []).look
+    expect(applySections(base, { look }).glassOpacity).toBe(0.5)
   })
 })

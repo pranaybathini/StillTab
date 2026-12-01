@@ -87,7 +87,10 @@
     -webkit-backdrop-filter: blur(22px) saturate(1.1);
     backdrop-filter: blur(22px) saturate(1.1);
   }
-  /* Widget style (Style → Widgets): glass is the default above. */
+  /* Widget style (Style → Widgets): glass is the default, with a chosen opacity. Pop-ups from the dock stay solid. */
+  [data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
+    background: color-mix(in oklab, var(--st-surface-strong) var(--st-glass-opacity, 82%), transparent);
+  }
   [data-widget-style='clear'] .st-widget {
     background: color-mix(in oklab, var(--st-surface) 45%, transparent);
     -webkit-backdrop-filter: blur(8px) saturate(1.2);

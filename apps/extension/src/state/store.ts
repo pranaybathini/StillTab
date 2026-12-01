@@ -22,6 +22,7 @@ import {
   type Placement,
   nudgePinned,
   toggleEnabled,
+  restoreWidget,
   togglePinned,
   type FocusMode,
   type PinSide,
@@ -51,6 +52,8 @@ type Actions = {
   replaceWorkspace: (w: Workspace) => void
   // widgets
   toggleWidget: (id: WidgetId) => void
+  /** Turns a widget off and returns the undo. */
+  removeWidget: (id: WidgetId) => () => void
   togglePinned: (id: WidgetId) => void
   /** Turns a widget on and pins it to the page (the picker and dock click). */
   enablePin: (id: WidgetId) => void
@@ -101,6 +104,15 @@ export const useWorkspace = create<Workspace & Actions>()(
           // A copy exists only while it is on: turning it off removes it and its data.
           return isInstanceId(id) && !next.enabled.includes(id) ? { ...next, widgetData: clearWidgetData(s.widgetData, id) } : next
         }),
+      removeWidget: (id) => {
+        const before = get()
+        if (before.enabled.includes(id)) before.toggleWidget(id)
+        return () =>
+          set((s) => {
+            const next = restoreWidget(s, before, id)
+            return next === s ? {} : { ...next, screens: reconcileScreens({ ...next, screens: s.screens }) }
+          })
+      },
       enablePin: (id) => set((s) => withPlacementsPruned(s, enableAndPin(s, id))),
       addCopy: (base, data) => {
         const id = makeInstanceId(base, uid())

@@ -37,6 +37,7 @@ export const createWorkspace = (_now = Date.now()): Workspace => ({
   appearance: 'dark',
   accent: 'lichen',
   widgetStyle: 'glass',
+  glassOpacity: 0.82,
   clockFont: 'system',
   clockFace: 'digital',
   analogStyle: 'classic',

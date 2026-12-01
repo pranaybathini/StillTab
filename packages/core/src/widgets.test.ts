@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Pinned, WidgetId } from './types'
-import { allPinned, nudgePinned as nudge, placePinned as place, toggleEnabled, togglePinned } from './widgets'
+import { allPinned, nudgePinned as nudge, placePinned as place, restoreWidget, toggleEnabled, togglePinned } from './widgets'
 
 const layout = (enabled: WidgetId[], pinned: Pinned = { left: [], right: [] }) => ({ enabled, pinned })
 
@@ -66,5 +66,28 @@ describe('copies and enable-and-pin', () => {
     expect(out.enabled).toEqual(['focus', 'embed~abcd1234'])
     expect(out.pinned.right).toEqual(['embed~abcd1234'])
     expect(enableAndPin(out, 'embed~abcd1234')).toEqual(out)
+  })
+})
+
+describe('undoing a removal', () => {
+  const copy = 'notes~abcd' as WidgetId
+  const before = {
+    ...layout(['tasks', 'focus', copy], { left: [], right: ['tasks', copy, 'focus'] }),
+    placements: { [copy]: { fx: 1, fy: 0, w: 320 } },
+    widgetData: { [copy]: { text: 'keep' } },
+  }
+  const removed = { ...layout(['tasks', 'focus'], { left: [], right: ['tasks', 'focus'] }), placements: {}, widgetData: {} }
+
+  it('puts the widget back where it was, with its data', () => {
+    expect(restoreWidget(removed, before, copy)).toEqual(before)
+  })
+  it('keeps changes made since, and does nothing if the widget is already back', () => {
+    const later = { ...removed, enabled: ['tasks', 'focus', 'breathe'] as WidgetId[] }
+    expect(restoreWidget(later, before, copy).enabled).toEqual(['tasks', 'focus', 'breathe', copy])
+    expect(restoreWidget(before, before, copy)).toBe(before)
+  })
+  it('does not pin a widget that was only in the dock', () => {
+    const docked = { ...before, pinned: { left: [], right: [] }, placements: {} }
+    expect(restoreWidget(removed, docked, copy).pinned).toEqual(removed.pinned)
   })
 })

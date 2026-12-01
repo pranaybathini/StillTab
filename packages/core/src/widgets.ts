@@ -1,4 +1,4 @@
-import type { CustomWidgetId, FirstPartyId, InstanceWidgetId, MultiWidgetId, PinSide, Pinned, WidgetId } from './types'
+import type { CustomWidgetId, FirstPartyId, InstanceWidgetId, MultiWidgetId, PinSide, Pinned, WidgetId, Workspace } from './types'
 import { CUSTOM_ID_PATTERN } from './widgetDefinition/definition'
 
 /** Order in which widgets appear in the dock and in Studio. */
@@ -77,6 +77,21 @@ export const placePinned = (pinned: Pinned, id: WidgetId, side: PinSide, index: 
   const list = [...next[side]]
   list.splice(Math.max(0, Math.min(i, list.length)), 0, id)
   return { ...next, [side]: list }
+}
+
+type Removable = Pick<Workspace, 'enabled' | 'pinned' | 'placements' | 'widgetData'>
+
+/** Undo of turning `id` off: puts it back as it was in `before` (page spot, copy data), keeping other later changes. */
+export const restoreWidget = (now: Removable, before: Removable, id: WidgetId): Removable => {
+  if (now.enabled.includes(id)) return now
+  const side = sideOf(before.pinned, id)
+  const spot = before.placements[id]
+  return {
+    enabled: inCatalogueOrder([...now.enabled, id]),
+    pinned: side ? placePinned(now.pinned, id, side, before.pinned[side].indexOf(id)) : now.pinned,
+    placements: spot ? { ...now.placements, [id]: spot } : now.placements,
+    widgetData: Object.hasOwn(before.widgetData, id) ? { ...now.widgetData, [id]: before.widgetData[id] } : now.widgetData,
+  }
 }
 
 /** Swap a pinned widget with its neighbour on the same side. */

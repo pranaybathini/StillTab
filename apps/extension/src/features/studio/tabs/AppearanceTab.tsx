@@ -2,7 +2,7 @@ import { ProBadge } from '@/features/account/ProBadge'
 import { Check } from 'lucide-react'
 import type { Accent, AnalogHands, AnalogStyle, Appearance, ClockFace, ClockFont, QuoteMode, WidgetStyle } from '@stilltab/core'
 import { isProOnly } from '@stilltab/core'
-import { cn, Segmented, Switch } from '@stilltab/ui'
+import { cn, Segmented, Slider, Switch } from '@stilltab/ui'
 import { useResolvedAppearance } from '@/state/selectors'
 import { useWorkspace } from '@/state/store'
 import { Section } from '../Section'
@@ -84,6 +84,7 @@ export function AppearanceTab() {
   const quoteMode = useWorkspace((s) => s.quoteMode)
   const set = useWorkspace((s) => s.set)
   const widgetStyle = useWorkspace((s) => s.widgetStyle)
+  const glassOpacity = useWorkspace((s) => s.glassOpacity)
   const resolved = useResolvedAppearance()
   const current = THEMES.find((t) => t.appearance === appearance && t.accent === accent && t.clockFont === clockFont)
 
@@ -132,6 +133,17 @@ export function AppearanceTab() {
             { value: 'tinted', label: 'Tinted' },
           ]}
         />
+        {widgetStyle === 'glass' && (
+          <Slider
+            label="Glass opacity"
+            min={0.3}
+            max={1}
+            step={0.02}
+            value={glassOpacity}
+            onChange={(v) => set('glassOpacity', v)}
+            format={(v) => `${Math.round(v * 100)}%`}
+          />
+        )}
       </Section>
       <Section title="Panels" hint="How widgets and menus look over your photo.">
         <Segmented<Appearance>

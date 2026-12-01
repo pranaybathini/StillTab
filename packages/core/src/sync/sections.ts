@@ -43,6 +43,7 @@ const LOOK_KEYS = [
   'blur',
   'appearance',
   'accent',
+  'glassOpacity',
   'clockFont',
   'clockFace',
   'analogStyle',
