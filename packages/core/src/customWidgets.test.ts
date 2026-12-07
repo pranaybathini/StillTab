@@ -244,7 +244,7 @@ describe('backup', () => {
     const r = parseBackup(JSON.stringify({ ...buildExport(mine), data }), current)
     expect(r.ok && r.workspace.customWidgets).toEqual([def])
     expect(r.ok && r.workspace.name).toBe('Ada')
-    expect(r.ok && r.preview.warnings).toEqual(['1 custom widgets could not be read and were skipped.'])
+    expect(r.ok && r.preview.warnings).toEqual(['1 custom widget could not be read and was skipped.'])
   })
   it('prunes pins of widgets the backup lost', () => {
     const data = { ...mine, customWidgets: [], pinned: { left: [], right: [def.id] } }

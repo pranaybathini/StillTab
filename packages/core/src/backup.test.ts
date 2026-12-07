@@ -54,6 +54,12 @@ describe('parseBackup', () => {
     expect(r.ok && r.preview.warnings).toEqual(['2 tasks could not be read and were skipped.'])
   })
 
+  it('uses the singular when exactly one item was dropped', () => {
+    const data = { ...current, tasks: [{ id: 't', title: 'ok', done: false, createdAt: 1 }, 'junk'] }
+    const r = parseBackup(file({ data }), current)
+    expect(r.ok && r.preview.warnings).toEqual(['1 task could not be read and was skipped.'])
+  })
+
   it('does not warn about duplicate widget ids it merely tidied', () => {
     const r = parseBackup(file({ data: { ...current, enabled: ['tasks', 'tasks', 'focus'] } }), current)
     expect(r.ok && r.preview.warnings).toEqual([])
@@ -207,5 +213,22 @@ describe('screens (added later)', () => {
     const r = parseBackup(file({ data }), current)
     expect(r.ok && r.workspace.screens[0].name).toBe('Work')
     expect(r.ok && r.preview.sections.find((s) => s.label === 'Screens')?.incoming).toBe(2)
+  })
+})
+
+describe('glass opacity (added later)', () => {
+  it('an older backup without it imports with the default', () => {
+    const { glassOpacity: _g, ...old } = current
+    const r = parseBackup(file({ data: old }), current)
+    expect(r.ok && r.workspace.glassOpacity).toBe(current.glassOpacity)
+  })
+  it('keeps a chosen value through export and import', () => {
+    const mine = { ...createWorkspace(0), glassOpacity: 0.5 }
+    const r = parseBackup(JSON.stringify(buildExport(mine)), current)
+    expect(r.ok && r.workspace.glassOpacity).toBe(0.5)
+  })
+  it.each([5, 0, -1, 'x', null, Number.NaN])('repairs a bad value (%s) to the default', (bad) => {
+    const r = parseBackup(file({ data: { ...current, glassOpacity: bad } }), current)
+    expect(r.ok && r.workspace.glassOpacity).toBe(current.glassOpacity)
   })
 })

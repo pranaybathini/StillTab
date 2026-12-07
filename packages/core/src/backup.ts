@@ -20,12 +20,12 @@ export type BackupError = { code: BackupErrorCode; message: string }
  * What the preview shows. To make a new feature appear in import previews,
  * add one entry here: nothing else in the import path needs to change.
  */
-export const BACKUP_SECTIONS: { label: string; count: (w: Workspace) => number; raw?: string; unique?: boolean }[] = [
-  { label: 'Tasks', count: (w) => w.tasks.length, raw: 'tasks' },
-  { label: 'Shortcuts', count: (w) => w.shortcuts.length, raw: 'shortcuts' },
-  { label: 'Widgets enabled', count: (w) => w.enabled.length, raw: 'enabled', unique: true },
+export const BACKUP_SECTIONS: { label: string; count: (w: Workspace) => number; raw?: string; unique?: boolean; one?: string }[] = [
+  { label: 'Tasks', count: (w) => w.tasks.length, raw: 'tasks', one: 'task' },
+  { label: 'Shortcuts', count: (w) => w.shortcuts.length, raw: 'shortcuts', one: 'shortcut' },
+  { label: 'Widgets enabled', count: (w) => w.enabled.length, raw: 'enabled', unique: true, one: 'widget enabled' },
   { label: 'Screens', count: (w) => w.screens.length + 1 },
-  { label: 'Custom widgets', count: (w) => w.customWidgets.length, raw: 'customWidgets' },
+  { label: 'Custom widgets', count: (w) => w.customWidgets.length, raw: 'customWidgets', one: 'custom widget' },
   { label: 'Notes characters', count: (w) => w.note.length },
 ]
 
@@ -81,7 +81,10 @@ export const parseBackup = (text: string, current: Workspace): BackupResult => {
       // Lists that are de-duplicated on load (widget ids) must not report the tidying as a loss.
       const total = s.unique ? new Set(rawList).size : rawList.length
       const dropped = total - s.count(workspace)
-      if (dropped > 0) warnings.push(`${dropped} ${s.label.toLowerCase()} could not be read and were skipped.`)
+      if (dropped > 0) {
+        const noun = dropped === 1 && s.one ? s.one : s.label.toLowerCase()
+        warnings.push(`${dropped} ${noun} could not be read and ${dropped === 1 ? 'was' : 'were'} skipped.`)
+      }
     }
   }
 
