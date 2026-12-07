@@ -250,12 +250,12 @@ export default function App() {
         </main>
 
         <div className={cn('grid grid-cols-[1fr_auto_1fr] items-end gap-4', chrome)}>
-          <div className={cn('flex min-w-0', CELL[creditSide])} style={{ gridColumn: creditSide === 'left' ? 1 : 3 }}>
+          <div className={cn('flex min-w-0 max-sm:col-[1/-1]! max-sm:row-start-2!', CELL[creditSide])} style={{ gridColumn: creditSide === 'left' ? 1 : 3 }}>
             {credit}
           </div>
           {(['left', 'center', 'right'] as const).map((a) =>
             dock.position === 'bottom' && dock.align === a ? (
-              <div key={a} className={cn('flex', CELL[a])} style={{ gridColumn: a === 'left' ? 1 : a === 'center' ? 2 : 3, gridRow: 1 }}>
+              <div key={a} className={cn('flex max-sm:col-[1/-1]!', CELL[a])} style={{ gridColumn: a === 'left' ? 1 : a === 'center' ? 2 : 3, gridRow: 1 }}>
                 {dockEl}
               </div>
             ) : null,

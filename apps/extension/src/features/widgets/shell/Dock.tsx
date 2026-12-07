@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useRef, useState, type RefObject } from 'react'
 import { LayoutGrid, Plus, Search, Gamepad2, Settings2, X } from 'lucide-react'
-import { allPinned, dockWidgets, formatDuration, fromRect, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
+import { allPinned, createUndoStack, dockWidgets, formatDuration, fromRect, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
 import { useToast } from '@/shared/toast/toastStore'
 import { useWorkspace } from '@/state/store'
@@ -106,6 +106,20 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
     useCanvas.setState({ raised: id, flash: id })
     window.setTimeout(() => useCanvas.getState().flash === id && useCanvas.setState({ flash: undefined }), 900)
   }
+  // Removing several widgets in a row keeps an Undo for each, newest first.
+  const undos = useRef(createUndoStack()).current
+  const offerUndo = (step: { label: string }) =>
+    toast({
+      message: `Removed ${step.label}`,
+      action: {
+        label: 'Undo',
+        run: () => {
+          const next = undos.undo()
+          if (next) offerUndo(next)
+        },
+      },
+      onExpire: undos.clear,
+    })
   const remove = (id: WidgetId, title: string) => {
     if (open === id) setOpen(null)
     const { placed, size } = useCanvas.getState()
@@ -117,7 +131,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
       const { placements, setPlacement } = useWorkspace.getState()
       if (spot && !placements[id]) setPlacement(id, fromRect(spot, size, true))
     }
-    toast({ message: `Removed ${title}`, action: { label: 'Undo', run } })
+    offerUndo(undos.push({ label: title, run }))
   }
   const chips = items.slice(0, MAX_CHIPS)
   const more = items.length - chips.length
@@ -158,7 +172,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             <WidgetPicker canvasOn={pinnedVisible} onBuild={(id) => setBuilder({ id })} />
           </div>
         )}
-        <div className={cn('flex items-center gap-2', align === 'right' && 'flex-row-reverse')}>
+        <div className={cn('flex items-center gap-2 max-sm:flex-wrap', align === 'right' && 'flex-row-reverse')}>
           <nav
             aria-label="Dock"
             data-dock
@@ -180,7 +194,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
                     title={pinnedVisible ? `${def.title}: click to put it on the page, or drag it there` : def.title}
                     onPointerDown={(e) => pinnedVisible && startDrag(e, (x, y) => dropWidget(id, x, y))}
                     onClick={() => !consumeDragClick() && activate(id)}
-                    onKeyDown={(e) => (e.key === 'Delete' || e.key === 'Backspace') && remove(id, def.title)}
+                    onKeyDown={(e) => e.key === 'Delete' && remove(id, def.title)}
                     className={cn(
                       'relative touch-none',
                       live ? wide : round,
@@ -201,7 +215,12 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
                     title={`Remove ${def.title}`}
                     onClick={() => remove(id, def.title)}
                     // Shows after a short pause, so moving along the dock does not flash a button over every icon.
-                    className="absolute -top-3 -right-1.5 z-10 grid size-5 place-items-center rounded-full bg-surface-strong text-fg-muted opacity-0 shadow-soft transition-opacity duration-150 [text-shadow:none] group-hover/chip:opacity-100 group-hover/chip:delay-300 hover:text-fg focus-visible:opacity-100 pointer-coarse:hidden"
+                    className={cn(
+                      'absolute -top-3 -right-1.5 z-10 grid size-5 place-items-center rounded-full bg-surface-strong text-fg-muted opacity-0 shadow-soft transition-opacity duration-150 [text-shadow:none] group-hover/chip:opacity-100 group-hover/chip:delay-300 hover:text-fg focus-visible:opacity-100',
+                      // Touch has no hover: the button waits until the icon is tapped open, then offers removal.
+                      'pointer-coarse:size-7',
+                      isOpen ? 'pointer-coarse:opacity-100' : 'pointer-coarse:pointer-events-none pointer-coarse:opacity-0',
+                    )}
                   >
                     <X size={11} strokeWidth={2.4} aria-hidden />
                   </button>

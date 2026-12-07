@@ -12,8 +12,8 @@ export function Toast() {
             <button
               type="button"
               onClick={() => {
-                toast.action!.run()
                 dismiss()
+                toast.action!.run()
               }}
               className="rounded-[10px] bg-surface-sunken px-3 py-1.5 font-medium text-fg hover:bg-surface-hover"
             >
