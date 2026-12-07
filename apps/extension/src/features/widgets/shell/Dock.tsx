@@ -1,9 +1,19 @@
 import { useEffect, useCallback, useRef, useState, type RefObject } from 'react'
 import { LayoutGrid, Plus, Search, Gamepad2, Settings2, X } from 'lucide-react'
-import { allPinned, createUndoStack, dockWidgets, formatDuration, fromRect, type DockAlign, type DockPosition, type WidgetId } from '@stilltab/core'
+import {
+  allPinned,
+  createUndoStack,
+  dockWidgets,
+  formatDuration,
+  fromRect,
+  type DockAlign,
+  type DockPosition,
+  type WidgetId,
+} from '@stilltab/core'
 import { cn, Dialog, useDismiss } from '@stilltab/ui'
 import { useToast } from '@/shared/toast/toastStore'
 import { useWorkspace } from '@/state/store'
+import { useProfiles } from '@/shared/platform/profilesStorage'
 import { useCanvas } from './canvasStore'
 import { useWidgetCatalogue } from '@/features/widgets/registry'
 import { useFocusRemaining } from '@/features/widgets/focus/useFocusRemaining'
@@ -108,6 +118,16 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   }
   // Removing several widgets in a row keeps an Undo for each, newest first.
   const undos = useRef(createUndoStack()).current
+  // An Undo belongs to the profile it was made in: after switching, it must not put a widget into the other one.
+  const profileId = useProfiles((s) => s.index?.activeId)
+  const lastProfile = useRef(profileId)
+  useEffect(() => {
+    if (lastProfile.current === profileId) return
+    lastProfile.current = profileId
+    if (undos.size() === 0) return
+    undos.clear()
+    useToast.getState().dismiss()
+  }, [profileId, undos])
   const offerUndo = (step: { label: string }) =>
     toast({
       message: `Removed ${step.label}`,

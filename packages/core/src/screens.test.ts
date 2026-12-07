@@ -297,3 +297,20 @@ describe('dockWidgets', () => {
     expect(dockWidgets({ enabled: ['tasks', 'notes', 'weather', 'focus'], screens })).toEqual(['tasks', 'focus'])
   })
 })
+
+describe('undoing a removal after switching screens', () => {
+  it('brings the widget back on the screen being viewed, never on two screens', async () => {
+    const { restoreWidget, toggleEnabled } = await import('./widgets')
+    const w = createWorkspace(0)
+    const withB = addScreen({ ...base(), pinned: { left: [], right: ['breathe'] }, placements: {} }, 'screen-b', 'B')
+    const start = { ...w, ...withB, enabled: ['tasks', 'breathe'] as typeof w.enabled, widgetData: {} }
+    // Remove Breathe on Home, then swipe to B before using Undo.
+    const removed = { ...start, ...toggleEnabled(start, 'breathe') }
+    const onB = { ...removed, ...activateScreen(removed, 'screen-b') }
+    const back = { ...onB, ...restoreWidget(onB, start, 'breathe') }
+    const screens = reconcileScreens(back)
+    const everywhere = [...back.pinned.left, ...back.pinned.right, ...screens.flatMap((s) => [...s.pinned.left, ...s.pinned.right])]
+    expect(back.enabled).toContain('breathe')
+    expect(everywhere.filter((id) => id === 'breathe')).toHaveLength(1)
+  })
+})
