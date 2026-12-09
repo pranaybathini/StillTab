@@ -138,6 +138,7 @@ export type Workspace = {
   accent: Accent
   widgetStyle: WidgetStyle
   glassOpacity: number // how opaque glass widgets are, 0.3–1
+  backgroundSound: boolean // play the sound of a video background (off by default)
   clockFont: ClockFont
   clockFace: ClockFace
   analogStyle: AnalogStyle

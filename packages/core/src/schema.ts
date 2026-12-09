@@ -200,6 +200,7 @@ export const workspaceSchema = (d: Workspace) =>
     accent: oneOf(['lichen', 'tide', 'dune', 'heather', 'mist'] as const, d.accent),
     widgetStyle: oneOf(['glass', 'clear', 'solid', 'tinted'] as const, d.widgetStyle),
     glassOpacity: z.number().min(0.3).max(1).catch(d.glassOpacity),
+    backgroundSound: bool(d.backgroundSound),
     clockFont: oneOf(CLOCK_FONTS, d.clockFont),
     clockFace: oneOf(['digital', 'analog'] as const, d.clockFace),
     analogStyle: oneOf(ANALOG_STYLES, d.analogStyle),

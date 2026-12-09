@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { photoUrl, videoUrl } from '@/data/backgrounds'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { photoUrl, soundUrl, videoUrl } from '@/data/backgrounds'
 import { customBackground } from '@/shared/platform/storage'
 import { customVideo } from '@/shared/platform/mediaStore'
 import { cn, useReducedMotion } from '@stilltab/ui'
 import { LiveCanvas } from './LiveCanvas'
+import { useAudioLoop, useVideoSound } from './useBackgroundSound'
 import { useBackground } from '@/state/selectors'
 import { useDailyPhoto } from '@/state/dailyPhoto'
 import { useWorkspace } from '@/state/store'
@@ -41,7 +42,7 @@ function useCustomVideo(active: boolean): Media {
 /**
  * The full-bleed background. Paints the image's dominant tone immediately,
  * then fades the photograph (or a video's poster) in once decoded — never a flash of grey.
- * Video plays muted on a loop, pauses while the tab is hidden, and stays a still under reduced motion.
+ * Video plays on a loop (silent unless the person turns sound on), pauses while the tab is hidden, and stays a still under reduced motion.
  */
 export function Background() {
   const bg = useBackground()
@@ -52,6 +53,12 @@ export function Background() {
   const [failed, setFailed] = useState(false)
   const [playing, setPlaying] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null)
+  const soundOn = useWorkspace((s) => s.backgroundSound)
+  const attachVideo = useCallback((el: HTMLVideoElement | null) => {
+    videoRef.current = el
+    setVideoEl(el)
+  }, [])
 
   const own = useCustomVideo(bg.kind === 'customVideo')
   const daily = useDailyPhoto(bg.kind === 'daily', true)
@@ -81,6 +88,10 @@ export function Background() {
   }, [src])
 
   useEffect(() => setPlaying(false), [clip])
+
+  // A built-in clip has no audio track: its sound is a separate loop. Your own video brings its own.
+  useAudioLoop(bg.kind === 'video' ? soundUrl(bg) : null, soundOn)
+  useVideoSound(bg.kind === 'customVideo' ? videoEl : null, soundOn)
 
   // Save battery: no decoding while the tab is out of sight.
   useEffect(() => {
@@ -125,7 +136,7 @@ export function Background() {
       {clip && (
         <video
           key={clip}
-          ref={videoRef}
+          ref={attachVideo}
           src={clip}
           muted
           loop

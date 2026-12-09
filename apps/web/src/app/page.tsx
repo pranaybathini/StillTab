@@ -15,7 +15,7 @@ const MARQUEE = [
   'dolomites',
   'misty-hills',
   'pine-sunset',
-  'galaxy',
+  'milky-arch',
   'forest-light',
   'still-lake',
   'above-clouds',

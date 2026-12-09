@@ -44,6 +44,7 @@ const LOOK_KEYS = [
   'appearance',
   'accent',
   'glassOpacity',
+  'backgroundSound',
   'clockFont',
   'clockFace',
   'analogStyle',

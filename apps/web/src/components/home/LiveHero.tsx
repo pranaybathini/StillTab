@@ -11,7 +11,7 @@ export const HERO_PHOTOS = [
   { id: 'dolomites', name: 'Dolomites' },
   { id: 'pine-sunset', name: 'Pine sunset' },
   { id: 'above-clouds', name: 'Above the clouds' },
-  { id: 'galaxy', name: 'Galaxy' },
+  { id: 'milky-arch', name: 'Milky Way' },
 ] as const
 
 const greeting = (h: number) => (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening')

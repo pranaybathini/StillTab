@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Background } from '@/features/home/Background'
 import { Clock } from '@/features/home/Clock'
 import { DailyCredit } from '@/features/home/DailyCredit'
+import { SoundToggle } from '@/features/home/SoundToggle'
 import { customCredit } from '@/shared/platform/storage'
 import { Search } from '@/features/home/Search'
 import { Shortcuts } from '@/features/home/Shortcuts'
@@ -255,6 +256,7 @@ export default function App() {
             className={cn('flex min-w-0 max-sm:col-[1/-1]! max-sm:row-start-2!', CELL[creditSide])}
             style={{ gridColumn: creditSide === 'left' ? 1 : 3 }}
           >
+            <SoundToggle />
             {credit}
           </div>
           {(['left', 'center', 'right'] as const).map((a) =>

@@ -4,19 +4,34 @@
  * Only the coordinates go to Open-Meteo, to fetch the forecast.
  */
 export type DeviceFix = { lat: number; lon: number }
-export type DeviceFailure = 'denied' | 'unavailable'
+export type DeviceFailure = 'denied' | 'unavailable' | 'timeout'
 
-export const locateDevice = async (): Promise<DeviceFix> => {
-  return new Promise((resolve, reject) =>
-    navigator.geolocation
-      ? navigator.geolocation.getCurrentPosition(
-          (p) => resolve({ lat: round(p.coords.latitude), lon: round(p.coords.longitude) }),
-          (e) => reject((e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable') satisfies DeviceFailure),
-          // maximumAge 0: the user tapped because they want where they are now, not a fix cached by the browser from earlier.
-          { enableHighAccuracy: false, timeout: 10_000, maximumAge: 0 },
-        )
-      : reject('unavailable' satisfies DeviceFailure),
+const ask = (opts: PositionOptions) =>
+  new Promise<DeviceFix>((resolve, reject) =>
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: round(p.coords.latitude), lon: round(p.coords.longitude) }),
+      (e) => reject((e.code === e.PERMISSION_DENIED ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable') satisfies DeviceFailure),
+      opts,
+    ),
   )
+
+/**
+ * Where the device is now. A fresh fix is asked for first (the person tapped because they want where they are now, not a
+ * cached one). If the browser cannot produce one in time, the position it last knew (up to an hour old) is used rather than
+ * nothing. A "no" from the person is final and is never retried.
+ */
+export const locateDevice = async (): Promise<DeviceFix> => {
+  if (!navigator.geolocation) throw 'unavailable' satisfies DeviceFailure
+  try {
+    return await ask({ enableHighAccuracy: false, timeout: 12_000, maximumAge: 0 })
+  } catch (failure) {
+    if (failure === 'denied') throw failure
+    try {
+      return await ask({ enableHighAccuracy: false, timeout: 6_000, maximumAge: 60 * 60_000 })
+    } catch {
+      throw failure
+    }
+  }
 }
 
 /** Two decimals (~1 km) is plenty for weather and avoids storing a precise position. */

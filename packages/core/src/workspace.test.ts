@@ -103,3 +103,18 @@ describe('glass opacity', () => {
     expect(applySections(base, { look }).glassOpacity).toBe(0.5)
   })
 })
+
+describe('backgroundSound', () => {
+  const base = createWorkspace(0)
+  it('is off by default, and anything that is not a boolean falls back to the default', () => {
+    expect(base.backgroundSound).toBe(false)
+    expect(sanitizeWorkspace({ ...base, backgroundSound: true }, base).backgroundSound).toBe(true)
+    expect(sanitizeWorkspace({ ...base, backgroundSound: 'yes' }, base).backgroundSound).toBe(false)
+    const { backgroundSound: _gone, ...old } = base
+    expect(sanitizeWorkspace(old, base).backgroundSound).toBe(false) // data from before the setting existed
+  })
+  it('travels with the look section', () => {
+    const look = extractSections({ ...base, backgroundSound: true }, []).look
+    expect(applySections(base, { look }).backgroundSound).toBe(true)
+  })
+})

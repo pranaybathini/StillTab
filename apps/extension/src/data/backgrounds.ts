@@ -35,6 +35,8 @@ export type Background =
       title: string
       /** Where the clip came from and its licence (files: `public/backgrounds/video/<id>.mp4` + `<id>.jpg` poster). */
       src: string
+      /** The clip has no audio track, so this seamless loop (a path under `public/`) plays with it when the user turns sound on. */
+      sound?: string
     } & Look)
   | ({
       id: string
@@ -57,6 +59,8 @@ export type Background =
  */
 export const photoUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/${b.id}.jpg`)
 export const thumbUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/thumbs/${b.id}.jpg`)
+/** The matching sound loop of a built-in video, if it has one. */
+export const soundUrl = (b: Extract<Background, { kind: 'video' }>) => (b.sound ? asset(b.sound) : null)
 export const videoUrl = (b: Extract<Background, { kind: 'video' }>) => ({
   video: asset(`backgrounds/video/${b.id}.mp4`),
   poster: asset(`backgrounds/video/${b.id}.jpg`),
@@ -117,6 +121,8 @@ export const BACKGROUNDS: Background[] = [
     kind: 'video',
     title: 'Mist over the pines',
     src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/slow-aerial-tour-through-a-mist-covered-forest-28342)',
+    // "Windy humming forest with birds", Mixkit Sound Effects Free License; cut to a seamless 57 s loop.
+    sound: 'backgrounds/video/misty-forest.mp3',
     tone: '#2b3a34',
     overlay: 0.22,
     focus: 'center',
@@ -126,6 +132,7 @@ export const BACKGROUNDS: Background[] = [
     kind: 'video',
     title: 'Slow waves on the beach',
     src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/waves-coming-to-the-beach-5016)',
+    sound: 'sounds/ocean.mp3',
     tone: '#1f5f86',
     overlay: 0.2,
     focus: 'center',
@@ -151,13 +158,25 @@ export const BACKGROUNDS: Background[] = [
     focus: 'center',
   },
   {
-    id: 'night-ridge',
+    id: 'milky-arch',
     kind: 'photo',
     category: 'sky',
-    title: 'Milky Way over the ridge',
-    src: '1519681393784-d120267933ba',
-    tone: '#1f2a3c',
+    title: 'Milky Way arch over the clouds',
+    // Photo by Colin Watts, 4K (3840 px wide).
+    src: '1709804889528-66d4e8f269f4',
+    tone: '#1b3a78',
     overlay: 0.18,
+    focus: 'bottom',
+  },
+  {
+    id: 'milky-core',
+    kind: 'photo',
+    category: 'sky',
+    title: 'Milky Way core by the water',
+    // Photo by Dmytro Koplyk, 4K (3840 px wide).
+    src: '1778793576394-852bfefff4da',
+    tone: '#2a1f1e',
+    overlay: 0.14,
     focus: 'bottom',
   },
   {
@@ -291,24 +310,37 @@ export const BACKGROUNDS: Background[] = [
     focus: 'center',
   },
   {
-    id: 'galaxy',
+    id: 'aurora-green',
     kind: 'photo',
     category: 'sky',
-    title: 'Galactic core',
-    src: '1502134249126-9f3755a50d78',
-    tone: '#10192a',
+    title: 'Green aurora',
+    // Photo by Oskar Kadaksoo, 4K (3840 px wide).
+    src: '1742993493624-ac0f22810eb6',
+    tone: '#10240f',
+    overlay: 0.1,
+    focus: 'center',
+  },
+  {
+    id: 'aurora-teal',
+    kind: 'photo',
+    category: 'sky',
+    title: 'Teal aurora',
+    // Photo by Condor Wei, 4K (3840 px wide).
+    src: '1628818144466-856f7d477125',
+    tone: '#14303f',
     overlay: 0.12,
     focus: 'center',
   },
   {
-    id: 'milky-glow',
+    id: 'nebula-red',
     kind: 'photo',
     category: 'sky',
-    title: 'Milky Way and dusk glow',
-    src: '1419242902214-272b3f66ee7a',
-    tone: '#2a1a45',
-    overlay: 0.16,
-    focus: 'bottom',
+    title: 'Red nebula',
+    // Photo by Evgeni Tcherkasski, 4K (3840 px wide).
+    src: '1783327898796-aaa7a3a10b2d',
+    tone: '#1f1214',
+    overlay: 0.2,
+    focus: 'center',
   },
   {
     id: 'ripple-colour',

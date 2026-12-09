@@ -9,7 +9,7 @@ import { locateDevice } from '@/shared/platform/geolocation'
 
 function UseMyLocation({ onDone }: { onDone?: () => void }) {
   const patch = useWorkspace((s) => s.patchWeather)
-  const [state, setState] = useState<'idle' | 'busy' | 'denied' | 'unavailable'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'denied' | 'unavailable' | 'timeout'>('idle')
   const go = () => {
     setState('busy')
     locateDevice()
@@ -23,7 +23,7 @@ function UseMyLocation({ onDone }: { onDone?: () => void }) {
             patch({ place: { ...now, name } })
         })
       })
-      .catch((e) => setState(e === 'denied' ? 'denied' : 'unavailable'))
+      .catch((e) => setState(e === 'denied' ? 'denied' : e === 'timeout' ? 'timeout' : 'unavailable'))
   }
   return (
     <div className="grid gap-1">
@@ -37,7 +37,14 @@ function UseMyLocation({ onDone }: { onDone?: () => void }) {
         <span className="truncate">Use my location (more accurate)</span>
       </button>
       {state === 'denied' && <p className="px-3 text-xs text-fg-subtle">Location was not allowed. Search for a city instead.</p>}
-      {state === 'unavailable' && <p className="px-3 text-xs text-fg-subtle">Couldn’t find your location. Search for a city instead.</p>}
+      {state === 'timeout' && (
+        <p className="px-3 text-xs text-fg-subtle">Finding your location took too long. Try again, or search for a city.</p>
+      )}
+      {state === 'unavailable' && (
+        <p className="px-3 text-xs text-fg-subtle">
+          Couldn’t find your location. Check that location services and your connection are on, or search for a city.
+        </p>
+      )}
     </div>
   )
 }
