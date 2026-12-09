@@ -55,7 +55,12 @@ export function Quote({
         {quote.text}
         {'\u201D'}
       </blockquote>
-      <figcaption className={cn('mt-2 flex items-center gap-1.5 text-[0.8rem] font-normal tracking-wide text-canvas-muted', align === 'center' ? 'justify-center' : 'justify-start')}>
+      <figcaption
+        className={cn(
+          'mt-2 flex items-center gap-1.5 text-[0.8rem] font-normal tracking-wide text-canvas-muted',
+          align === 'center' ? 'justify-center' : 'justify-start',
+        )}
+      >
         {author && (
           <span>
             {'\u2014'} {quote.author}

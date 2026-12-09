@@ -12,7 +12,8 @@ export const locateDevice = async (): Promise<DeviceFix> => {
       ? navigator.geolocation.getCurrentPosition(
           (p) => resolve({ lat: round(p.coords.latitude), lon: round(p.coords.longitude) }),
           (e) => reject((e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable') satisfies DeviceFailure),
-          { enableHighAccuracy: false, timeout: 10_000, maximumAge: 10 * 60_000 },
+          // maximumAge 0: the user tapped because they want where they are now, not a fix cached by the browser from earlier.
+          { enableHighAccuracy: false, timeout: 10_000, maximumAge: 0 },
         )
       : reject('unavailable' satisfies DeviceFailure),
   )
@@ -28,7 +29,7 @@ export const refreshDevice = async (): Promise<DeviceFix | null> => {
       ? navigator.geolocation.getCurrentPosition(
           (pos) => resolve({ lat: round(pos.coords.latitude), lon: round(pos.coords.longitude) }),
           () => resolve(null),
-          { enableHighAccuracy: false, timeout: 8_000, maximumAge: 30 * 60_000 },
+          { enableHighAccuracy: false, timeout: 8_000, maximumAge: 5 * 60_000 },
         )
       : resolve(null),
   )

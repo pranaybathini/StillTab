@@ -73,8 +73,8 @@ export default function Privacy() {
       <ul>
         <li>No analytics, advertising, tracking or crash reporting.</li>
         <li>
-          No permission to read or change the websites you visit or your history. Your open tabs, bookmarks and most-visited sites are
-          never read in the background; see the permissions below.
+          No permission to read or change the websites you visit or your history. Your open tabs, bookmarks and most-visited sites are never
+          read in the background; see the permissions below.
         </li>
         <li>No remote code. Photos, fonts and sounds ship inside the extension.</li>
       </ul>
@@ -82,8 +82,9 @@ export default function Privacy() {
       <h3>Permissions</h3>
       <p>
         At install, Chrome shows one prompt: <strong>detect your physical location</strong> (<code>geolocation</code>). Stilltab reads it
-        only when you tap “Use my location” in Weather, rounds it to about 1 km, and never stores a precise position. The other install
-        permissions are <code>storage</code>, <code>alarms</code>, <code>search</code> and <code>favicon</code>. These do not read your pages.
+        when you tap “Use my location” in Weather, and then again when a new tab opens, so a place you set that way stays current. It rounds
+        it to about 1 km and never stores a precise position. The other install permissions are <code>storage</code>, <code>alarms</code>,{' '}
+        <code>search</code> and <code>favicon</code>. These do not read your pages.
       </p>
       <p>These are optional. Chrome asks for each from a click, and you can turn it off again:</p>
       <ul>
@@ -96,8 +97,8 @@ export default function Privacy() {
           picker. Read when you open them, never stored or sent anywhere.
         </li>
         <li>
-          <strong>Notifications</strong>: to tell you when a timer ends. <strong>Named sites</strong> (Todoist and calendar providers):
-          only the ones you connect.
+          <strong>Notifications</strong>: to tell you when a timer ends. <strong>Named sites</strong> (Todoist and calendar providers): only
+          the ones you connect.
         </li>
       </ul>
 

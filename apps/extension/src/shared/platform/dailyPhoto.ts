@@ -102,7 +102,13 @@ const get = async (url: string, as: 'json' | 'blob'): Promise<unknown> => {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 30_000)
   try {
-    const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: as === 'json' ? 'no-store' : 'default', redirect: 'follow', signal: ctrl.signal })
+    const res = await fetch(url, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      cache: as === 'json' ? 'no-store' : 'default',
+      redirect: 'follow',
+      signal: ctrl.signal,
+    })
     if (!res.ok) throw new Error(`status ${res.status}`)
     if (as === 'json') return await res.json()
     const declared = Number(res.headers.get('content-length') ?? 0)
@@ -149,7 +155,10 @@ const processImage = async (blob: Blob): Promise<{ blob: Blob; width: number; he
 
 const deps: DailyDeps<Blob> = {
   listCategory: (category) =>
-    get(api({ action: 'query', list: 'categorymembers', cmtitle: `Category:${category}`, cmtype: 'file', cmlimit: '500', cmprop: 'title' }), 'json'),
+    get(
+      api({ action: 'query', list: 'categorymembers', cmtitle: `Category:${category}`, cmtype: 'file', cmlimit: '500', cmprop: 'title' }),
+      'json',
+    ),
   imageInfo: (titles, width) =>
     get(
       api({
@@ -219,4 +228,7 @@ export const dailyRetryDelay = (): number | null => {
   return s.failures > 0 ? Math.max(1000, s.nextAttemptAt - Date.now()) : null
 }
 
-export const dailyOnlineEvents = { add: (cb: Listener) => window.addEventListener('online', cb), remove: (cb: Listener) => window.removeEventListener('online', cb) }
+export const dailyOnlineEvents = {
+  add: (cb: Listener) => window.addEventListener('online', cb),
+  remove: (cb: Listener) => window.removeEventListener('online', cb),
+}

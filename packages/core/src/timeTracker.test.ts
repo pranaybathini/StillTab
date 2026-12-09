@@ -30,7 +30,15 @@ describe('time tracker', () => {
   })
   it('reads bad data safely', () => {
     expect(readTracker('nope')).toEqual(EMPTY_TRACKER)
-    expect(readTracker({ items: [{ id: 'a', label: 'x', ms: -1 }, { id: 'b', label: 'y', ms: 5 }], running: { id: 'zz', since: 1 } })).toEqual({
+    expect(
+      readTracker({
+        items: [
+          { id: 'a', label: 'x', ms: -1 },
+          { id: 'b', label: 'y', ms: 5 },
+        ],
+        running: { id: 'zz', since: 1 },
+      }),
+    ).toEqual({
       items: [{ id: 'b', label: 'y', ms: 5 }],
       running: null,
     })

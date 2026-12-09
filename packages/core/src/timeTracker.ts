@@ -16,7 +16,10 @@ export const readTracker = (raw: unknown): TrackerState => {
       : []
   })
   const run = r.running as { id?: unknown; since?: unknown } | null
-  const running = run && typeof run.id === 'string' && Number.isFinite(run.since) && items.some((i) => i.id === run.id) ? { id: run.id, since: run.since as number } : null
+  const running =
+    run && typeof run.id === 'string' && Number.isFinite(run.since) && items.some((i) => i.id === run.id)
+      ? { id: run.id, since: run.since as number }
+      : null
   return { items: items.slice(0, MAX_TRACKED), running }
 }
 

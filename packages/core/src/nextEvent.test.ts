@@ -9,7 +9,10 @@ const o = (summary: string, start: number, end: number, allDay = false) => ({ ui
 describe('nextUp', () => {
   const now = 1_000_000_000_000
   it('picks the soonest timed event that has not ended', () => {
-    const n = nextUp([o('past', now - 2 * MIN, now - MIN), o('b', now + 20 * MIN, now + 30 * MIN), o('a', now + 5 * MIN, now + 9 * MIN)], now)
+    const n = nextUp(
+      [o('past', now - 2 * MIN, now - MIN), o('b', now + 20 * MIN, now + 30 * MIN), o('a', now + 5 * MIN, now + 9 * MIN)],
+      now,
+    )
     expect(n).toMatchObject({ kind: 'soon', inMs: 5 * MIN })
     expect(n && nextUpLine(n)).toBe('a in 5 min')
   })
@@ -23,7 +26,8 @@ describe('nextUp', () => {
   })
   it('is undefined when nothing applies', () => expect(nextUp([], now)).toBeUndefined())
   it('works on parsed ICS', () => {
-    const t = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nDTSTART:20260302T100000Z\nDTEND:20260302T110000Z\nSUMMARY:Sync\nEND:VEVENT\nEND:VCALENDAR'
+    const t =
+      'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nDTSTART:20260302T100000Z\nDTEND:20260302T110000Z\nSUMMARY:Sync\nEND:VEVENT\nEND:VCALENDAR'
     const at = Date.UTC(2026, 2, 2, 9, 30)
     const n = nextUp(upcomingEvents(parseIcs(t), at, 2), at)
     expect(n && nextUpLine(n)).toBe('Sync in 30 min')
@@ -45,14 +49,20 @@ describe('parseSupportedFeedUrl', () => {
   const g = 'https://calendar.google.com/calendar/ical/me%40x.com/private-abc/basic.ics'
   it('accepts each named provider', () => {
     expect(parseSupportedFeedUrl(g)).toMatchObject({ ok: true, provider: 'google', origin: 'https://calendar.google.com/*' })
-    expect(parseSupportedFeedUrl('https://outlook.office365.com/owa/calendar/a/b/calendar.ics')).toMatchObject({ ok: true, provider: 'outlook' })
+    expect(parseSupportedFeedUrl('https://outlook.office365.com/owa/calendar/a/b/calendar.ics')).toMatchObject({
+      ok: true,
+      provider: 'outlook',
+    })
     expect(parseSupportedFeedUrl('https://outlook.live.com/owa/calendar/a/b/calendar.ics')).toMatchObject({ ok: true, provider: 'outlook' })
     expect(parseSupportedFeedUrl('webcal://p01-caldav.icloud.com/published/2/abc')).toMatchObject({
       ok: true,
       provider: 'apple',
       origin: 'https://p01-caldav.icloud.com/*',
     })
-    expect(parseSupportedFeedUrl('https://calendar.proton.me/api/calendar/v1/url/x/calendar.ics?CacheKey=a')).toMatchObject({ ok: true, provider: 'proton' })
+    expect(parseSupportedFeedUrl('https://calendar.proton.me/api/calendar/v1/url/x/calendar.ics?CacheKey=a')).toMatchObject({
+      ok: true,
+      provider: 'proton',
+    })
   })
   it('refuses hosts the manifest does not name, without echoing the address', () => {
     const r = parseSupportedFeedUrl('https://evil.example/secret-token/a.ics')

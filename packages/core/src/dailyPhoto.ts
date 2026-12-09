@@ -144,9 +144,47 @@ export const isReusableLicence = (short: string): boolean =>
 
 const BLOCKED = new RegExp(
   [
-    'nude', 'nudity', 'naked', 'erotic', 'sexual', 'bikini', 'swimwear', 'lingerie', 'child', 'portrait', 'people', 'person', 'woman', 'women', 'girl',
-    'military', 'warship', 'weapon', 'battle', 'accident', 'disaster', 'corpse', 'death', 'killed', 'violence', 'terror', 'hunting', 'slaughter',
-    'blood', 'crime', 'protest', 'advertis', 'logo', 'cigarette', 'smoking', 'alcohol', 'drug', 'slum', 'refugee', 'funeral', 'ruins of war',
+    'nude',
+    'nudity',
+    'naked',
+    'erotic',
+    'sexual',
+    'bikini',
+    'swimwear',
+    'lingerie',
+    'child',
+    'portrait',
+    'people',
+    'person',
+    'woman',
+    'women',
+    'girl',
+    'military',
+    'warship',
+    'weapon',
+    'battle',
+    'accident',
+    'disaster',
+    'corpse',
+    'death',
+    'killed',
+    'violence',
+    'terror',
+    'hunting',
+    'slaughter',
+    'blood',
+    'crime',
+    'protest',
+    'advertis',
+    'logo',
+    'cigarette',
+    'smoking',
+    'alcohol',
+    'drug',
+    'slum',
+    'refugee',
+    'funeral',
+    'ruins of war',
   ].join('|'),
   'i',
 )
@@ -158,7 +196,14 @@ const meta = (m: Record<string, unknown>, key: string): string => {
   return isRecord(e) ? str(e.value, 6000) : ''
 }
 
-export const titleFromFile = (file: string): string => htmlToText(file.replace(/^File:/i, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' '), 100)
+export const titleFromFile = (file: string): string =>
+  htmlToText(
+    file
+      .replace(/^File:/i, '')
+      .replace(/\.[a-z0-9]+$/i, '')
+      .replace(/_/g, ' '),
+    100,
+  )
 
 /** Vets one `pages[]` entry from an `imageinfo` response. Conservative: when unsure, reject. */
 export const parseCandidate = (page: unknown): Parsed => {
@@ -192,7 +237,8 @@ export const parseCandidate = (page: unknown): Parsed => {
   const author = htmlToText(artistHtml, 80)
   if (!author || /^(unknown|anonymous)/i.test(author)) return no('author')
   const licenceUrlRaw = httpsUrl(meta(m, 'LicenseUrl'))
-  const licenceUrl = licenceUrlRaw && licenceUrlRaw.hostname === 'creativecommons.org' ? `${licenceUrlRaw.origin}${licenceUrlRaw.pathname}` : null
+  const licenceUrl =
+    licenceUrlRaw && licenceUrlRaw.hostname === 'creativecommons.org' ? `${licenceUrlRaw.origin}${licenceUrlRaw.pathname}` : null
   return {
     ok: true,
     candidate: {

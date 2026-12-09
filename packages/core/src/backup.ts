@@ -39,7 +39,8 @@ export type BackupPreview = {
 }
 
 /** `stash` is present only when the file carries one; an absent stash means "leave the current stashes alone". */
-export type BackupResult = { ok: true; workspace: Workspace; stash?: StashState; preview: BackupPreview } | { ok: false; error: BackupError }
+export type BackupResult =
+  { ok: true; workspace: Workspace; stash?: StashState; preview: BackupPreview } | { ok: false; error: BackupError }
 
 const fail = (code: BackupErrorCode, message: string): BackupResult => ({ ok: false, error: { code, message } })
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -92,7 +93,8 @@ export const parseBackup = (text: string, current: Workspace): BackupResult => {
   if ('stash' in json) {
     stash = sanitiseStash(json.stash)
     const incoming = isObject(json.stash) && Array.isArray(json.stash.sessions) ? json.stash.sessions.length : 0
-    if (incoming > stash.sessions.length) warnings.push(`${incoming - stash.sessions.length} stashed sessions could not be read and were skipped.`)
+    if (incoming > stash.sessions.length)
+      warnings.push(`${incoming - stash.sessions.length} stashed sessions could not be read and were skipped.`)
   }
 
   return {

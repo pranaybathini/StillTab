@@ -3,6 +3,9 @@ import { useWorkspace } from '@/state/store'
 import { browserTimezone, isFallbackName, pickByTimezone, timezoneCity } from '@stilltab/core'
 import { MOVED_DEGREES, refreshDevice } from '@/shared/platform/geolocation'
 import { fetchForecast, reverseName, searchCities, STALE_MS } from './weatherApi'
+import { useWeatherStatus } from './weatherStatus'
+
+const RETRY_MS = 60_000
 
 /** Keeps the forecast fresh for the chosen city. Mounted at app level. */
 export const useWeatherSync = () => {
@@ -52,6 +55,13 @@ export const useWeatherSync = () => {
   }, [enabled, weather.place?.source, patch])
 
   // 1. Fetch when the place or unit changes, or the data is older than 30 minutes.
+  // After a failure, try again when the browser says it is back online, or after a minute.
+  const attempt = useWeatherStatus((s) => s.attempt)
+  useEffect(() => {
+    const retry = () => useWeatherStatus.getState().retry()
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [])
   const place = weather.place
   const data = weather.data
   useEffect(() => {
@@ -60,11 +70,18 @@ export const useWeatherSync = () => {
       data && data.lat === place.lat && data.lon === place.lon && Date.now() - data.fetchedAt < STALE_MS && data.unit === weather.unit
     if (fresh || inflight.current) return
     inflight.current = true
+    useWeatherStatus.getState().setFailed(false) // a new attempt (maybe for another city) starts clean
     fetchForecast(place, weather.unit)
-      .then((d) => patch({ data: { ...d, unit: weather.unit } }))
-      .catch(() => undefined)
+      .then((d) => {
+        useWeatherStatus.getState().setFailed(false)
+        patch({ data: { ...d, unit: weather.unit } })
+      })
+      .catch(() => {
+        useWeatherStatus.getState().setFailed(true)
+        window.setTimeout(() => useWeatherStatus.getState().retry(), RETRY_MS)
+      })
       .finally(() => (inflight.current = false))
-  }, [enabled, place, data, weather.unit, patch])
+  }, [enabled, place, data, weather.unit, patch, attempt])
 
   // 2. Refresh in the background while the tab stays open.
   useEffect(() => {

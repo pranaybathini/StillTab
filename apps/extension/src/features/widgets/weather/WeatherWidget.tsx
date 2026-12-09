@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { LoaderCircle, LocateFixed, Search } from 'lucide-react'
 import { cn, Segmented } from '@stilltab/ui'
+import { fallbackPlaceName, isFallbackName } from '@stilltab/core'
+import { useWeatherStatus } from './weatherStatus'
 import { describe, reverseName, searchCities, weekday, type CityResult } from './weatherApi'
 import { useWorkspace } from '@/state/store'
 import { locateDevice } from '@/shared/platform/geolocation'
@@ -11,10 +13,15 @@ function UseMyLocation({ onDone }: { onDone?: () => void }) {
   const go = () => {
     setState('busy')
     locateDevice()
-      .then(async (fix) => {
-        const name = await reverseName(fix.lat, fix.lon)
-        patch({ place: { name, lat: fix.lat, lon: fix.lon, source: 'device' }, data: undefined })
+      .then((fix) => {
+        // Switch place now so the forecast loads straight away; the name lookup can be slow and only fills in the label.
+        patch({ place: { name: fallbackPlaceName(), lat: fix.lat, lon: fix.lon, source: 'device' }, data: undefined })
         onDone?.()
+        void reverseName(fix.lat, fix.lon).then((name) => {
+          const now = useWorkspace.getState().weather.place
+          if (now?.source === 'device' && now.lat === fix.lat && now.lon === fix.lon && !isFallbackName(name))
+            patch({ place: { ...now, name } })
+        })
       })
       .catch((e) => setState(e === 'denied' ? 'denied' : 'unavailable'))
   }
@@ -123,6 +130,8 @@ export function WeatherWidget() {
   const weather = useWorkspace((s) => s.weather)
   const patch = useWorkspace((s) => s.patchWeather)
   const [changing, setChanging] = useState(false)
+  const failed = useWeatherStatus((s) => s.failed)
+  const retry = useWeatherStatus((s) => s.retry)
   const { place, data } = weather
 
   if (!place || changing) {
@@ -145,7 +154,17 @@ export function WeatherWidget() {
   }
 
   if (!data) {
-    return (
+    return failed ? (
+      <div className="grid justify-items-start gap-2 py-4 text-base text-fg-muted">
+        <p>Couldn’t load the forecast for {place.name}. Trying again soon.</p>
+        <button type="button" onClick={retry} className="rounded-md bg-surface-sunken px-3 py-1.5 text-sm text-fg hover:bg-surface-hover">
+          Try again
+        </button>
+        <button type="button" onClick={() => setChanging(true)} className="rounded-md px-1 py-1 text-sm text-fg-subtle hover:text-fg">
+          Change city
+        </button>
+      </div>
+    ) : (
       <p className="flex items-center gap-2 py-6 text-base text-fg-muted">
         <LoaderCircle size={16} className="animate-spin" /> Getting the forecast for {place.name}…
       </p>

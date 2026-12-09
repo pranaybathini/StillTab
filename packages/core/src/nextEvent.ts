@@ -1,9 +1,7 @@
 import type { Occurrence } from './ics'
 
 export type NextUp =
-  | { kind: 'now'; event: Occurrence }
-  | { kind: 'soon'; event: Occurrence; inMs: number }
-  | { kind: 'all-day'; event: Occurrence }
+  { kind: 'now'; event: Occurrence } | { kind: 'soon'; event: Occurrence; inMs: number } | { kind: 'all-day'; event: Occurrence }
 
 /**
  * The one event worth a headline: the soonest timed event that has not ended (running now, or starting next),

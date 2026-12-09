@@ -5,15 +5,20 @@
  * APIs, Firefox exposes `browser.*` and will need its own branch here.
  */
 export type LinkKind = 'topSites' | 'bookmarks'
-export type Link = { title: string; url: string }
+export type Link = { title: string; url: string; folder?: string }
 
 type Perms = { request(q: { permissions: string[] }): Promise<boolean>; contains(q: { permissions: string[] }): Promise<boolean> }
-type Node = { title: string; url?: string }
+type Node = { id?: string; parentId?: string; title: string; url?: string; children?: Node[] }
 type Api = {
   runtime?: { id?: string }
   permissions?: Perms
   topSites?: { get(): Promise<{ title: string; url: string }[]> }
-  bookmarks?: { search(q: string): Promise<Node[]>; getRecent(n: number): Promise<Node[]> }
+  bookmarks?: {
+    search(q: string): Promise<Node[]>
+    getRecent(n: number): Promise<Node[]>
+    getTree(): Promise<Node[]>
+    getChildren(id: string): Promise<Node[]>
+  }
 }
 const chrome = (): Api | undefined => {
   const c = (globalThis as { chrome?: Api }).chrome
@@ -40,7 +45,7 @@ export const requestLinks = async (kinds: LinkKind[]): Promise<boolean> => {
   }
 }
 
-const usable = (n: { title: string; url?: string }): n is { title: string; url: string } => !!n.url && /^https?:\/\//i.test(n.url)
+const usable = <T extends { url?: string }>(n: T): n is T & { url: string } => !!n.url && /^https?:\/\//i.test(n.url)
 const toLink = (n: { title: string; url: string }): Link => ({ title: n.title || n.url, url: n.url })
 
 export const topSites = async (): Promise<Link[]> => {
@@ -51,13 +56,49 @@ export const topSites = async (): Promise<Link[]> => {
   }
 }
 
+/** Folder names by id, so a bookmark can say where it lives. Chrome's root folders have no title and are left out. */
+const folderNames = async (): Promise<Map<string, string>> => {
+  const names = new Map<string, string>()
+  try {
+    const walk = (n: Node) => {
+      if (!n.url && n.id && n.title) names.set(n.id, n.title)
+      n.children?.forEach(walk)
+    }
+    ;((await chrome()?.bookmarks?.getTree()) ?? []).forEach(walk)
+  } catch {
+    /* folders are a nicety: without them rows just show the site */
+  }
+  return names
+}
+
 /** Bookmarks matching `query` (title or address); with no query, the most recent ones. Folders are skipped. */
-export const bookmarks = async (query: string, limit = 25): Promise<Link[]> => {
+export const bookmarks = async (query: string, limit = 40): Promise<Link[]> => {
   try {
     const b = chrome()?.bookmarks
     if (!b) return []
-    const nodes = query.trim() ? await b.search(query.trim()) : await b.getRecent(limit)
-    return nodes.filter(usable).slice(0, limit).map(toLink)
+    const [nodes, names] = await Promise.all([query.trim() ? b.search(query.trim()) : b.getRecent(limit), folderNames()])
+    return nodes
+      .filter(usable)
+      .slice(0, limit)
+      .map((n) => ({ ...toLink(n), folder: n.parentId ? names.get(n.parentId) : undefined }))
+  } catch {
+    return []
+  }
+}
+
+export type Entry = { kind: 'folder'; id: string; title: string } | ({ kind: 'link' } & Link)
+
+/** What is directly inside a bookmarks folder (no id: the top level, such as "Bookmarks bar"). Folders come first. */
+export const bookmarkFolder = async (id?: string): Promise<Entry[]> => {
+  try {
+    const b = chrome()?.bookmarks
+    if (!b) return []
+    const nodes = id ? await b.getChildren(id) : ((await b.getTree())[0]?.children ?? [])
+    const folders = nodes
+      .filter((n) => !n.url && n.id)
+      .map((n): Entry => ({ kind: 'folder', id: n.id!, title: n.title || 'Untitled folder' }))
+    const links = nodes.filter(usable).map((n): Entry => ({ kind: 'link', ...toLink(n) }))
+    return [...folders, ...links]
   } catch {
     return []
   }

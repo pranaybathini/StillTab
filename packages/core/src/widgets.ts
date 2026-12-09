@@ -37,15 +37,24 @@ const INSTANCE_ID_PATTERN = /^(embed|countdown|timetracker|notes|calendar|clocks
 export const isMultiWidget = (id: string): id is MultiWidgetId => (MULTI_WIDGETS as readonly string[]).includes(id)
 export const isInstanceId = (id: string): id is InstanceWidgetId => INSTANCE_ID_PATTERN.test(id)
 /** The catalogue entry a widget is drawn from: a copy maps to its first-party widget. */
-export const baseOf = (id: WidgetId): FirstPartyId | CustomWidgetId => (isInstanceId(id) ? (id.slice(0, id.indexOf('~')) as FirstPartyId) : id)
+export const baseOf = (id: WidgetId): FirstPartyId | CustomWidgetId =>
+  isInstanceId(id) ? (id.slice(0, id.indexOf('~')) as FirstPartyId) : id
 /** A fresh copy id; `rand` supplies the random part (crypto-backed in the app). */
 export const makeInstanceId = (base: MultiWidgetId, rand: string): InstanceWidgetId =>
-  `${base}~${rand.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12).padEnd(4, '0')}`
+  `${base}~${rand
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 12)
+    .padEnd(4, '0')}`
 
 export const isWidgetId = (id: string): id is WidgetId => isFirstPartyId(id) || isCustomWidgetId(id) || isInstanceId(id)
 
 /** First-party widgets in catalogue order, then custom ones in the order they were given. */
-const inCatalogueOrder = (ids: WidgetId[]): WidgetId[] => [...WIDGET_ORDER.filter((w) => ids.includes(w)), ...ids.filter(isInstanceId), ...ids.filter(isCustomWidgetId)]
+const inCatalogueOrder = (ids: WidgetId[]): WidgetId[] => [
+  ...WIDGET_ORDER.filter((w) => ids.includes(w)),
+  ...ids.filter(isInstanceId),
+  ...ids.filter(isCustomWidgetId),
+]
 export const allPinned = (p: Pinned): WidgetId[] => [...p.left, ...p.right]
 const unpin = (p: Pinned, id: WidgetId): Pinned => ({ left: p.left.filter((w) => w !== id), right: p.right.filter((w) => w !== id) })
 const sideOf = (p: Pinned, id: WidgetId): PinSide | undefined => (p.left.includes(id) ? 'left' : p.right.includes(id) ? 'right' : undefined)

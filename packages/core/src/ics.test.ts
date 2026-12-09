@@ -31,9 +31,17 @@ describe('parseIcs basics', () => {
     expect(starts(cal('UID:w\nDTSTART;TZID=Mars/Olympus:20260303T090000\nSUMMARY:x'))).toEqual([local(2026, 3, 3, 9)])
   })
   it('maps Windows zone names (Outlook) to the right instant', () => {
-    const [o] = upcomingEvents(parseIcs(cal('UID:w\nDTSTART;TZID=Eastern Standard Time:20260115T090000\nSUMMARY:x')), Date.UTC(2026, 0, 15), 3)
+    const [o] = upcomingEvents(
+      parseIcs(cal('UID:w\nDTSTART;TZID=Eastern Standard Time:20260115T090000\nSUMMARY:x')),
+      Date.UTC(2026, 0, 15),
+      3,
+    )
     expect(o.start).toBe(Date.UTC(2026, 0, 15, 14))
-    const [i] = upcomingEvents(parseIcs(cal('UID:w\nDTSTART;TZID=India Standard Time:20260115T090000\nSUMMARY:x')), Date.UTC(2026, 0, 15), 3)
+    const [i] = upcomingEvents(
+      parseIcs(cal('UID:w\nDTSTART;TZID=India Standard Time:20260115T090000\nSUMMARY:x')),
+      Date.UTC(2026, 0, 15),
+      3,
+    )
     expect(i.start).toBe(Date.UTC(2026, 0, 15, 3, 30))
   })
   it('keeps colons inside quoted parameters', () => {

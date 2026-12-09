@@ -42,7 +42,11 @@ const MAX_DOWNLOADS = 4
  * Fetches today's photo if one is due. Never throws: failures set a backoff and leave the cache untouched,
  * so the last good photo keeps showing. `force` (the user pressing a button) ignores the day gate and the backoff.
  */
-export const refreshDailyPhoto = async <B>(deps: DailyDeps<B>, now: Date, opts: { online: boolean; force?: boolean }): Promise<RefreshResult> => {
+export const refreshDailyPhoto = async <B>(
+  deps: DailyDeps<B>,
+  now: Date,
+  opts: { online: boolean; force?: boolean },
+): Promise<RefreshResult> => {
   const state = deps.loadState()
   const day = localDay(now)
   if (!opts.online) return { status: 'skipped' }

@@ -13,7 +13,19 @@ export type PaletteHost = {
   canvasOn: boolean
 }
 
-export const GROUPS = ['Answer', 'Quick', 'Recent', 'Actions', 'Shortcuts', 'Widgets', 'Screens', 'Profiles', 'Customise', 'Your links', 'Web'] as const
+export const GROUPS = [
+  'Answer',
+  'Quick',
+  'Recent',
+  'Actions',
+  'Shortcuts',
+  'Widgets',
+  'Screens',
+  'Profiles',
+  'Customise',
+  'Your links',
+  'Web',
+] as const
 export type Group = (typeof GROUPS)[number]
 
 export type PaletteItem = {

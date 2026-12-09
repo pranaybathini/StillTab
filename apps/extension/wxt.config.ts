@@ -7,6 +7,8 @@ export default defineConfig({
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: {
     name: 'Stilltab',
+    // Needs Tailwind 4 and view transitions (Chrome 111) and text-wrap: balance (114); 120 is a round floor with margin.
+    minimum_chrome_version: '120',
     description: 'A calm new tab with a beautiful photo, focus tools and gentle widgets.',
     // Only what the app needs today. Add optional permissions at the point of use (PRD §14).
     icons: { 16: '/icon/16.png', 32: '/icon/32.png', 48: '/icon/48.png', 128: '/icon/128.png' },

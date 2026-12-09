@@ -113,7 +113,10 @@ export const sanitiseStash = (raw: unknown): StashState => {
   const sessions: Stash[] = []
   for (const item of list) {
     if (!isObject(item) || !Array.isArray(item.tabs)) continue
-    const tabs = item.tabs.slice(0, MAX_TABS_PER_STASH).map(readTab).filter((t): t is StashTab => t !== null)
+    const tabs = item.tabs
+      .slice(0, MAX_TABS_PER_STASH)
+      .map(readTab)
+      .filter((t): t is StashTab => t !== null)
     if (tabs.length === 0) continue
     const createdAt = typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) ? item.createdAt : 0
     let id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 64 ? item.id : `s${sessions.length}-${createdAt}`
@@ -150,7 +153,10 @@ export const removeStashTab = (s: StashState, id: string, tabIndex: number): Sta
     .filter((x) => x.tabs.length > 0),
 })
 
-export type StashHit = { stash: Stash; /** Indices into `stash.tabs` that match; all tabs when the name matched or there is no query. */ tabs: number[] }
+export type StashHit = {
+  stash: Stash
+  /** Indices into `stash.tabs` that match; all tabs when the name matched or there is no query. */ tabs: number[]
+}
 
 /** Every word must appear in the stash name, or in a tab's title or address. A matching name shows all its tabs. */
 export const searchStashes = (s: StashState, query: string): StashHit[] => {

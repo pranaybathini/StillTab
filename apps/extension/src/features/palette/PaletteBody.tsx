@@ -26,7 +26,12 @@ const layout = (head: PaletteItem[], ranked: PaletteItem[], tail: PaletteItem[],
   const keys = [...buckets.keys()]
   const order = fixedOrder
     ? [...GROUPS].filter((g) => buckets.has(g))
-    : [...keys.filter((k) => ['Answer', 'Quick'].includes(k)), ...keys.filter((k) => !['Answer', 'Quick', 'Web', 'Your links'].includes(k)), ...keys.filter((k) => k === 'Your links'), ...keys.filter((k) => k === 'Web')]
+    : [
+        ...keys.filter((k) => ['Answer', 'Quick'].includes(k)),
+        ...keys.filter((k) => !['Answer', 'Quick', 'Web', 'Your links'].includes(k)),
+        ...keys.filter((k) => k === 'Your links'),
+        ...keys.filter((k) => k === 'Web'),
+      ]
   const rows: Row[] = []
   let index = 0
   for (const g of order) {
@@ -80,7 +85,22 @@ export function PaletteBody({ host, onClose }: Props) {
     }),
     // profileApi.switchTo is recreated every render; its inputs are the index and the store, both covered here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [host, shortcuts, enabled, pinned, focus, screens, screenOrder, activeScreenId, screenName, catalogue, dark, profileApi.index, data.bangs, data.saveBangs],
+    [
+      host,
+      shortcuts,
+      enabled,
+      pinned,
+      focus,
+      screens,
+      screenOrder,
+      activeScreenId,
+      screenName,
+      catalogue,
+      dark,
+      profileApi.index,
+      data.bangs,
+      data.saveBangs,
+    ],
   )
 
   const pool = useMemo(() => {
@@ -98,7 +118,10 @@ export function PaletteBody({ host, onClose }: Props) {
     if (!q) {
       // Nothing typed: what you use most first, then everything by kind.
       const usedIds = new Set(data.recents.filter((r) => palette.frecency(r, now) > 0.5).map((r) => r.id))
-      const recent = ranked.filter((i) => usedIds.has(i.id)).slice(0, MAX_RECENT_ROWS).map((i) => ({ ...i, id: i.id, group: 'Recent' as const }))
+      const recent = ranked
+        .filter((i) => usedIds.has(i.id))
+        .slice(0, MAX_RECENT_ROWS)
+        .map((i) => ({ ...i, id: i.id, group: 'Recent' as const }))
       const rest = pool.filter((i) => !recent.some((r) => r.id === i.id))
       return layout([], [...recent, ...rest].slice(0, MAX_ROWS), extras, true)
     }
@@ -166,7 +189,11 @@ export function PaletteBody({ host, onClose }: Props) {
       <ul ref={listRef} id={`${uid}-list`} role="listbox" aria-label="Results" className="st-scroll min-h-0 flex-1 overflow-y-auto p-1.5">
         {rows.map((row) =>
           row.kind === 'header' ? (
-            <li key={`h-${row.group}`} role="presentation" className="px-3 pt-2.5 pb-1 text-xs font-medium tracking-wide text-fg-subtle uppercase">
+            <li
+              key={`h-${row.group}`}
+              role="presentation"
+              className="px-3 pt-2.5 pb-1 text-xs font-medium tracking-wide text-fg-subtle uppercase"
+            >
               {row.group}
             </li>
           ) : (
@@ -176,7 +203,10 @@ export function PaletteBody({ host, onClose }: Props) {
                 tabIndex={-1}
                 onMouseMove={() => row.index !== active && setActive(row.index)}
                 onClick={() => choose(row.item)}
-                className={cn('flex w-full items-center gap-3 rounded-[14px] px-3 py-2 text-left', row.index === active && 'bg-surface-hover')}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-[14px] px-3 py-2 text-left',
+                  row.index === active && 'bg-surface-hover',
+                )}
               >
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-sunken text-fg-muted">
                   <row.item.icon size={14} aria-hidden />
@@ -190,7 +220,11 @@ export function PaletteBody({ host, onClose }: Props) {
             </li>
           ),
         )}
-        {items.length === 0 && <li role="presentation" className="px-3 py-6 text-center text-sm text-fg-subtle">Nothing matches.</li>}
+        {items.length === 0 && (
+          <li role="presentation" className="px-3 py-6 text-center text-sm text-fg-subtle">
+            Nothing matches.
+          </li>
+        )}
       </ul>
       <p className="sr-only" role="status" aria-live="polite">
         {items.length} results

@@ -120,10 +120,19 @@ describe('evaluate', () => {
     ['pi', Math.PI],
     ['1.5e3', 1500],
   ])('%s', (src, out) => expect(evaluate(src)).toBeCloseTo(out))
-  it.each(['', '1+', '(1', 'alert(1)', 'constructor', '1 2', 'sqrt', '1/0', 'process.exit()', '__proto__', '((((((((((((((((((((((1))))))))))))))))))))))'])(
-    'rejects %j',
-    (src) => expect(evaluate(src)).toBeNull(),
-  )
+  it.each([
+    '',
+    '1+',
+    '(1',
+    'alert(1)',
+    'constructor',
+    '1 2',
+    'sqrt',
+    '1/0',
+    'process.exit()',
+    '__proto__',
+    '((((((((((((((((((((((1))))))))))))))))))))))',
+  ])('rejects %j', (src) => expect(evaluate(src)).toBeNull())
 })
 
 describe('quickAnswer', () => {
@@ -161,10 +170,15 @@ describe('bangs', () => {
     expect(allBangs(custom).filter((b) => b.trigger === 'g')).toHaveLength(1)
   })
   it('sanitise rejects unsafe templates', () => {
-    expect(sanitiseBangs([{ trigger: 'x', url: 'javascript:alert({q})' }, { trigger: 'y', url: 'http://a.com/{q}' }, { trigger: 'z' }, 4])).toEqual([])
+    expect(
+      sanitiseBangs([{ trigger: 'x', url: 'javascript:alert({q})' }, { trigger: 'y', url: 'http://a.com/{q}' }, { trigger: 'z' }, 4]),
+    ).toEqual([])
   })
   it('parses add/remove commands', () => {
-    expect(parseBangCommand('bang add !r https://reddit.com/search?q=%s')).toMatchObject({ kind: 'add', bang: { trigger: 'r', name: 'reddit.com' } })
+    expect(parseBangCommand('bang add !r https://reddit.com/search?q=%s')).toMatchObject({
+      kind: 'add',
+      bang: { trigger: 'r', name: 'reddit.com' },
+    })
     expect(parseBangCommand('bang remove !r')).toEqual({ kind: 'remove', trigger: 'r' })
     expect(parseBangCommand('bang add !r http://x.com')).toMatchObject({ kind: 'invalid' })
     expect(parseBangCommand('hello')).toBeNull()

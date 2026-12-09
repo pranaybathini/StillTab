@@ -45,8 +45,7 @@ export const FEED_HOSTS: readonly KnownHost[] = [
 export const FEED_MANIFEST_PATTERNS: readonly string[] = [...FEED_HOSTS.map((h) => h.pattern), 'https://outlook.live.com/*']
 
 export type SupportedFeed =
-  | { ok: true; url: string; origin: string; host: string; provider: FeedProvider; label: string }
-  | { ok: false; message: string }
+  { ok: true; url: string; origin: string; host: string; provider: FeedProvider; label: string } | { ok: false; message: string }
 
 /**
  * `parseFeedUrl` plus the checks the guided setup needs: the host must be one Stilltab can ask the browser
@@ -68,7 +67,10 @@ export const parseSupportedFeedUrl = (raw: string): SupportedFeed => {
     return { ok: false, message: 'That is the calendar’s web page. Use the link that ends in .ics instead.' }
   }
   if (known.provider === 'google' && !path.includes('/ical/')) {
-    return { ok: false, message: 'That doesn’t look like Google’s “Secret address in iCal format”. It contains /calendar/ical/ and ends in basic.ics.' }
+    return {
+      ok: false,
+      message: 'That doesn’t look like Google’s “Secret address in iCal format”. It contains /calendar/ical/ and ends in basic.ics.',
+    }
   }
   return { ok: true, url: p.url, origin: p.origin, host, provider: known.provider, label: known.label }
 }

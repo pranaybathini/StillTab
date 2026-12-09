@@ -6,7 +6,8 @@
 const KEY = 'stilltab:palette'
 
 type Local = { get(k: string): Promise<Record<string, unknown>>; set(i: Record<string, unknown>): Promise<void> }
-const chromeLocal = (): Local | undefined => (globalThis as { chrome?: { runtime?: { id?: string }; storage?: { local?: Local } } }).chrome?.storage?.local
+const chromeLocal = (): Local | undefined =>
+  (globalThis as { chrome?: { runtime?: { id?: string }; storage?: { local?: Local } } }).chrome?.storage?.local
 
 export const loadPaletteData = async (): Promise<unknown> => {
   try {

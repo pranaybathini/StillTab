@@ -23,7 +23,8 @@ After the first load, edits hot-reload; press **Alt+R** to reload the extension 
 |---|---|
 | `apps/extension` | The new-tab app (React + Vite). Becomes the Chrome MV3 extension via WXT. |
 | `packages/core` | Framework-free domain model and logic (timer, tasks, layout, workspace migrations). Unit-tested. |
+| `apps/web` | The companion site: landing page, privacy policy and terms. |
 | `packages/ui` | Design tokens, Tailwind theme and accessible primitives, shared with the site. |
 | `docs/` | PRD, architecture, design, research and the session log. **Start with `docs/README.md`.** |
 
-`apps/web` (companion site) does not exist yet; see the PRD, Gate C.
+`apps/web` is the companion site (Next.js: landing page, privacy policy, terms). Run it with `npm run dev -w @stilltab/web` (port 3000); the root `npm run dev` starts the extension, not the site.

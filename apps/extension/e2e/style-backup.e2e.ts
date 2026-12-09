@@ -144,6 +144,6 @@ test.describe('erase all data', () => {
     await expect(go).toBeEnabled()
     await go.click()
     await expect(page.getByText('Make this tab yours')).toBeVisible() // back to a first run
-    expect(await stored(page)).toBe(0.82)
+    await expect.poll(() => stored(page)).toBe(0.82) // defaults are saved a moment after the reload
   })
 })

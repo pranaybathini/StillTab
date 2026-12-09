@@ -21,15 +21,19 @@ import { fallbackPlaceName, placeNameFromReverse, roundCoord, type WeatherData, 
  */
 
 export const STALE_MS = 30 * 60_000
+const FORECAST_TIMEOUT_MS = 10_000
+const SEARCH_TIMEOUT_MS = 10_000
 
 export type CityResult = { id: number; name: string; detail: string; lat: number; lon: number; timezone?: string }
 
 export const searchCities = async (q: string, signal?: AbortSignal): Promise<CityResult[]> => {
   if (q.trim().length < 2) return []
+  const timeout = AbortSignal.timeout(SEARCH_TIMEOUT_MS)
   const r = await fetch(
     `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=6&language=en&format=json`,
-    { signal },
+    { signal: signal ? AbortSignal.any([signal, timeout]) : timeout },
   )
+  if (!r.ok) throw new Error('City search is unavailable right now.')
   const j = await r.json()
   return (j.results ?? []).map(
     (c: { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number; timezone?: string }) => ({
@@ -68,7 +72,8 @@ export const fetchForecast = async (place: WeatherPlace, unit: 'c' | 'f'): Promi
     forecast_days: '5',
     temperature_unit: unit === 'f' ? 'fahrenheit' : 'celsius',
   })
-  const r = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`)
+  // A request that never answers must not block every later attempt.
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(FORECAST_TIMEOUT_MS) })
   if (!r.ok) throw new Error('Weather is unavailable right now.')
   const j = await r.json()
   const d = j.daily

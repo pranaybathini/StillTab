@@ -1,10 +1,10 @@
 # Stilltab Privacy Policy
 
-Last updated: 1 December 2026
+Last updated: 9 December 2026
 Contact: pranaybathini.dev@gmail.com
 Publisher: Pranay Bathini
 
-The published policy is https://stilltab.pranaybathini.com/privacy (`apps/web/src/app/privacy/page.tsx`). This file is the detailed reference behind it, derived from the extension source code. Re-verify against the shipped build before publishing.
+The published policy is https://stilltab.pranaybathini.com/privacy (`apps/web/src/app/privacy/page.tsx`). This file is the detailed reference behind it, derived from the extension source code. Re-verify against the shipped build before publishing. The deployed page must match `apps/web/src/app/privacy/page.tsx` (checked 9 December 2026: it did not yet; deploy first).
 
 ## Summary
 
@@ -53,7 +53,7 @@ Site icons for shortcuts come from Chrome's local favicon cache (the extension `
 
 Unsplash: photos are bundled in the extension and credited with a link to unsplash.com. The extension itself makes no request to Unsplash; the credit is an ordinary link that only loads if you click it.
 
-Geolocation: the position is read only after you tap "Use my location" and grant the browser's location permission. Coordinates are rounded to 2 decimals before being stored or sent. After that, a silent refresh reads location again only while the permission remains granted and the place was set from the device.
+Geolocation: the permission is granted at install; the position is read only after you tap "Use my location", and once more, silently, each time a new tab opens while the place was set from the device (so the forecast follows you). It is never read otherwise. Coordinates are rounded to 2 decimals before being stored or sent. Each tap asks the browser for a fresh position, not a cached one.
 
 Third-party services receive your IP address as part of any web request and have their own policies: Open-Meteo, BigDataCloud, Wikimedia, Todoist, and your calendar provider.
 
@@ -61,8 +61,8 @@ Third-party services receive your IP address as part of any web request and have
 
 Stilltab asks for the minimum at install and asks for the rest only when you use the feature, from a click. The exact list is in the Web Store section below. In short:
 
-- Installed with: storage, favicon, search, alarms.
-- Asked later, one by one: notifications, geolocation, tabs (stash a window), bookmarks and top sites (your own links in the palette and shortcut picker; read on demand, never stored or sent), and access to a named host for Calendar or Todoist.
+- Installed with: storage, favicon, search, alarms, and geolocation. Chrome shows one install prompt, "Detect your physical location", because Chrome does not allow geolocation to be requested later. Stilltab reads the position only when you tap "Use my location" in Weather.
+- Asked later, one by one: notifications, tabs (stash a window), bookmarks and top sites (your own links in the palette and shortcut picker; read on demand, never stored or sent), and access to a named host for Calendar or Todoist.
 - There is no permission to read or change every website. Calendar and Todoist can only be connected to the named hosts above, and you can take the access back at any time by disconnecting.
 - Calendar links from any other host (for example a company's own server) are not supported, because the extension has no permission that would allow them.
 
@@ -77,9 +77,15 @@ Stilltab asks for the minimum at install and asks for the rest only when you use
 ## Deleting your data
 
 - Remove integrations: disconnecting Calendar or Todoist removes the stored secret and cached copy and revokes the host permission.
-- "Reset saved data": clears the workspace, snapshots, custom background and video, profiles, and every key beginning `stilltab:` (including secrets and caches). Currently this button appears on the error/crash screen (`AppBoundary.tsx`), not in Settings.
+- "Erase all data on this device" (Customise, bin button): clears the workspace, snapshots, custom background and video, profiles, and every key beginning `stilltab:` (including secrets and caches). It asks you to type a word first. The same wipe is offered on the error screen as "Reset saved data", after a confirmation that says it also removes earlier versions.
 - Uninstalling the extension removes all its local data from the browser.
 - Because we hold no data, there is nothing to delete on our servers. Data held by Open-Meteo, BigDataCloud, Todoist or your calendar provider is governed by them.
+
+## Saving and recovery
+
+- If this device's storage is full, Stilltab first drops its oldest recovery snapshots to make room. If the change still cannot be saved, a warning stays on screen with "Try again"; nothing is discarded silently.
+- If the saved data cannot be read, Stilltab says so at once and offers to restore an earlier version, to download the data as it is, or (after a confirmation) to reset. Nothing is changed until you choose.
+- With several new tabs open, a save made in one tab is merged with changes saved by another instead of overwriting them.
 
 ## Children
 
@@ -99,11 +105,11 @@ Required permissions (`wxt.config.ts`):
 - `favicon`: show site icons for shortcuts from Chrome's own cache.
 - `search`: run searches through the user's default search provider.
 - `alarms`: end focus timers while the tab is closed.
+- `geolocation`: read approximate position only when the user taps "Use my location" in Weather (rounded to about 1 km), and to follow a place set that way when a new tab opens. Chrome does not allow this permission to be optional.
 
 Optional permissions (requested only at point of use):
 
 - `notifications`: tell the user when a focus session or break ends (asked when a timer is first started or tested).
-- `geolocation`: read approximate position only when the user taps "Use my location" in Weather.
 - `tabs`: read the titles and URLs of the tabs in the current window, only when the user taps "Stash this window". Stored on the device only.
 - `bookmarks` and `topSites`: show the user's own bookmarks and most-visited sites as suggestions in the command palette and shortcut picker, only after the user taps "Allow". Read on demand; never stored or sent anywhere.
 - Optional host permissions (each requested for exactly one origin, from a click, and removed on disconnect; there is no wildcard over the web):

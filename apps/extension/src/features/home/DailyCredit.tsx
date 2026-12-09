@@ -7,7 +7,13 @@ export function DailyCredit() {
   const { credit } = useDailyPhoto(true)
   if (!credit) return <>Daily photo</>
   return (
-    <a href={credit.pageUrl} target="_blank" rel="noreferrer noopener" className={link} title={`${credit.title}, ${credit.licence}, via Wikimedia Commons`}>
+    <a
+      href={credit.pageUrl}
+      target="_blank"
+      rel="noreferrer noopener"
+      className={link}
+      title={`${credit.title}, ${credit.licence}, via Wikimedia Commons`}
+    >
       Photo: {credit.author}, {credit.licence}
     </a>
   )

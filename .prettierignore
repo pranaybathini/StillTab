@@ -7,3 +7,10 @@ package-lock.json
 coverage
 *.md
 apps/web/public/try
+.next
+next-env.d.ts
+test-results
+playwright-report
+.playwright-mcp
+.impeccable
+docs/audit-2026-12-08

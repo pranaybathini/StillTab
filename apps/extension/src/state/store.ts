@@ -32,7 +32,14 @@ import {
   type Workspace,
 } from '@stilltab/core'
 import { syncFocusAlarm } from '@/shared/platform/alarms'
-import { customBackground, onExternalWorkspaceChange, probeStorage, WORKSPACE_KEY, workspaceStorage } from '@/shared/platform/storage'
+import {
+  customBackground,
+  connectWorkspace,
+  onExternalWorkspaceChange,
+  probeStorage,
+  WORKSPACE_KEY,
+  workspaceStorage,
+} from '@/shared/platform/storage'
 
 export type { Workspace }
 export { allPinned }
@@ -192,7 +199,16 @@ export const startStore = async (): Promise<void> => {
     })
   await customBackground.load()
   // Another new-tab page (or the service worker) changed the workspace: pick it up instead of overwriting it later.
-  onExternalWorkspaceChange(() => void persist.rehydrate())
+  connectWorkspace({
+    current: () => JSON.stringify({ state: workspaceData(useWorkspace.getState()), version: WORKSPACE_VERSION }),
+    adopt: (json) => {
+      const saved = JSON.parse(json) as { state?: unknown; version?: unknown }
+      // A different schema version needs the full migration path: reload from storage instead.
+      if (saved.version !== WORKSPACE_VERSION) return void persist.rehydrate()
+      useWorkspace.setState((cur) => ({ ...cur, ...mergeWorkspace(saved.state, cur) }))
+    },
+  })
+  onExternalWorkspaceChange()
   // Keep the service worker's alarm in step with the timer (start/pause/resume/reset/complete/setMinutes).
   let alarm: number | undefined = Symbol() as unknown as number
   const sync = (f: Workspace['focus']) => {

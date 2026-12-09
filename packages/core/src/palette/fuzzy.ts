@@ -11,11 +11,7 @@ export const BOOST_CAP = 60
 
 const WORD_SPLIT = /[\s\-_./:,]+/
 
-const norm = (s: string): string =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+const norm = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 const words = (s: string): string[] => s.split(WORD_SPLIT).filter(Boolean)
 

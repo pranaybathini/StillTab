@@ -1,6 +1,6 @@
 # Chrome Web Store listing (draft)
 
-Source of truth for the listing copy and the dashboard answers. Every claim below was checked against the code on 2026-11-24. Re-check the permission list against `apps/extension/wxt.config.ts` and the privacy policy ([PRIVACY.md](PRIVACY.md)) on the day you submit. Some workstreams (tab stash, command palette, daily photo, quick links) were still landing when this was written.
+Source of truth for the listing copy and the dashboard answers. Every claim below was checked against the code on 2026-12-09. Re-check the permission list against `apps/extension/wxt.config.ts` and the privacy policy ([PRIVACY.md](PRIVACY.md)) on the day you submit. Some workstreams (tab stash, command palette, daily photo, quick links) were still landing when this was written.
 
 ## Single purpose
 
@@ -46,7 +46,7 @@ Free
 Your data
 - Your tasks, notes, settings and layout are stored in your browser on your device. There are no accounts, no ads, no analytics and no Stilltab server.
 - Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
-- Stilltab asks for extra permissions only at the moment you use a feature, and there is no permission to read every website. You can back up and restore your settings to a file.
+- Chrome shows one prompt at install, to detect your location; Stilltab reads it only when you tap "Use my location" in Weather. Other extra permissions are asked only at the moment you use a feature, and there is no permission to read every website. You can back up and restore your settings to a file.
 
 Stilltab does not change your browser's search settings or homepage. It replaces the new tab page only, and does not apply in Incognito windows.
 
@@ -76,13 +76,13 @@ Required at install:
 - `favicon`: show site icons for shortcuts from Chrome's own cache, so no third-party icon service is used.
 - `search`: run the new-tab search box through the user's default search provider.
 - `alarms`: end focus timers and notify while no new tab is open.
+- `geolocation`: read approximate position only when the user taps "Use my location" in Weather (rounded to about 1 km), and refresh a place set that way when a new tab opens. Chrome does not allow this permission to be optional, so the install prompt says "Detect your physical location".
 
 Optional, requested only when the user uses the feature:
 
 - `notifications`: tell the user when a focus session or break ends.
-- `geolocation`: read approximate position only when the user taps "Use my location" in Weather (rounded to about 1 km).
 - `tabs`: read titles and URLs of the current window's tabs only when the user taps "Stash this window". Stored on the device.
-- `bookmarks`, `topSites`: suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker after the user taps "Allow". Read on demand; never stored or sent.
+- `bookmarks`, `topSites`: suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker, and let the optional Bookmarks widget search and browse bookmarks by folder, after the user taps "Allow". Read on demand; never stored or sent.
 - Host permissions, one origin at a time, from a click, removed on disconnect (no wildcard over the web):
   - `https://api.todoist.com/*`: the Todoist widget, using the user's own API token.
   - `https://calendar.google.com/*`, `https://outlook.office365.com/*`, `https://outlook.live.com/*`, `https://*.icloud.com/*`, `https://calendar.proton.me/*`: download the one iCal file the user pastes from that provider, to show their events.
@@ -102,7 +102,7 @@ Confirm these with whoever owns legal review. They are deliberately conservative
 | Financial and payment information | No | |
 | Authentication information | Yes (declare) | The Todoist token and calendar secret link are stored on the device and sent only to Todoist or the calendar provider the user connected, to fetch their own data. Not sent to us. |
 | Personal communications | No | |
-| Location | Yes (declare, optional) | Approximate position, rounded to about 1 km, sent to Open-Meteo and BigDataCloud only after the user taps "Use my location". A typed city name, or by default the city named by the browser's time zone, goes to Open-Meteo. |
+| Location | Yes (declare) | Approximate position, rounded to about 1 km, sent to Open-Meteo and BigDataCloud only after the user taps "Use my location" (and refreshed silently on new tabs for a place set that way). A typed city name, or by default the city named by the browser's time zone, goes to Open-Meteo. |
 | Web history | No | Top sites, bookmarks and tab URLs are read on the device after opt-in and never transmitted. If reviewers treat the tab stash as web history, declare it as "stored locally, not transmitted". |
 | User activity | No | No analytics or telemetry. |
 | Website content | No | |
@@ -125,7 +125,7 @@ Size 1280x800, 24-bit PNG or JPEG, no alpha, 1 to 5 images (use 5). Clean profil
 
 - [ ] Chrome Web Store developer account registered (one-time fee), email verified, 2-step verification on, publisher name set (and trader status if selling in the EU).
 - [ ] Support email (shown on the listing) set up and monitored. Fill the Contact placeholder in PRIVACY.md with the same address.
-- [ ] Privacy policy published at a public HTTPS URL; date, contact and publisher placeholders filled; text matches the shipped build.
+- [ ] Privacy policy published at a public HTTPS URL **and the 9 Dec 2026 text deployed** (the live page still had the old "no permission to read your open tabs" wording and no install-time location prompt when checked); date, contact and publisher placeholders filled; text matches the shipped build.
 - [ ] Manifest checked in the built zip: name, description, icons 16/32/48/128, permissions equal the lists above, no broad host pattern. Run the `manifest.test.ts` check and `npm run check` on the release commit.
 - [ ] Version number set in `package.json` / manifest for this release.
 - [ ] Assets: icon 128x128, five 1280x800 screenshots, 440x280 small tile, optional marquee, optional promo video link.

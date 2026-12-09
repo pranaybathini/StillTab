@@ -51,7 +51,10 @@ export const sanitiseBangs = (value: unknown): Bang[] => {
   for (const v of value) {
     if (!v || typeof v !== 'object') continue
     const r = v as Record<string, unknown>
-    const b = typeof r.trigger === 'string' && typeof r.url === 'string' ? makeBang(r.trigger, r.url, typeof r.name === 'string' ? r.name : undefined) : null
+    const b =
+      typeof r.trigger === 'string' && typeof r.url === 'string'
+        ? makeBang(r.trigger, r.url, typeof r.name === 'string' ? r.name : undefined)
+        : null
     if (b && !seen.has(b.trigger)) {
       seen.add(b.trigger)
       out.push(b)
@@ -61,7 +64,10 @@ export const sanitiseBangs = (value: unknown): Bang[] => {
 }
 
 /** Defaults overridden by the user's own, user's first. */
-export const allBangs = (custom: readonly Bang[]): Bang[] => [...custom, ...DEFAULT_BANGS.filter((d) => !custom.some((c) => c.trigger === d.trigger))]
+export const allBangs = (custom: readonly Bang[]): Bang[] => [
+  ...custom,
+  ...DEFAULT_BANGS.filter((d) => !custom.some((c) => c.trigger === d.trigger)),
+]
 
 export const bangUrl = (bang: Bang, query: string): string => bang.url.replace(/\{q\}/g, encodeURIComponent(query))
 

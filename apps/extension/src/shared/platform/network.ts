@@ -50,6 +50,32 @@ export class FetchError extends Error {
   }
 }
 
+const tooLarge = () => new FetchError('too-large', 'The calendar is too large to load.')
+
+/** Reads the body as text but gives up as soon as it passes `maxChars`, instead of downloading all of it first. */
+const readCapped = async (res: Response, maxChars: number): Promise<string> => {
+  const announced = Number(res.headers.get('content-length'))
+  // Bytes are at least as many as characters, so a larger announced size can never fit.
+  if (announced > maxChars * 4) throw tooLarge()
+  if (!res.body) {
+    const text = await res.text()
+    if (text.length > maxChars) throw tooLarge()
+    return text
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return text + decoder.decode()
+    text += decoder.decode(value, { stream: true })
+    if (text.length > maxChars) {
+      void reader.cancel()
+      throw tooLarge()
+    }
+  }
+}
+
 /** GET as text with a timeout and a size cap. No cookies are sent. */
 export const fetchText = async (url: string, opts: { maxChars: number; timeoutMs?: number }): Promise<string> => {
   const ctrl = new AbortController()
@@ -57,9 +83,7 @@ export const fetchText = async (url: string, opts: { maxChars: number; timeoutMs
   try {
     const res = await fetch(url, { credentials: 'omit', cache: 'no-store', signal: ctrl.signal })
     if (!res.ok) throw new FetchError('status', `The server answered ${res.status}.`, res.status)
-    const text = await res.text()
-    if (text.length > opts.maxChars) throw new FetchError('too-large', 'The calendar is too large to load.')
-    return text
+    return await readCapped(res, opts.maxChars)
   } catch (e) {
     if (e instanceof FetchError) throw e
     throw ctrl.signal.aborted

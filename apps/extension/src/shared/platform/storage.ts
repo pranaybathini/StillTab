@@ -1,5 +1,13 @@
 import type { StateStorage } from 'zustand/middleware'
-import { addSnapshot, readSnapshots, type Snapshot, type SnapshotMeta } from '@stilltab/core'
+import {
+  addSnapshot,
+  keepHigherVersion,
+  mergeStoredWorkspace,
+  readSnapshots,
+  WORKSPACE_LOCK,
+  type Snapshot,
+  type SnapshotMeta,
+} from '@stilltab/core'
 import { customVideo } from './mediaStore'
 
 /**
@@ -84,6 +92,24 @@ const CUSTOM_BG_KEY = 'stilltab:custom-background'
 
 /** The last value this page wrote, so it can tell its own writes from another tab's. */
 let lastWritten: string | null = null
+/** The stored workspace as this page last read or wrote it: the common ancestor when another tab has saved in between. */
+let lastSeen: string | null = null
+
+/** One writer at a time across tabs and the service worker, so read, merge and write cannot interleave. */
+const withWorkspaceLock = <T>(fn: () => Promise<T>): Promise<T> => {
+  const locks = (globalThis.navigator as { locks?: { request<R>(name: string, cb: () => Promise<R>): Promise<R> } } | undefined)?.locks
+  return locks ? locks.request(WORKSPACE_LOCK, fn) : fn()
+}
+
+/**
+ * How storage reaches the page's live state: `current` is the workspace as the page holds it right now (including changes
+ * not saved yet), `adopt` puts a merged result back into the page.
+ */
+type Bridge = { current: () => string; adopt: (json: string) => void }
+let bridge: Bridge | undefined
+/** Set once everything was erased: this page must not save again, it is about to reload. */
+let erased = false
+export const connectWorkspace = (b: Bridge): void => void (bridge = b)
 
 const loadSnapshots = async (): Promise<Snapshot[]> => readSnapshots(await area.get(SNAPSHOTS_KEY))
 const saveSnapshots = (list: Snapshot[]) => area.set(SNAPSHOTS_KEY, JSON.stringify(list))
@@ -98,40 +124,136 @@ export const snapshots = {
   },
 }
 
-/** Throws right away if storage cannot be read, so startup can say so instead of waiting for a hydration that never ends. */
-export const probeStorage = async (): Promise<void> => void (await area.get(WORKSPACE_KEY))
+/**
+ * Throws right away if storage cannot be read, or holds something that is not JSON, so startup can say so
+ * instead of waiting for a hydration that never ends.
+ */
+export const probeStorage = async (): Promise<void> => {
+  const raw = await area.get(WORKSPACE_KEY)
+  if (raw === null) return
+  try {
+    JSON.parse(raw)
+  } catch {
+    throw new Error('The saved workspace is damaged and cannot be read.')
+  }
+}
+
+/** What the recovery screen needs: the stored text as it is (nothing is changed), and any earlier versions that still parse. */
+export const recoveryOptions = async (): Promise<{ raw: string | null; versions: Snapshot[] }> => {
+  const parses = (v: string) => {
+    try {
+      JSON.parse(v)
+      return true
+    } catch {
+      return false
+    }
+  }
+  return { raw: await area.get(WORKSPACE_KEY), versions: (await loadSnapshots()).filter((s) => parses(s.value)) }
+}
+
+/** Puts an earlier version back as the saved workspace. The page must be reloaded afterwards. */
+export const restoreStoredVersion = (s: Snapshot): Promise<boolean> => area.set(WORKSPACE_KEY, s.value)
+
+/** Whether the latest change could not be saved. The page shows a warning while this is true. */
+let saveFailed = false
+let pendingWrite: { key: string; value: string } | null = null
+const saveListeners = new Set<() => void>()
+const setSaveFailed = (v: boolean) => {
+  if (v === saveFailed) return
+  saveFailed = v
+  saveListeners.forEach((l) => l())
+}
+export const saveStatus = {
+  failed: () => saveFailed,
+  subscribe(cb: () => void) {
+    saveListeners.add(cb)
+    return () => void saveListeners.delete(cb)
+  },
+}
+
+/**
+ * Writes the value. If storage is full, the oldest snapshots (recovery copies, not the user's data) are dropped one at a
+ * time until it fits, but the newest one is always kept. If it still does not fit, the value is kept in memory and
+ * reported, instead of being lost silently.
+ */
+const persistOrReport = async (key: string, value: string): Promise<boolean> => {
+  let ok = await area.set(key, value)
+  if (!ok) {
+    const list = await loadSnapshots()
+    while (!ok && list.length > 1) {
+      list.pop() // oldest
+      if (!(await saveSnapshots(list))) continue
+      ok = await area.set(key, value)
+    }
+  }
+  pendingWrite = ok ? null : { key, value }
+  setSaveFailed(!ok)
+  return ok
+}
+
+/** Tries the unsaved change again (the warning's "Try again"). Any newer change also retries on its own. */
+export const retryFailedSave = async (): Promise<void> => {
+  if (pendingWrite) void (await persistOrReport(pendingWrite.key, pendingWrite.value))
+}
 
 export const workspaceStorage: StateStorage = {
   async getItem(key) {
     const stored = await area.get(key)
-    if (stored !== null || area === webArea) return stored
+    if (stored !== null || area === webArea) return (lastSeen = stored)
     // First run after moving from localStorage to chrome.storage: carry the data over.
     const legacy = await webArea.get(key)
     if (legacy !== null) await area.set(key, legacy)
-    return legacy
+    return (lastSeen = legacy)
   },
   async setItem(key, value) {
-    const previous = await area.get(key)
-    if (previous && previous !== value) await saveSnapshots(addSnapshot(await loadSnapshots(), previous, Date.now()))
-    lastWritten = value
-    await area.set(key, value)
+    await withWorkspaceLock(async () => {
+      if (erased) return
+      // The page's latest state, not the value captured when the save was queued: later edits must not be overwritten by an older one.
+      const ours = bridge?.current() ?? value
+      const previous = await area.get(key)
+      // Someone else saved since this page last looked: combine, rather than overwrite their change.
+      const merged = previous !== null && previous !== lastSeen && previous !== ours ? mergeStoredWorkspace(lastSeen, ours, previous) : ours
+      // Data written by a newer build keeps its newer version stamp when this (older) build saves it.
+      const toWrite = keepHigherVersion(previous, merged)
+      if (previous !== toWrite) {
+        if (previous) await saveSnapshots(addSnapshot(await loadSnapshots(), previous, Date.now()))
+        lastWritten = toWrite
+        if (!(await persistOrReport(key, toWrite))) return
+      }
+      lastSeen = toWrite
+      // The page may have changed again while this was saving: fold that in too, so adopting never drops a newer edit.
+      // (Also when nothing needed writing: the stored value can be newer than the page, and the base must not move past it.)
+      if (toWrite !== ours && bridge) bridge.adopt(mergeStoredWorkspace(ours, bridge.current(), toWrite, toWrite))
+    })
   },
   async removeItem(key) {
     await area.remove(key)
   },
 }
 
-/** Calls `cb` when another tab or the service worker changes the workspace. Not for this page's own writes. */
-export const onExternalWorkspaceChange = (cb: () => void): void => {
+/**
+ * When another tab or the service worker saves, merges their change into this page (keeping any change of its own not saved yet).
+ * Not for this page's own writes.
+ */
+export const onExternalWorkspaceChange = (): void => {
+  const pull = () =>
+    withWorkspaceLock(async () => {
+      const stored = await area.get(WORKSPACE_KEY)
+      if (stored === null || stored === lastSeen || !bridge) return
+      // Nothing comparable (damaged, other version): take what is stored, as a reload would.
+      const merged = mergeStoredWorkspace(lastSeen, bridge.current(), stored, stored)
+      lastSeen = stored
+      bridge.adopt(merged)
+    })
   const onChanged = chromeStorage()?.onChanged
   if (onChanged) {
     onChanged.addListener((changes, areaName) => {
       const c = changes[WORKSPACE_KEY]
-      if (areaName === 'local' && c && c.newValue !== lastWritten) cb()
+      if (areaName === 'local' && c && c.newValue !== lastWritten) void pull()
     })
   } else {
     window.addEventListener('storage', (e) => {
-      if (e.key === WORKSPACE_KEY && e.newValue !== lastWritten) cb()
+      if (e.key === WORKSPACE_KEY && e.newValue !== lastWritten) void pull()
     })
   }
 }
@@ -187,8 +309,13 @@ export const customBackground = {
 
 /** Wipes everything Stilltab keeps on this device, including snapshots. Used by the crash screen's reset. */
 export const clearAllLocalData = async () => {
-  await Promise.all([area.remove(WORKSPACE_KEY), area.remove(SNAPSHOTS_KEY), customBackground.clear(), removeAllWithPrefix('stilltab:')])
-  if (area !== webArea) await webArea.remove(WORKSPACE_KEY)
+  // Under the workspace lock, so no save is half-way, and with this page's later saves switched off: a save that was already
+  // queued would otherwise write the old data back after the wipe and the reload would find it.
+  await withWorkspaceLock(async () => {
+    erased = true
+    await Promise.all([area.remove(WORKSPACE_KEY), area.remove(SNAPSHOTS_KEY), customBackground.clear(), removeAllWithPrefix('stilltab:')])
+    if (area !== webArea) await webArea.remove(WORKSPACE_KEY)
+  })
 }
 
 /** Removes every key we own (workspace, snapshots, integration secrets and caches, future keys) so a reset really is a reset. */

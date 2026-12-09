@@ -15,7 +15,7 @@ const tokenize = (s: string): Tok[] | null => {
     if (!m) return /^\s*$/.test(s.slice(pos)) ? out : null
     pos = re.lastIndex
     if (m[1] !== undefined) {
-      const n = Number((m[1].replace(/,(?=\d{3}\b)/g, '').replace(',', '.')) + (m[2] ?? ''))
+      const n = Number(m[1].replace(/,(?=\d{3}\b)/g, '').replace(',', '.') + (m[2] ?? ''))
       if (!Number.isFinite(n)) return null
       out.push({ t: 'num', v: n })
     } else if (m[3] !== undefined) out.push({ t: 'id', v: m[3].toLowerCase() })
@@ -100,7 +100,10 @@ export const evaluate = (input: string): number | null => {
   }
   const postfix = (v: number): number | null => {
     // "50%" alone is 0.5; "10 % 3" (a number follows) is the remainder, handled in product().
-    if (isOp('%') && (i + 1 >= toks.length || (toks[i + 1].t === 'op' && ['+', '-', ')', '*', '/'].includes((toks[i + 1] as { v: string }).v)))) {
+    if (
+      isOp('%') &&
+      (i + 1 >= toks.length || (toks[i + 1].t === 'op' && ['+', '-', ')', '*', '/'].includes((toks[i + 1] as { v: string }).v)))
+    ) {
       i++
       return v / 100
     }
@@ -192,7 +195,11 @@ export const formatNumber = (n: number): string => {
   return frac ? `${grouped}.${frac.slice(0, 6)}` : grouped
 }
 
-const unitKey = (s: string): string => s.trim().toLowerCase().replace(/^degrees?\s+/, '°')
+const unitKey = (s: string): string =>
+  s
+    .trim()
+    .toLowerCase()
+    .replace(/^degrees?\s+/, '°')
 
 /** `5 km to mi`, `72 f in c`, `2 hours to min`. */
 const convert = (input: string): Answer | null => {
@@ -204,7 +211,11 @@ const convert = (input: string): Answer | null => {
   if (!Number.isFinite(value) || !from || !to || from.dim !== to.dim) return null
   const out = from.dim === 'temp' ? toTemp(value, from.name, to.name) : (value * from.f) / to.f
   const unit = to.dim === 'temp' ? `°${to.name.toUpperCase()}`.replace('°K', ' K') : to.name
-  return { value: out, text: `${formatNumber(out)} ${unit}`, detail: `${formatNumber(value)} ${from.dim === 'temp' ? from.name.toUpperCase() : from.name} to ${to.name}` }
+  return {
+    value: out,
+    text: `${formatNumber(out)} ${unit}`,
+    detail: `${formatNumber(value)} ${from.dim === 'temp' ? from.name.toUpperCase() : from.name} to ${to.name}`,
+  }
 }
 
 const percent = (input: string): Answer | null => {

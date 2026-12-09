@@ -75,7 +75,9 @@ export const useIdle = (ms: number, enabled: boolean, startIdle = false) => {
       t = window.setTimeout(() => setIdle(true), ms)
     }
     // Autofocus on load fires focusin with no one at the keyboard: a page that starts idle ignores it (Tab sends keydown first).
-    const events = startIdle ? (['pointermove', 'pointerdown', 'keydown', 'wheel'] as const) : (['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin'] as const)
+    const events = startIdle
+      ? (['pointermove', 'pointerdown', 'keydown', 'wheel'] as const)
+      : (['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin'] as const)
     events.forEach((e) => window.addEventListener(e, wake, { passive: true }))
     return () => {
       window.clearTimeout(t)

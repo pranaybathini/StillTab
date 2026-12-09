@@ -23,7 +23,7 @@ const WINDOWS_TO_IANA: Record<string, string> = {
   'sa eastern standard time': 'America/Cayenne',
   'e. south america standard time': 'America/Sao_Paulo',
   'argentina standard time': 'America/Argentina/Buenos_Aires',
-  'utc': 'UTC',
+  utc: 'UTC',
   'gmt standard time': 'Europe/London',
   'greenwich standard time': 'Atlantic/Reykjavik',
   'w. europe standard time': 'Europe/Berlin',

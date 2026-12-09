@@ -39,7 +39,8 @@ export function QuickLinksPicker({ onPick }: Props) {
         (links.missing ? (
           <div className="grid gap-2 rounded-field bg-surface-sunken p-3 text-sm text-fg-muted">
             <p>
-              Chrome will ask to read your bookmarks and most visited sites. They are read only when you open this list, and never stored or sent anywhere.
+              Chrome will ask to read your bookmarks and most visited sites. They are read only when you open this list, and never stored or
+              sent anywhere.
             </p>
             <button
               type="button"

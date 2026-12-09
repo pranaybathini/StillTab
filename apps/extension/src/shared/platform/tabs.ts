@@ -9,7 +9,15 @@ import type { RawTab } from '@stilltab/core'
  * click on the toolbar icon or a shortcut, and only for the tab the user was on.
  */
 
-type ChromeTab = { id?: number; url?: string; pendingUrl?: string; title?: string; pinned?: boolean; incognito?: boolean; windowId?: number }
+type ChromeTab = {
+  id?: number
+  url?: string
+  pendingUrl?: string
+  title?: string
+  pinned?: boolean
+  incognito?: boolean
+  windowId?: number
+}
 type TabsApi = {
   query(q: { currentWindow: boolean }): Promise<ChromeTab[]>
   create(p: { url: string; pinned?: boolean; active?: boolean; windowId?: number }): Promise<ChromeTab>
@@ -89,7 +97,8 @@ export const openTabs = async (items: OpenItem[], target: OpenTarget): Promise<n
   if (target === 'window' && c.windows) {
     const w = await c.windows.create({ url: items.map((i) => i.url), focused: true })
     created.push(...(w?.tabs ?? []))
-    for (const [i, t] of created.entries()) if (items[i]?.pinned && t.id !== undefined) await c.tabs.update(t.id, { pinned: true }).catch(() => undefined)
+    for (const [i, t] of created.entries())
+      if (items[i]?.pinned && t.id !== undefined) await c.tabs.update(t.id, { pinned: true }).catch(() => undefined)
     if (lazy) await sleepTabs(c.tabs, created.slice(1))
     return created.length || items.length
   }

@@ -39,7 +39,10 @@ export function useLinks(active: boolean, query: string) {
 
   const request = useCallback(async () => {
     const missing = (['topSites', 'bookmarks'] as const).filter((k) => !grants[k])
-    if (missing.length && (await requestLinks(missing))) await refresh()
+    if (!missing.length) return true
+    const ok = await requestLinks(missing)
+    if (ok) await refresh()
+    return ok
   }, [grants, refresh])
 
   return { supported, grants, top, found, request, missing: supported && !(grants.topSites && grants.bookmarks) }

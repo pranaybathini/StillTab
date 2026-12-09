@@ -12,7 +12,7 @@ export const site = {
   /** Shown on policy pages. */
   publisher: process.env.NEXT_PUBLIC_PUBLISHER ?? PROJECT.publisher,
   donateUrl: PROJECT.donateUrl,
-  policiesUpdated: '1 December 2026',
+  policiesUpdated: '9 December 2026',
   description:
     'A calm, customisable new tab for Chrome. Beautiful photos, a clock, shortcuts and small tools you place anywhere. Free, private, no account.',
 }

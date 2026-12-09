@@ -68,8 +68,9 @@
   --st-surface-sunken: rgb(255 255 255 / 0.06);
   --st-surface-hover: rgb(255 255 255 / 0.09);
   --st-fg: #f1f2ee;
-  --st-fg-muted: rgb(241 242 238 / 0.66);
-  --st-fg-subtle: rgb(241 242 238 / 0.42);
+  --st-fg-muted: rgb(241 242 238 / 0.76);
+  /* 0.6 keeps small text at 4.5:1 or better on the drawer (#242827) and on the sunken fields inside it. */
+  --st-fg-subtle: rgb(241 242 238 / 0.6);
   --st-line: rgb(255 255 255 / 0.09);
   --st-line-strong: rgb(255 255 255 / 0.16);
   --st-accent: var(--st-accent-dark, var(--st-lichen));

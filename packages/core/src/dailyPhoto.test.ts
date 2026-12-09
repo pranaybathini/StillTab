@@ -69,7 +69,8 @@ describe('parseCandidate', () => {
     reject(page({}, {}, { width: 800, height: 500 }), 'tiny')
   })
   it('rejects unreusable licences, non-free and restricted files', () => {
-    for (const l of ['CC BY-NC 4.0', 'CC BY-ND 2.0', 'GFDL', 'All rights reserved', 'Fair use', '']) reject(page({}, { LicenseShortName: l }), 'licence')
+    for (const l of ['CC BY-NC 4.0', 'CC BY-ND 2.0', 'GFDL', 'All rights reserved', 'Fair use', ''])
+      reject(page({}, { LicenseShortName: l }), 'licence')
     reject(page({}, { NonFree: 'true' }), 'nonfree')
     reject(page({}, { Restrictions: 'personality' }), 'restrictions')
   })
@@ -123,10 +124,23 @@ describe('parseCandidates / titles', () => {
     for (const j of [null, {}, { query: {} }, { query: { pages: 'x' } }, []]) expect(parseCandidates(j, ['File:A.jpg'])).toEqual([])
   })
   it('filters category titles', () => {
-    const json = { query: { categorymembers: [{ title: 'File:aaa.jpg' }, { title: 'Category:x' }, { title: 'File:bbb.svg' }, { title: 7 }, null, { title: 'File:ccc.JPEG' }] } }
+    const json = {
+      query: {
+        categorymembers: [
+          { title: 'File:aaa.jpg' },
+          { title: 'Category:x' },
+          { title: 'File:bbb.svg' },
+          { title: 7 },
+          null,
+          { title: 'File:ccc.JPEG' },
+        ],
+      },
+    }
     expect(parseCategoryTitles(json)).toEqual(['File:aaa.jpg', 'File:ccc.JPEG'])
     expect(parseCategoryTitles('nope')).toEqual([])
-    expect(parseCategoryTitles({ query: { categorymembers: Array.from({ length: 5000 }, () => ({ title: 'File:aaa.jpg' })) } })).toHaveLength(600)
+    expect(
+      parseCategoryTitles({ query: { categorymembers: Array.from({ length: 5000 }, () => ({ title: 'File:aaa.jpg' })) } }),
+    ).toHaveLength(600)
   })
   it('allows only the two Wikimedia image hosts', () => {
     expect(isAllowedImageUrl('https://upload.wikimedia.org/a.jpg')).toBe(true)
@@ -183,7 +197,9 @@ describe('scheduling', () => {
     expect(afterSkip(s, '2026-11-25').salt).toBe(1)
   })
   it('repairs hostile stored state', () => {
-    expect(sanitizeDailyState({ lastSuccessDay: 'yesterday', failures: -3, nextAttemptAt: 'x', salt: Infinity, saltDay: 5 })).toEqual(EMPTY_DAILY_STATE)
+    expect(sanitizeDailyState({ lastSuccessDay: 'yesterday', failures: -3, nextAttemptAt: 'x', salt: Infinity, saltDay: 5 })).toEqual(
+      EMPTY_DAILY_STATE,
+    )
     expect(sanitizeDailyState('x')).toEqual(EMPTY_DAILY_STATE)
   })
 })
@@ -206,7 +222,9 @@ describe('refreshDailyPhoto', () => {
     const deps: DailyDeps<string> = {
       listCategory: vi.fn(async () => ({ query: { categorymembers: titles } })),
       imageInfo: vi.fn(async (t: string[]) => ({
-        query: { pages: t.map((title) => page({ title }, {}, { thumburl: `https://thumb.wikimedia.org/${encodeURIComponent(title)}.jpg` })) },
+        query: {
+          pages: t.map((title) => page({ title }, {}, { thumburl: `https://thumb.wikimedia.org/${encodeURIComponent(title)}.jpg` })),
+        },
       })),
       download: vi.fn(async (u: string) => `blob:${u}`),
       process: vi.fn(async (b: string) => ({ blob: b, width: 1920, height: 1080 })),
@@ -217,7 +235,13 @@ describe('refreshDailyPhoto', () => {
       saveState: (s) => (state = s),
       ...over,
     }
-    return { deps, stored, get state() { return state } }
+    return {
+      deps,
+      stored,
+      get state() {
+        return state
+      },
+    }
   }
   it('downloads, stores and marks the day done', async () => {
     const f = fakeDeps()

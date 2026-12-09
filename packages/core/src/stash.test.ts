@@ -26,7 +26,19 @@ describe('isStashableUrl', () => {
   it('accepts http(s) only', () => {
     expect(isStashableUrl('https://a.com/x?y=1')).toBe(true)
     expect(isStashableUrl('http://wiki/page')).toBe(true)
-    for (const bad of ['javascript:alert(1)', 'data:text/html,hi', 'file:///etc/passwd', 'chrome://settings', 'chrome-extension://abc/newtab.html', 'about:blank', 'blob:https://a.com/x', '', 'nope', 42, undefined])
+    for (const bad of [
+      'javascript:alert(1)',
+      'data:text/html,hi',
+      'file:///etc/passwd',
+      'chrome://settings',
+      'chrome-extension://abc/newtab.html',
+      'about:blank',
+      'blob:https://a.com/x',
+      '',
+      'nope',
+      42,
+      undefined,
+    ])
       expect(isStashableUrl(bad)).toBe(false)
     expect(isStashableUrl('https://a.com/' + 'x'.repeat(5000))).toBe(false)
   })
@@ -54,7 +66,13 @@ describe('planStash', () => {
     expect(p.tabs[0]).toEqual({ url: 'https://a.com/', title: 'A', pinned: true })
   })
   it('treats missing url (no tabs permission) as skipped, and trims long titles', () => {
-    const p = planStash([{ id: 1, title: 'secret' }, { id: 2, url: 'https://a.com/', title: 'x'.repeat(1000) }], opts)
+    const p = planStash(
+      [
+        { id: 1, title: 'secret' },
+        { id: 2, url: 'https://a.com/', title: 'x'.repeat(1000) },
+      ],
+      opts,
+    )
     expect(p.skipped.internal).toBe(1)
     expect(p.tabs[0].title).toHaveLength(MAX_TITLE)
   })
@@ -74,7 +92,12 @@ describe('sanitiseStash', () => {
   it('drops unsafe tabs and empty stashes, clamps text, uniquifies ids', () => {
     const s = sanitiseStash({
       sessions: [
-        { id: 'a', name: 'n'.repeat(500), createdAt: 5, tabs: [{ url: 'javascript:1', title: 'x' }, { url: 'https://ok.com/', title: 'ok', pinned: true }, { url: 'file:///x' }] },
+        {
+          id: 'a',
+          name: 'n'.repeat(500),
+          createdAt: 5,
+          tabs: [{ url: 'javascript:1', title: 'x' }, { url: 'https://ok.com/', title: 'ok', pinned: true }, { url: 'file:///x' }],
+        },
         { id: 'a', name: 'dup', createdAt: 6, tabs: [{ url: 'https://z.com/' }] },
         { id: 'empty', tabs: [{ url: 'data:x' }] },
       ],
