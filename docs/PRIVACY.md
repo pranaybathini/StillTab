@@ -1,10 +1,10 @@
 # Stilltab Privacy Policy
 
-Last updated: 9 December 2026
+Last updated: 10 December 2026
 Contact: pranaybathini.dev@gmail.com
 Publisher: Pranay Bathini
 
-The published policy is https://stilltab.pranaybathini.com/privacy (`apps/web/src/app/privacy/page.tsx`). This file is the detailed reference behind it, derived from the extension source code. Re-verify against the shipped build before publishing. The deployed page must match `apps/web/src/app/privacy/page.tsx` (checked 9 December 2026: it did not yet; deploy first).
+The published policy is https://stilltab.pranaybathini.com/privacy (`apps/web/src/app/privacy/page.tsx`). This file is the detailed reference behind it, derived from the extension source code. Re-verify against the shipped build before publishing. The deployed page must match `apps/web/src/app/privacy/page.tsx` (10 December 2026 text; deploy it before submitting).
 
 ## Summary
 
@@ -42,7 +42,7 @@ Sync is off by default. If you turn it on in Customise > More, a subset of the a
 |---|---|---|---|
 | Open-Meteo geocoding (`geocoding-api.open-meteo.com`) | The city named by your browser's time zone (first use) or the text you type in Weather search, plus your IP address (inherent to any request) | On first use while Weather is on, and as you search for a city | On by default; turn the Weather widget off |
 | Open-Meteo forecast (`api.open-meteo.com`) | Latitude and longitude of your chosen place (device fixes are rounded to 2 decimals, about 1 km), temperature unit, timezone=auto, plus your IP | While Weather is on: when it loads and periodically refreshes (stale after 30 min) | On by default; turn the Weather widget off |
-| BigDataCloud reverse geocoding (`api-bdc.io`, `/data/reverse-geocode-client`) | Coordinates rounded to about 1 km (`roundCoord`), language `en`, plus your IP. No cookies, no referrer. | Only for a place set from "Use my location", when set and when you have moved about 2 km | Yes: only if you tap "Use my location". Falls back to "Near you" on failure. |
+| BigDataCloud reverse geocoding (`api-bdc.io`, `/data/reverse-geocode-client`) | Coordinates rounded to about 1 km (`roundCoord`), language `en`, plus your IP. No cookies, no referrer. | Only for a place set from "Use my location", when set and when you have moved about 2 km | Yes: only if you tap "Use my location". Falls back to "Near you" on failure. If the device cannot give a position, the same endpoint is called with no coordinates and answers from your IP address (approximate, city-level); that call happens only on your tap. |
 | Your calendar provider: `calendar.google.com`, `outlook.office365.com` or `outlook.live.com`, `*.icloud.com`, `calendar.proton.me` (the one that hosts the iCal link you paste) | A GET to the exact link you pasted (it contains your secret token). No cookies. Stilltab shows you the host and the next events before it saves anything. | When you press "Check calendar", then when the Calendar widget or the optional top-bar line loads and refreshes (cache about 15 min) | Yes: only if you connect a calendar; the browser asks permission for that one host |
 | Wikimedia Commons (`commons.wikimedia.org`, images from `upload.wikimedia.org` and `thumb.wikimedia.org`) | Anonymous GETs for a featured photo and its credit. No cookies, no referrer. Your IP address and browser User-Agent, as with any request. | Roughly once a day, only while the daily photo is your chosen background | Yes: off until you turn on the daily photo |
 | Todoist (`https://api.todoist.com/api/v1`) | Your API token (as authorization) and requests to list and update your tasks. No cookies. | While the Todoist widget is open, refreshed about every 5 min | Yes: only if you connect Todoist; the browser asks permission for that origin |
@@ -71,7 +71,7 @@ Stilltab asks for the minimum at install and asks for the rest only when you use
 - There is no sign-in.
 - No analytics, advertising, tracking, telemetry or crash reporting (a search of the source found none, and no such dependency in the package manifests).
 - We do not read your browsing history, open tabs or page content.
-- We do not sell or share data. We do not receive it in the first place.
+- We never sell your data or share it for advertising. We do not receive it in the first place.
 - Custom CSS is blocked from loading remote images or fonts by the extension's content security policy.
 
 ## Deleting your data
@@ -80,6 +80,18 @@ Stilltab asks for the minimum at install and asks for the rest only when you use
 - "Erase all data on this device" (Customise, bin button): clears the workspace, snapshots, custom background and video, profiles, and every key beginning `stilltab:` (including secrets and caches). It asks you to type a word first. The same wipe is offered on the error screen as "Reset saved data", after a confirmation that says it also removes earlier versions.
 - Uninstalling the extension removes all its local data from the browser.
 - Because we hold no data, there is nothing to delete on our servers. Data held by Open-Meteo, BigDataCloud, Todoist or your calendar provider is governed by them.
+
+## How data is kept
+
+- Chrome stores data on the device without extra encryption from us. Anyone who can use the Chrome profile can read it.
+- Calendar links and Todoist tokens are kept apart from the workspace. Export files and backups leave them out and are plain files the user keeps.
+- Third-party services (Open-Meteo, BigDataCloud, Wikimedia Commons, Todoist, calendar providers) receive requests with the user's IP address and handle them under their own policies; we do not control that.
+- The website is hosted by Vercel, which keeps short-lived request logs including IP addresses and may process them outside the user's country.
+
+## Email and your rights
+
+- Email sent to us is used only to answer it. We keep it as long as needed to answer, delete it on request, and reply to privacy requests within 30 days.
+- Users in the EU or UK may also complain to their data protection authority.
 
 ## Saving and recovery
 
@@ -93,7 +105,7 @@ Stilltab is not directed at children under 13 and collects no personal informati
 
 ## Changes
 
-We will update this page and its date when behaviour changes.
+We will update this page and its date when behaviour changes. A change that affects what leaves the device is described in the extension release notes and the store listing before it takes effect.
 
 ---
 

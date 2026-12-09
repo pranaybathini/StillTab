@@ -1,0 +1,5 @@
+Contact: mailto:pranaybathini.dev@gmail.com
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://stilltab.pranaybathini.com/.well-known/security.txt
+Policy: https://stilltab.pranaybathini.com/security

@@ -13,14 +13,26 @@ export default function Terms() {
         you agree to these terms.
       </p>
 
+      <h2>Licence</h2>
+      <p>
+        We give you a free, non-exclusive, non-transferable, revocable licence to install and use the extension and the online demo for your
+        own personal or work use. The software, name and design stay ours or our licensors’; photos and sounds keep the licences of their
+        creators.
+      </p>
+
       <h2>Using Stilltab</h2>
       <ul>
+        <li>You must be at least 13. If you are under the age of majority where you live, ask a parent or guardian first.</li>
         <li>
-          Stilltab is free to use for personal and work use. You may not resell, repackage or reverse engineer the extension to make a
-          competing product.
+          You may not resell, repackage or reverse engineer the extension to make a competing product, remove its credits, or use it to
+          break the law or other people’s rights.
         </li>
+        <li>Do not use the website or extension to overload, attack or scrape Stilltab or the services it connects to.</li>
         <li>Your content (tasks, notes, settings) is yours. It stays in your browser; keep your own backups with the export feature.</li>
-        <li>Websites you add as widgets and services you connect (calendar, Todoist) are run by others, under their own terms.</li>
+        <li>
+          Websites you add as widgets and services you connect (Open-Meteo, BigDataCloud, Wikimedia Commons, Todoist, your calendar
+          provider) are run by others, under their own terms. We are not responsible for them or their content.
+        </li>
       </ul>
 
       <h2>Free features and donations</h2>
@@ -32,6 +44,12 @@ export default function Terms() {
         </li>
         <li>Features may change, and we may stop offering Stilltab.</li>
       </ul>
+
+      <h2>Ending</h2>
+      <p>
+        You can stop at any time by uninstalling the extension, which deletes what it stored in your browser. We may suspend or end access
+        to the website or demo, and the licence ends if you break these terms. The sections on warranty and liability survive.
+      </p>
 
       <h2>No warranty</h2>
       <p>
@@ -46,7 +64,21 @@ export default function Terms() {
       </p>
 
       <h2>Changes</h2>
-      <p>We may update these terms and will post the new date here. The consumer protections of the country where you live still apply.</p>
+      <p>
+        We may update these terms and will post the new date here. If you keep using Stilltab after a change, you accept the new terms. The
+        consumer protections of the country where you live still apply.
+      </p>
+
+      <h2>General</h2>
+      <p>
+        These terms are the whole agreement between you and us about Stilltab. If a part is found unenforceable, the rest still applies. Not
+        enforcing a part right away does not waive it. Chrome and Google are trademarks of Google LLC; Stilltab is not affiliated with or
+        endorsed by Google.
+      </p>
+      <p>
+        These terms are governed by the laws of India. Courts in Telangana have jurisdiction over disputes, without limiting any rights you
+        have as a consumer under the law of the country where you live.
+      </p>
     </Policy>
   )
 }

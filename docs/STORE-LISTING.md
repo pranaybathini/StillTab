@@ -1,6 +1,6 @@
 # Chrome Web Store listing (draft)
 
-Source of truth for the listing copy and the dashboard answers. Every claim below was checked against the code on 2026-12-09. Re-check the permission list against `apps/extension/wxt.config.ts` and the privacy policy ([PRIVACY.md](PRIVACY.md)) on the day you submit. Some workstreams (tab stash, command palette, daily photo, quick links) were still landing when this was written.
+Source of truth for the listing copy and the dashboard answers. Every claim below was checked against the code on 2026-12-10. Re-check the permission list against `apps/extension/wxt.config.ts` and the privacy policy ([PRIVACY.md](PRIVACY.md)) on the day you submit. Some workstreams (tab stash, command palette, daily photo, quick links) were still landing when this was written.
 
 ## Single purpose
 
@@ -45,7 +45,7 @@ Free
 
 Your data
 - Your tasks, notes, settings and layout are stored in your browser on your device. There are no accounts, no ads, no analytics and no Stilltab server.
-- Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
+- Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location; if your device cannot find it, it estimates a city from your IP address), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
 - Chrome shows one prompt at install, to detect your location; Stilltab reads it only when you tap "Use my location" in Weather. Other extra permissions are asked only at the moment you use a feature, and there is no permission to read every website. You can back up and restore your settings to a file.
 
 Stilltab does not change your browser's search settings or homepage. It replaces the new tab page only, and does not apply in Incognito windows.

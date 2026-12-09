@@ -23,6 +23,11 @@ export default function Security() {
         <li>Websites you add as widgets run in sandboxed frames with no access to the page around them.</li>
         <li>Calendar links and API tokens are kept apart from your workspace and are left out of backups and exports.</li>
         <li>Backups you import are checked against a strict schema before anything is applied.</li>
+        <li>
+          Data on your device is stored by Chrome without extra encryption from us. Anyone who can use your Chrome profile can read it, so
+          lock your computer and sign out on shared ones. A compromised device is outside what the extension can defend against.
+        </li>
+        <li>Updates come only through the Chrome Web Store. The extension never downloads or runs code from elsewhere.</li>
       </ul>
 
       <h2>This website</h2>
@@ -36,6 +41,12 @@ export default function Security() {
         Please write to <Mail /> with “Security” in the subject and enough detail to reproduce the problem. We will reply within three
         working days, keep you updated, and credit you if you wish. Please do not access other people’s data, run denial-of-service tests,
         or run automated scanners against the site.
+      </p>
+      <p>
+        In scope: the latest published version of the extension, and this website. Out of scope: other people’s services we connect to, and
+        issues that need a compromised device. If you act in good faith and follow this policy, we will not take legal action against you.
+        Please give us reasonable time to fix a problem before you publish it. The same details are in{' '}
+        <a href="/.well-known/security.txt">security.txt</a>.
       </p>
     </Policy>
   )

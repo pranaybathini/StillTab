@@ -43,7 +43,10 @@ export default function Privacy() {
           </tr>
           <tr>
             <td>BigDataCloud</td>
-            <td>Rounded coordinates, to name the place</td>
+            <td>
+              Rounded coordinates, to name the place. If your device cannot give a position, a request with no coordinates, which it answers
+              from your IP address
+            </td>
             <td>Only after “Use my location”</td>
           </tr>
           <tr>
@@ -68,7 +71,10 @@ export default function Privacy() {
           </tr>
         </tbody>
       </table>
-      <p>Like any web request, these reach the service with your IP address. Each service has its own privacy policy.</p>
+      <p>
+        Like any web request, these reach the service with your IP address. We do not control how those services handle it. Each has its own
+        privacy policy, so read it before you use the feature.
+      </p>
       <h3>What the extension does not do</h3>
       <ul>
         <li>No analytics, advertising, tracking or crash reporting.</li>
@@ -77,7 +83,14 @@ export default function Privacy() {
           read in the background; see the permissions below.
         </li>
         <li>No remote code. Photos, fonts and sounds ship inside the extension.</li>
+        <li>We never sell your data or share it for advertising. We do not hold it, so there is nothing to sell.</li>
       </ul>
+      <h3>How it is kept</h3>
+      <p>
+        Chrome stores your data on this device without extra encryption from us, and keeps calendar links and Todoist tokens apart from your
+        workspace. Anyone who can use your Chrome profile can read them, so protect your device and sign out of shared computers. Export
+        files and backups are plain files that you keep; they leave out calendar links and tokens.
+      </p>
 
       <h3>Permissions</h3>
       <p>
@@ -105,7 +118,7 @@ export default function Privacy() {
       <h2>This website</h2>
       <p>
         No accounts, forms, analytics or advertising cookies. It is hosted by Vercel, which keeps short-lived request logs including IP
-        addresses.
+        addresses. Vercel may process those logs in countries other than yours.
       </p>
 
       <h3>The online demo</h3>
@@ -122,16 +135,23 @@ export default function Privacy() {
 
       <h2>Your rights</h2>
       <p>
-        We hold no account or usage data about you. To ask about or delete email you have sent us, write to <Mail />. If you are in the EU
-        or UK you can also complain to your data protection authority. Uninstalling the extension deletes everything it stored in your
-        browser.
+        We hold no account or usage data about you. To ask about or delete email you have sent us, write to <Mail />. We keep an email only
+        as long as needed to answer it, delete it when you ask, and reply to privacy requests within 30 days. If you are in the EU or UK you
+        can also complain to your data protection authority.
+      </p>
+      <p>
+        Everything else is in your browser, under your control: “Erase all data” in Settings clears it, and uninstalling the extension
+        deletes everything it stored.
       </p>
 
       <h2>Children</h2>
       <p>Stilltab is not aimed at children under 13, and we do not knowingly hold data about them.</p>
 
       <h2>Changes</h2>
-      <p>We will update this page and its date when anything changes.</p>
+      <p>
+        We will update this page and its date when anything changes. If a change affects what leaves your device, such as a new service, we
+        will describe it in the extension’s release notes and the store listing before it takes effect.
+      </p>
     </Policy>
   )
 }
