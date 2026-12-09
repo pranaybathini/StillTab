@@ -65,8 +65,8 @@ const link = (id: string, title: string, url: string, icon: string): Shortcut =>
 /** The demo shows lived-in widgets; a real install starts empty. */
 const sample = (now: number) => ({
   tasks: tasks(now, [
-    ['Reply to Maya about Saturday', false],
-    ['Book the dentist', false],
+    ['Reply to Janu about Saturday', false],
+    ['Book flight to Amsterdam', false],
     ['Water the plants', true],
   ]),
   note: 'Gift ideas for Dad — the walking guide to the Lake District, good coffee beans.\n\nThat book Sam mentioned: The Overstory.',

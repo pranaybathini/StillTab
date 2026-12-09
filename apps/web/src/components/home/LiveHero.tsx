@@ -35,8 +35,8 @@ export function LiveHero() {
   const reduce = useReducedMotion()
   const [photo, setPhoto] = useState(0)
   const [tasks, setTasks] = useState([
-    { t: 'Reply to Maya about Saturday', done: false },
-    { t: 'Book the dentist', done: true },
+    { t: 'Reply to Janu about Saturday', done: false },
+    { t: 'Book flight to Amsterdam', done: true },
     { t: 'Ten minutes of reading', done: false },
   ])
   const [left, setLeft] = useState(25 * 60)

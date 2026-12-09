@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, RotateCcw, UsersRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RotateCcw, UsersRound } from 'lucide-react'
 import { screenList } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
@@ -8,39 +8,19 @@ import { screenActions } from '@/features/screens/screenActions'
 import { restartDemo } from './demoSeed'
 
 const STORE_URL = import.meta.env.VITE_STORE_URL || 'https://chromewebstore.google.com/'
-const HIDDEN_KEY = 'stilltab:demo:bar-hidden'
-
-const readHidden = () => {
-  try {
-    return window.sessionStorage.getItem(HIDDEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 const ghost =
   'inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 whitespace-nowrap text-fg-muted hover:bg-surface-hover hover:text-fg'
 
 /**
  * Only in the online demo on the website. Puts the seeded profiles (see demoSeed.ts) right in view as one-click
  * switches, steps through the current profile's screens, and says how to get the real thing. On a phone the
- * profiles collapse into one button that opens the profile panel. Hidden for the rest of the visit once closed.
+ * profiles collapse into one button that opens the profile panel. Always shown, with a way back to the website.
  */
 export function DemoBar({ onProfiles }: { onProfiles: () => void }) {
-  const [hidden, setHidden] = useState(readHidden)
   const [switching, setSwitching] = useState(false)
   const screens = useWorkspace((s) => s.screenOrder.length)
   const screenName = useWorkspace((s) => s.screenName)
   const { index, switchTo } = useProfileActions()
-  if (hidden) return null
-  const hide = () => {
-    setHidden(true)
-    try {
-      window.sessionStorage.setItem(HIDDEN_KEY, '1')
-    } catch {
-      /* storage unavailable: hidden for this render only */
-    }
-  }
   // Wraps around: from the last screen, back to the first.
   const nextScreen = () => {
     const list = screenList(useWorkspace.getState())
@@ -64,6 +44,10 @@ export function DemoBar({ onProfiles }: { onProfiles: () => void }) {
       aria-label="Demo"
       className="st-surface st-anim-rise flex max-w-[calc(100vw-2*var(--st-edge))] items-center gap-0.5 p-1.5 text-sm"
     >
+      <a href="/" className={ghost} aria-label="Back to the Stilltab website" title="Back to the Stilltab website">
+        <ArrowLeft size={14} aria-hidden />
+        <span className="hidden sm:inline">Back to site</span>
+      </a>
       {profiles.length > 1 && (
         <div role="group" aria-label="Profiles" className="hidden items-center gap-0.5 rounded-[12px] bg-surface-sunken p-0.5 md:flex">
           {profiles.map((p) => {
@@ -122,14 +106,6 @@ export function DemoBar({ onProfiles }: { onProfiles: () => void }) {
         <span className="sm:hidden">Install</span>
         <span className="hidden sm:inline">Add to Chrome</span>
       </a>
-      <button
-        type="button"
-        onClick={hide}
-        aria-label="Hide this bar"
-        className="grid size-8 place-items-center rounded-[10px] text-fg-muted hover:bg-surface-hover hover:text-fg"
-      >
-        <X size={16} aria-hidden />
-      </button>
     </div>
   )
 }
