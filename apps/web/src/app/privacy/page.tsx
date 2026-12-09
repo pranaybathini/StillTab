@@ -73,10 +73,32 @@ export default function Privacy() {
       <ul>
         <li>No analytics, advertising, tracking or crash reporting.</li>
         <li>
-          No permission to read or change the websites you visit, your history or your open tabs. Extra permissions are asked for one
-          feature at a time, from a click.
+          No permission to read or change the websites you visit or your history. Your open tabs, bookmarks and most-visited sites are
+          never read in the background; see the permissions below.
         </li>
         <li>No remote code. Photos, fonts and sounds ship inside the extension.</li>
+      </ul>
+
+      <h3>Permissions</h3>
+      <p>
+        At install, Chrome shows one prompt: <strong>detect your physical location</strong> (<code>geolocation</code>). Stilltab reads it
+        only when you tap “Use my location” in Weather, rounds it to about 1 km, and never stores a precise position. The other install
+        permissions are <code>storage</code>, <code>alarms</code>, <code>search</code> and <code>favicon</code>. These do not read your pages.
+      </p>
+      <p>These are optional. Chrome asks for each from a click, and you can turn it off again:</p>
+      <ul>
+        <li>
+          <strong>Tabs</strong>: the titles and addresses of the tabs in your current window, read only when you tap “Stash this window”.
+          The stash is kept on your device.
+        </li>
+        <li>
+          <strong>Bookmarks</strong> and <strong>most-visited sites</strong>: shown as suggestions in the command palette and shortcut
+          picker. Read when you open them, never stored or sent anywhere.
+        </li>
+        <li>
+          <strong>Notifications</strong>: to tell you when a timer ends. <strong>Named sites</strong> (Todoist and calendar providers):
+          only the ones you connect.
+        </li>
       </ul>
 
       <h2>This website</h2>
