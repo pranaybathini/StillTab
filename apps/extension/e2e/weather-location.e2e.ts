@@ -155,3 +155,50 @@ test.describe('a failed or hung forecast request recovers on its own', () => {
     await expect(pill(page)).toContainText('12°')
   })
 })
+
+test.describe('when the device cannot find its position', () => {
+  const failLocation = (page: Page) =>
+    page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (_ok, err) =>
+        err?.({ code: 2, message: 'unavailable', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError)
+    })
+
+  test('Use my location falls back to an approximate place from the network', async ({ page }) => {
+    await failLocation(page)
+    await mockServices(page)
+    // The no-coordinates request is the network lookup; registered last so it wins over the reverse-geocode mock.
+    await page.route('**/api-bdc.io/**', (r) =>
+      new URL(r.request().url()).searchParams.has('latitude')
+        ? r.fulfill({ json: { city: 'Paris' } })
+        : r.fulfill({ json: { latitude: 22.57, longitude: 88.36, city: 'Kolkata' } }),
+    )
+    await page.goto('/')
+    await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
+    await useMyLocation(page)
+    await expect(pill(page)).toContainText('Kolkata')
+  })
+
+  test('with the network lookup failing too, it explains and offers a city search', async ({ page }) => {
+    await failLocation(page)
+    await mockServices(page)
+    await page.route('**/api-bdc.io/**', (r) => r.abort('internetdisconnected'))
+    await page.goto('/')
+    await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
+    await useMyLocation(page)
+    await expect(page.getByText(/Location Services/)).toBeVisible()
+  })
+})
+
+test('the panel has a visible way to set the city by hand', async ({ page }) => {
+  await mockServices(page)
+  await page.route('**/geocoding-api.open-meteo.com/**', (r) =>
+    r.fulfill({ json: { results: [{ id: 7, name: 'Pune', admin1: 'Maharashtra', country: 'India', latitude: 18.52, longitude: 73.86 }] } }),
+  )
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
+  await openPanel(page)
+  await page.getByRole('button', { name: /Set my city manually|Change location/ }).click()
+  await page.getByLabel('Search for a city').fill('Pune')
+  await page.getByRole('option', { name: /Pune/ }).click()
+  await expect(pill(page)).toContainText('Pune')
+})

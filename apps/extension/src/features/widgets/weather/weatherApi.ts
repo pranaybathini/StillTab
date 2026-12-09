@@ -18,6 +18,8 @@ import { fallbackPlaceName, placeNameFromReverse, roundCoord, type WeatherData, 
  * typed by the user (geocoded by Open-Meteo) or, if they tap "Use my location", the device fix.
  * Sent to Open-Meteo: the typed city text, then the chosen place's coordinates.
  * Sent to BigDataCloud (reverse geocoding, device places only): the coordinates rounded to ~1 km, nothing else.
+ * Also BigDataCloud, only when the device cannot give a position and the person tapped "Use my location": a request with
+ * no coordinates, which it answers from the request's IP address (the same address every request already shows it).
  */
 
 export const STALE_MS = 30 * 60_000
@@ -59,6 +61,28 @@ export const reverseName = async (lat: number, lon: number, signal?: AbortSignal
     return placeNameFromReverse(await r.json()) ?? fallbackPlaceName()
   } catch {
     return fallbackPlaceName()
+  }
+}
+
+/**
+ * Approximate place from the network (IP address) for when the device cannot give a position. Roughly city-level, so callers
+ * must present it as approximate. Null on any failure; never throws.
+ */
+export const locateByNetwork = async (signal?: AbortSignal): Promise<{ lat: number; lon: number; name: string } | null> => {
+  try {
+    const timeout = AbortSignal.timeout(SEARCH_TIMEOUT_MS)
+    const r = await fetch(`${REVERSE_URL}?localityLanguage=en`, {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    })
+    if (!r.ok) return null
+    const j = await r.json()
+    if (typeof j?.latitude !== 'number' || typeof j?.longitude !== 'number') return null
+    if (!Number.isFinite(j.latitude) || !Number.isFinite(j.longitude)) return null
+    return { lat: roundCoord(j.latitude), lon: roundCoord(j.longitude), name: placeNameFromReverse(j) ?? fallbackPlaceName() }
+  } catch {
+    return null
   }
 }
 

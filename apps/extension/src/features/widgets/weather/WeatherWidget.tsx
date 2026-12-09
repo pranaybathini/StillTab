@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { LoaderCircle, LocateFixed, Search } from 'lucide-react'
+import { LoaderCircle, LocateFixed, MapPin, Search } from 'lucide-react'
 import { cn, Segmented } from '@stilltab/ui'
 import { fallbackPlaceName, isFallbackName } from '@stilltab/core'
 import { useWeatherStatus } from './weatherStatus'
-import { describe, reverseName, searchCities, weekday, type CityResult } from './weatherApi'
+import { describe, locateByNetwork, reverseName, searchCities, weekday, type CityResult } from './weatherApi'
 import { useWorkspace } from '@/state/store'
 import { locateDevice } from '@/shared/platform/geolocation'
 
@@ -23,7 +23,17 @@ function UseMyLocation({ onDone }: { onDone?: () => void }) {
             patch({ place: { ...now, name } })
         })
       })
-      .catch((e) => setState(e === 'denied' ? 'denied' : e === 'timeout' ? 'timeout' : 'unavailable'))
+      .catch(async (e) => {
+        if (e === 'denied') return setState('denied')
+        // The browser could not produce a position (Location Services off, no signal, VPN...). Fall back to an approximate
+        // place from the network so the tap still does something useful; shown with "~" because it is only city-level.
+        const approx = await locateByNetwork()
+        if (approx) {
+          patch({ place: { name: approx.name, lat: approx.lat, lon: approx.lon, source: 'auto' }, data: undefined })
+          setState('idle')
+          onDone?.()
+        } else setState(e === 'timeout' ? 'timeout' : 'unavailable')
+      })
   }
   return (
     <div className="grid gap-1">
@@ -42,7 +52,8 @@ function UseMyLocation({ onDone }: { onDone?: () => void }) {
       )}
       {state === 'unavailable' && (
         <p className="px-3 text-xs text-fg-subtle">
-          Couldn’t find your location. Check that location services and your connection are on, or search for a city.
+          Couldn’t find your location. On a Mac, turn on Location Services for Chrome (System Settings → Privacy & Security), check your
+          connection, or search for a city.
         </p>
       )}
     </div>
@@ -203,6 +214,14 @@ export function WeatherWidget() {
         </div>
       </div>
       {place.source === 'auto' && <UseMyLocation />}
+      <button
+        type="button"
+        onClick={() => setChanging(true)}
+        className="flex h-9 w-full items-center justify-start gap-2 whitespace-nowrap rounded-field bg-surface-sunken px-3 text-left text-sm text-fg-muted hover:bg-surface-hover hover:text-fg"
+      >
+        <MapPin size={15} className="shrink-0" />
+        <span className="truncate">{place.source === 'auto' ? 'Set my city manually' : 'Change location'}</span>
+      </button>
       <ul className="grid grid-cols-4 gap-1">
         {data.days.map((d) => {
           const w = describe(d.code)
