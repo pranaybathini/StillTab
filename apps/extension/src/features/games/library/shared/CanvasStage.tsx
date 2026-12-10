@@ -12,6 +12,7 @@ export function CanvasStage({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  onPointerCancel,
   className = 'w-[min(40rem,92vw)]',
   children,
 }: {
@@ -25,6 +26,7 @@ export function CanvasStage({
   onPointerDown?: PointerEventHandler<HTMLCanvasElement>
   onPointerMove?: PointerEventHandler<HTMLCanvasElement>
   onPointerUp?: PointerEventHandler<HTMLCanvasElement>
+  onPointerCancel?: PointerEventHandler<HTMLCanvasElement>
   className?: string
   children?: ReactNode
 }) {
@@ -39,6 +41,7 @@ export function CanvasStage({
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
         />
         {!started && (
           <button type="button" onClick={onStart} className="absolute inset-0 grid place-items-center bg-surface-strong/60 text-center">
