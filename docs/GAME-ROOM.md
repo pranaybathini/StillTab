@@ -68,19 +68,20 @@ under Medium.
 ## Catalog
 
 | Category | Games |
-|---|---|
-| Arcade | Dino run, Flap, Brick breaker, Invaders, Asteroids, Blocks, Maze chase, Snake |
-| Classic | Chess, Checkers, Solitaire, Four in a row, Tic-tac-toe, 2048 |
-| Logic | Sudoku, Nonogram, Kakuro, Minesweeper, Lights out, Slide puzzle, Echo, Pattern memory, Five letters, Memory |
-| Casual | Mini golf, Pool, Bowling, Sky hop, Road cross, Reaction |
+| --- | --- |
+| Arcade | Snake, Dino run, Flap, Brick breaker, Invaders, Asteroids, Maze chase |
+| Classic | Four in a row, Minesweeper, Tic-tac-toe, Blocks, Chess, Checkers, Solitaire |
+| Logic | Sudoku, Five letters, 2048, Lights out, Slide puzzle, Memory, Nonogram, Kakuro, Echo, Pattern memory |
+| Casual | Reaction, Mini golf, Pool, Bowling, Sky hop, Road cross |
 
 What each level changes is written on each game's intro screen and in `library/index.ts`.
 
 ## XP, levels and challenges
 
 - XP needed to reach level L: `round(60 × (L − 1)^1.5)`. Maximum level 100.
-- A run earns XP only if it lasted at least 15 seconds. Base 10, plus 15 for a win, plus 10 for a personal best, plus 25 for
-  the daily challenge. Medium counts ×1.5 and Hard ×2 on the total of those.
+- Base XP is 10, plus 15 for a win, multiplied by the level (Easy ×1, Medium ×1.5, Hard ×2). A new personal best adds 10 and
+  the daily challenge adds 25; neither is multiplied.
+- A run under 15 seconds earns no base XP (the daily bonus still applies).
 - After five rewarded runs of one game in a day the reward drops to a quarter. Daily XP is capped at 400.
 - **Daily challenge:** picked from the date and the sorted list of available games, never the same game as yesterday. The streak
   counts consecutive days with a completed daily.
