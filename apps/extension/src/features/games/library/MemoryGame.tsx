@@ -1,52 +1,60 @@
 import { useEffect, useState } from 'react'
 import { games } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
-import { bestScore, offerScore } from './best'
-import { GameBar } from './GameBar'
+import type { GameProps } from '../platform/types'
+import { Hud } from './shared/Hud'
+import { useRng } from './shared/useRng'
 
-const SYMBOLS = ['🌿', '🌊', '🌙', '⛰️', '🌸', '🍂', '☀️', '❄️'] as const
-const deal = () => games.memory.deck(SYMBOLS, 8, Math.random)
+const SYMBOLS = ['🌿', '🌊', '🌙', '⛰️', '🌸', '🍂', '☀️', '❄️', '🔥', '🌵', '🍄', '🦋'] as const
+const PAIRS = { easy: 6, medium: 8, hard: 12 } as const
+const COLS = { easy: 4, medium: 4, hard: 6 } as const
 
-export function MemoryGame() {
-  const [cards, setCards] = useState(deal)
+export default function MemoryGame({ difficulty, seed, paused, onFinish }: GameProps) {
+  const rng = useRng(seed)
+  const pairs = PAIRS[difficulty]
+  const [cards] = useState(() => games.memory.deck(SYMBOLS, pairs, rng))
   const [matched, setMatched] = useState<Set<number>>(new Set())
   const [up, setUp] = useState<number[]>([])
   const [moves, setMoves] = useState(0)
-  const [best, setBest] = useState(() => bestScore('memory'))
+  const [misses, setMisses] = useState(0)
   const done = matched.size === cards.length
 
   useEffect(() => {
-    if (up.length !== 2) return
+    if (up.length !== 2 || paused) return
     const [a, b] = up
+    const hit = cards[a] === cards[b]
     const t = window.setTimeout(
       () => {
-        if (cards[a] === cards[b]) setMatched((m) => new Set([...m, a, b]))
+        if (hit) setMatched((m) => new Set([...m, a, b]))
+        else setMisses((n) => n + 1)
         setUp([])
       },
-      cards[a] === cards[b] ? 250 : 800,
+      hit ? 250 : 800,
     )
     return () => window.clearTimeout(t)
-  }, [up, cards])
+  }, [up, cards, paused])
+
   useEffect(() => {
-    if (done && offerScore('memory', moves, true)) setBest(moves)
+    if (!done) return
+    const t = window.setTimeout(() => onFinish({ outcome: 'win', score: moves, perfect: misses === 0 }), 600)
+    return () => window.clearTimeout(t)
   }, [done]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const flip = (i: number) => {
-    if (up.length === 2 || up.includes(i) || matched.has(i)) return
+    if (paused || up.length === 2 || up.includes(i) || matched.has(i)) return
     if (up.length === 1) setMoves((m) => m + 1)
     setUp((u) => [...u, i])
   }
 
   return (
     <div className="grid justify-items-center gap-4">
-      <GameBar
+      <Hud
         stats={[
           ['Moves', moves],
-          ['Best', best ?? '–'],
+          ['Pairs', `${matched.size / 2} / ${pairs}`],
         ]}
-        onNew={() => (setCards(deal()), setMatched(new Set()), setUp([]), setMoves(0))}
       />
-      <div className="grid w-[min(24rem,84vw)] grid-cols-4 gap-2">
+      <div className="grid w-[min(26rem,88vw)] gap-2" style={{ gridTemplateColumns: `repeat(${COLS[difficulty]}, 1fr)` }}>
         {cards.map((c, i) => {
           const shown = up.includes(i) || matched.has(i)
           return (
@@ -66,7 +74,7 @@ export function MemoryGame() {
           )
         })}
       </div>
-      <p className="h-7 font-display text-xl text-fg">{done ? `All pairs in ${moves} moves` : 'Find the pairs'}</p>
+      <p className="text-sm text-fg-subtle">Turn two cards at a time. Fewer moves is better.</p>
     </div>
   )
 }

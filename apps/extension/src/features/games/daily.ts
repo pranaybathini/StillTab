@@ -1,6 +1,6 @@
-import { games, localDay } from '@stilltab/core'
+import { localDay } from '@stilltab/core'
 
-/** Daily puzzles done and in-progress state, on this device only. */
+/** Half-finished daily puzzles, so closing the tab does not lose them. (What was completed lives in the arcade store.) */
 const KEY = 'stilltab:games-daily'
 type Store = { done: Record<string, string[]>; state: Record<string, unknown> }
 
@@ -28,12 +28,6 @@ const write = (s: Store) => {
 }
 
 export const today = () => localDay(new Date())
-export const markDaily = (game: string, day = today()) => {
-  const s = read()
-  if (!s.done[day]?.includes(game)) write({ ...s, done: { ...s.done, [day]: [...(s.done[day] ?? []), game] } })
-}
-export const dailyDone = (game: string, day = today()): boolean => read().done[day]?.includes(game) ?? false
-export const streak = (): number => games.dailyStreak(Object.keys(read().done), today())
 
 /** Progress through today's puzzle, so closing the tab does not lose it. */
 export const loadDay = <T>(game: string, day = today()): T | undefined => read().state[`${day}|${game}`] as T | undefined

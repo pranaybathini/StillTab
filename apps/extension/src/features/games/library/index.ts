@@ -1,0 +1,110 @@
+import { Bomb, CircleDot, Grid2x2, Grid3x3, Hash, LayoutGrid, Lightbulb, Rows3, Spline, Type } from 'lucide-react'
+import { mmss } from '../platform/format'
+import type { GameDef } from '../platform/types'
+import { ConnectPreview, G2048Preview, LightsPreview, SlidePreview, SudokuPreview, WordPreview } from '../previews'
+
+/**
+ * Every playable game. To add one: write a component that takes `GameProps` (see `platform/types.ts`), add its metadata
+ * to the catalog in `packages/core/src/arcade/catalog.ts`, and add one entry here. See docs/GAME-ROOM.md.
+ */
+export const GAME_DEFS: readonly GameDef[] = [
+  {
+    id: 'sudoku',
+    icon: Grid3x3,
+    realtime: false,
+    how: 'Fill the grid so every row, column and box holds 1 to 9 once. Each puzzle has exactly one answer. You finish when the grid is right.',
+    keys: 'Click a cell, then press a number. Arrow keys move, Backspace clears.',
+    levels: ['38 blanks. Good for a first go.', '46 blanks. Needs some careful thinking.', '54 blanks. Little help from the start.'],
+    format: mmss,
+    load: () => import('./SudokuGame'),
+    Preview: SudokuPreview,
+  },
+  {
+    id: 'word',
+    icon: Type,
+    realtime: false,
+    how: 'Find the hidden five-letter word in six tries. Green is right, yellow is in the word but elsewhere, grey is not in it.',
+    keys: 'Type letters, Enter to guess, Backspace to delete.',
+    levels: ['One setting.', 'One setting.', 'One setting.'],
+    format: (v) => `${v} ${v === 1 ? 'try' : 'tries'}`,
+    load: () => import('./WordGame'),
+    Preview: WordPreview,
+  },
+  {
+    id: '2048',
+    icon: Grid2x2,
+    realtime: false,
+    how: 'Slide the tiles. Equal numbers merge into one. Reach the goal score before the board fills up.',
+    keys: 'Arrow keys or WASD, or swipe.',
+    levels: ['Goal 1,500. Unlimited undo.', 'Goal 5,000. Three undos.', 'Goal 12,000. No undo.'],
+    load: () => import('./Game2048'),
+    Preview: G2048Preview,
+  },
+  {
+    id: 'lights',
+    icon: Lightbulb,
+    realtime: false,
+    how: 'Switch every light off. Pressing a light flips it and the four beside it. Fewer moves is better.',
+    keys: 'Click or tap a light.',
+    levels: ['4×4, an easy start.', '5×5, a thoughtful one.', '6×6, a tangled one.'],
+    load: () => import('./LightsOut'),
+    Preview: LightsPreview,
+  },
+  {
+    id: 'c4',
+    icon: CircleDot,
+    realtime: false,
+    how: 'Drop discs and connect four in a row, in any direction, before Stilltab does. You play first.',
+    keys: 'Click a column, or Tab to a column and press Enter.',
+    levels: ['Looks one move ahead and sometimes slips.', 'Looks three moves ahead.', 'Looks five moves ahead. Hard to beat.'],
+    load: () => import('./ConnectFour'),
+    Preview: ConnectPreview,
+  },
+  {
+    id: 'slide',
+    icon: Rows3,
+    realtime: false,
+    how: 'Slide the numbered tiles into order, with the gap last. Fewer moves is better.',
+    keys: 'Click a tile next to the gap, or use the arrow keys.',
+    levels: ['3×3, lightly shuffled.', '3×3, well shuffled.', '4×4, fully shuffled.'],
+    load: () => import('./SlidePuzzle'),
+    Preview: SlidePreview,
+  },
+  {
+    id: 'snake',
+    icon: Spline,
+    realtime: true,
+    how: 'Eat to grow and avoid your own tail. Reach the goal length to win; the run ends when you crash.',
+    keys: 'Arrow keys or WASD. Space or Esc pauses.',
+    levels: ['Small board, slow, edges wrap.', 'Bigger board, quicker, edges wrap.', 'Biggest board, fast, solid walls.'],
+    load: () => import('./SnakeGame'),
+  },
+  {
+    id: 'mines',
+    icon: Bomb,
+    realtime: false,
+    how: 'Open every square that is not a mine. A number tells you how many mines touch that square. Flag the ones you know.',
+    keys: 'Click to open, right-click or Flag mode to flag. The first click is safe.',
+    levels: ['8×8 with 10 mines.', '10×10 with 16 mines.', '12×12 with 32 mines.'],
+    format: mmss,
+    load: () => import('./MinesGame'),
+  },
+  {
+    id: 'memory',
+    icon: LayoutGrid,
+    realtime: false,
+    how: 'Turn two cards at a time and find every matching pair. Fewer moves is better.',
+    keys: 'Click or tap a card.',
+    levels: ['6 pairs.', '8 pairs.', '12 pairs.'],
+    load: () => import('./MemoryGame'),
+  },
+  {
+    id: 'ttt',
+    icon: Hash,
+    realtime: false,
+    how: 'Get three in a row before Stilltab does.',
+    keys: 'Click a square.',
+    levels: ['Plays carelessly.', 'Slips now and then.', 'Never errs. A draw counts as a win.'],
+    load: () => import('./TicTacToe'),
+  },
+]

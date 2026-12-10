@@ -1,69 +1,58 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { games } from '@stilltab/core'
-import { cn, Segmented } from '@stilltab/ui'
-import { GameBar } from './GameBar'
+import { cn } from '@stilltab/ui'
+import type { GameProps } from '../platform/types'
+import { Hud } from './shared/Hud'
+import { useRng } from './shared/useRng'
 
 const { connect4: c4 } = games
-const DEPTH = { gentle: 2, sharp: 4, relentless: 6 } as const
-type Level = keyof typeof DEPTH
+/** How many moves ahead Stilltab looks. Easy also slips now and then. */
+const DEPTH = { easy: 1, medium: 3, hard: 5 } as const
 
-export function ConnectFour() {
+export default function ConnectFour({ difficulty, seed, paused, onFinish }: GameProps) {
+  const rng = useRng(seed)
   const [b, setB] = useState<games.connect4.C4>(c4.empty)
-  const [level, setLevel] = useState<Level>('gentle')
   const [turn, setTurn] = useState<1 | 2>(1)
   const [hover, setHover] = useState<number | null>(null)
-  const [tally, setTally] = useState({ you: 0, draw: 0, me: 0 })
+  const [moves, setMoves] = useState(0)
   const res = c4.result(b)
   const line = res && res !== 'draw' ? new Set(res.line) : new Set<number>()
+  const ended = useRef(false)
 
   useEffect(() => {
-    if (res || turn !== 2) return
+    if (res || turn !== 2 || paused) return
     const t = window.setTimeout(() => {
-      const col = c4.bestColumn(b, 2, DEPTH[level])
+      let col = c4.bestColumn(b, 2, DEPTH[difficulty], rng)
+      if (difficulty === 'easy' && rng() < 0.25) {
+        const open = Array.from({ length: c4.COLS }, (_, i) => i).filter((i) => c4.drop(b, i, 2))
+        col = open[Math.floor(rng() * open.length)] ?? col
+      }
       const next = col >= 0 ? c4.drop(b, col, 2) : null
       if (next) setB(next)
       setTurn(1)
     }, 450)
     return () => window.clearTimeout(t)
-  }, [turn, b, res, level])
+  }, [turn, b, res, difficulty, paused, rng])
 
   useEffect(() => {
-    if (!res) return
-    setTally((t) => (res === 'draw' ? { ...t, draw: t.draw + 1 } : res.who === 1 ? { ...t, you: t.you + 1 } : { ...t, me: t.me + 1 }))
-  }, [res !== null]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!res || ended.current) return
+    ended.current = true
+    const t = window.setTimeout(() => onFinish({ outcome: res !== 'draw' && res.who === 1 ? 'win' : 'loss', score: moves }), 1100)
+    return () => window.clearTimeout(t)
+  }, [res]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const play = (col: number) => {
-    if (res || turn !== 1) return
+    if (res || turn !== 1 || paused) return
     const next = c4.drop(b, col, 1)
     if (!next) return
     setB(next)
+    setMoves((m) => m + 1)
     setTurn(2)
   }
 
   return (
     <div className="grid justify-items-center gap-4">
-      <GameBar
-        stats={[
-          ['You', tally.you],
-          ['Draws', tally.draw],
-          ['Stilltab', tally.me],
-        ]}
-        onNew={() => (setB(c4.empty()), setTurn(1))}
-      >
-        <div className="w-64">
-          <Segmented<Level>
-            label="Difficulty"
-            size="sm"
-            value={level}
-            onChange={setLevel}
-            options={[
-              { value: 'gentle', label: 'Gentle' },
-              { value: 'sharp', label: 'Sharp' },
-              { value: 'relentless', label: 'Relentless' },
-            ]}
-          />
-        </div>
-      </GameBar>
+      <Hud stats={[['Your moves', moves]]} />
       <div className="grid w-[min(28rem,92vw)] grid-cols-7 gap-1.5 rounded-[18px] bg-black/25 p-2" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: c4.COLS }, (_, col) => (
           <button

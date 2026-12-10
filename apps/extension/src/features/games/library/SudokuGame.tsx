@@ -1,93 +1,66 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { games } from '@stilltab/core'
-import { cn, Segmented } from '@stilltab/ui'
-import { bestScore, offerScore } from './best'
-import { dailyDone, loadDay, markDaily, saveDay, today } from './daily'
-import { GameBar } from './GameBar'
+import { cn } from '@stilltab/ui'
+import { loadDay, saveDay } from '../daily'
+import type { GameProps } from '../platform/types'
+import { Hud } from './shared/Hud'
 
 const { sudoku } = games
-type Mode = games.sudoku.Level | 'daily'
 type Saved = { grid: number[]; secs: number }
 
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-const make = (mode: Mode) =>
-  mode === 'daily' ? sudoku.generate(games.dailyRand(today(), 'sudoku'), 'medium') : sudoku.generate(Math.random, mode)
-
-export function SudokuGame({ daily }: { daily?: boolean }) {
-  const [mode, setMode] = useState<Mode>(daily ? 'daily' : 'easy')
+export default function SudokuGame({ difficulty, daily, seed, paused, onFinish }: GameProps) {
   const [game, setGame] = useState<{ puzzle: number[]; solution: number[] } | null>(null)
   const [grid, setGrid] = useState<number[]>([])
   const [sel, setSel] = useState<number | null>(null)
   const [secs, setSecs] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
+  const mistake = useRef(false)
 
-  const start = useCallback((m: Mode) => {
-    setGame(null)
+  useEffect(() => {
     // Let the "making a puzzle" state paint first; hard puzzles take a moment.
-    window.setTimeout(() => {
-      const g = make(m)
-      const saved = m === 'daily' ? loadDay<Saved>('sudoku') : undefined
+    const t = window.setTimeout(() => {
+      const g = sudoku.generate(games.mulberry32(seed), difficulty)
+      const saved = daily ? loadDay<Saved>('sudoku') : undefined
+      const resume = saved?.grid?.length === 81 && !sudoku.complete(saved.grid, g.solution) ? saved : undefined
       setGame(g)
-      setGrid(saved?.grid?.length === 81 ? saved.grid : g.puzzle)
-      setSecs(saved?.secs ?? 0)
-      setSel(null)
+      setGrid(resume ? resume.grid : g.puzzle)
+      setSecs(resume ? resume.secs : 0)
       ref.current?.focus()
     }, 30)
-  }, [])
-  useEffect(() => start(mode), [mode, start])
+    return () => window.clearTimeout(t)
+  }, [seed, difficulty, daily])
 
   const done = !!game && sudoku.complete(grid, game.solution)
   const bad = sudoku.conflicts(grid)
   const placed = sudoku.placed(grid)
+  if (bad.size) mistake.current = true
 
   useEffect(() => {
-    if (!game || done) return
+    if (!game || done || paused) return
     const t = window.setInterval(() => setSecs((s) => s + 1), 1000)
     return () => window.clearInterval(t)
-  }, [game, done])
+  }, [game, done, paused])
 
   useEffect(() => {
-    if (mode === 'daily' && game && !done) saveDay('sudoku', { grid, secs } satisfies Saved)
-  }, [grid, secs, mode, game, done])
+    if (daily && game && !done) saveDay('sudoku', { grid, secs } satisfies Saved)
+  }, [grid, secs, daily, game, done])
+
   useEffect(() => {
     if (!done) return
-    offerScore(`sudoku-${mode === 'daily' ? 'medium' : mode}`, secs, true)
-    if (mode === 'daily') markDaily('sudoku')
+    const t = window.setTimeout(() => onFinish({ outcome: 'win', score: Math.max(1, secs), seconds: secs, perfect: !mistake.current }), 700)
+    return () => window.clearTimeout(t)
   }, [done]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const put = (v: number) => {
-    if (sel === null || !game || game.puzzle[sel] || done) return
+    if (sel === null || !game || game.puzzle[sel] || done || paused) return
     setGrid((g) => g.map((c, i) => (i === sel ? v : c)))
   }
   const same = sel !== null && grid[sel] ? grid[sel] : 0
-  const best = bestScore(`sudoku-${mode === 'daily' ? 'medium' : mode}`)
 
   return (
     <div className="grid justify-items-center gap-4">
-      <GameBar
-        stats={[
-          ['Time', fmt(secs)],
-          ['Best', best !== undefined ? fmt(best) : '–'],
-        ]}
-        onNew={() => (mode === 'daily' ? setMode('easy') : start(mode))}
-        newLabel={mode === 'daily' ? 'Free play' : 'New puzzle'}
-      >
-        <div className="w-60">
-          <Segmented<Mode>
-            label="Difficulty"
-            size="sm"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'daily', label: dailyDone('sudoku') ? 'Daily ✓' : 'Daily' },
-              { value: 'easy', label: 'Easy' },
-              { value: 'medium', label: 'Medium' },
-              { value: 'hard', label: 'Hard' },
-            ]}
-          />
-        </div>
-      </GameBar>
+      <Hud stats={[['Left', 81 - grid.filter(Boolean).length]]} />
       <div
         ref={ref}
         tabIndex={0}
@@ -130,11 +103,6 @@ export function SudokuGame({ daily }: { daily?: boolean }) {
               </button>
             )
           })}
-        {done && (
-          <div className="absolute inset-0 grid place-items-center bg-surface-strong/85 text-center">
-            <p className="font-display text-2xl text-fg">Solved in {fmt(secs)}</p>
-          </div>
-        )}
       </div>
       <div className="grid w-[min(28rem,92vw)] grid-cols-10 gap-1.5">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
@@ -157,9 +125,7 @@ export function SudokuGame({ daily }: { daily?: boolean }) {
           <Eraser size={16} />
         </button>
       </div>
-      <p className="text-sm text-fg-subtle">
-        Repeated numbers turn red. Every puzzle has exactly one answer. The daily puzzle is the same for everyone today.
-      </p>
+      <p className="text-sm text-fg-subtle">Repeated numbers turn red. Every puzzle has exactly one answer.</p>
     </div>
   )
 }

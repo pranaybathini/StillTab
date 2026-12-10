@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Undo2 } from 'lucide-react'
-import { games } from '@stilltab/core'
+import { Flag, Undo2 } from 'lucide-react'
+import { arcade, games } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
-import { bestScore, offerScore } from './best'
-import { GameBar } from './GameBar'
+import type { GameProps } from '../platform/types'
+import { Hud, Pill } from './shared/Hud'
+import { useRng } from './shared/useRng'
 
 const { g2048 } = games
 const KEYS: Record<string, games.g2048.Dir> = {
@@ -16,7 +17,9 @@ const KEYS: Record<string, games.g2048.Dir> = {
   a: 'left',
   d: 'right',
 }
-/** Tiles warm up from the panel colour toward the accent as they grow. */
+/** Undos allowed per difficulty. */
+const UNDOS = { easy: Infinity, medium: 3, hard: 0 } as const
+
 const tileStyle = (v: number) => {
   if (!v) return {}
   const step = Math.min(11, Math.log2(v))
@@ -26,48 +29,61 @@ const tileStyle = (v: number) => {
   }
 }
 
-export function Game2048() {
-  const [board, setBoard] = useState(() => g2048.start(Math.random))
+export default function Game2048({ difficulty, seed, paused, onFinish }: GameProps) {
+  const rng = useRng(seed)
+  const par = arcade.gameMeta('2048')!.par![['easy', 'medium', 'hard'].indexOf(difficulty)]
+  const [board, setBoard] = useState(() => g2048.start(rng))
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => bestScore('2048') ?? 0)
   const [prev, setPrev] = useState<{ board: number[]; score: number } | null>(null)
+  const [undos, setUndos] = useState(UNDOS[difficulty])
   const over = !g2048.canMove(board)
   const ref = useRef<HTMLDivElement>(null)
+  const ended = useRef(false)
+  const top = Math.max(...board)
+
+  const finish = useCallback(() => {
+    if (ended.current) return
+    ended.current = true
+    onFinish({ outcome: score >= par ? 'win' : 'loss', score, level: Math.log2(Math.max(2, top)) })
+  }, [onFinish, score, par, top])
+
+  useEffect(() => {
+    if (over) finish()
+  }, [over, finish])
+  useEffect(() => ref.current?.focus(), [])
 
   const go = useCallback(
     (d: games.g2048.Dir) => {
+      if (paused || over) return
       const r = g2048.move(board, d)
       if (!r.moved) return
-      const next = score + r.gained
       setPrev({ board, score })
-      setBoard(g2048.spawn(r.board, Math.random))
-      setScore(next)
-      if (offerScore('2048', next)) setBest(next)
+      setBoard(g2048.spawn(r.board, rng))
+      setScore(score + r.gained)
     },
-    [board, score],
+    [board, score, paused, over, rng],
   )
-  useEffect(() => ref.current?.focus(), [])
-
-  // Swipes on touch screens and trackpads that send pointer drags.
   const start = useRef<{ x: number; y: number } | null>(null)
+  const canUndo = !!prev && undos > 0
+
   return (
     <div className="grid justify-items-center gap-4">
-      <GameBar
+      <Hud
         stats={[
           ['Score', score],
-          ['Best', best],
+          ['Goal', par],
         ]}
-        onNew={() => (setBoard(g2048.start(Math.random)), setScore(0), setPrev(null))}
       >
-        <button
-          type="button"
-          disabled={!prev}
-          onClick={() => prev && (setBoard(prev.board), setScore(prev.score), setPrev(null))}
-          className="flex h-9 items-center gap-1.5 rounded-full bg-surface-sunken px-3 text-sm text-fg-muted transition-colors enabled:hover:text-fg disabled:opacity-40"
+        <Pill
+          disabled={!canUndo}
+          onClick={() => prev && (setBoard(prev.board), setScore(prev.score), setPrev(null), setUndos((u) => u - 1))}
         >
-          <Undo2 size={14} aria-hidden /> Undo
-        </button>
-      </GameBar>
+          <Undo2 size={14} aria-hidden /> Undo{Number.isFinite(undos) ? ` (${undos})` : ''}
+        </Pill>
+        <Pill onClick={finish}>
+          <Flag size={14} aria-hidden /> End game
+        </Pill>
+      </Hud>
       <div
         ref={ref}
         tabIndex={0}
@@ -103,13 +119,8 @@ export function Game2048() {
             {v || ''}
           </div>
         ))}
-        {(over || g2048.won(board)) && (
-          <div className="absolute inset-0 grid place-items-center rounded-[18px] bg-surface-strong/85 text-center">
-            <p className="font-display text-2xl text-fg">{over ? 'No moves left' : 'You reached 2048!'}</p>
-          </div>
-        )}
       </div>
-      <p className="text-sm text-fg-subtle">Arrow keys or swipe. Equal tiles merge.</p>
+      <p className="text-sm text-fg-subtle">Reach {par.toLocaleString()} points to win the run. The game ends when no move is left.</p>
     </div>
   )
 }

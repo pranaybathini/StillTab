@@ -1,36 +1,38 @@
 import { useEffect, useState } from 'react'
 import { games } from '@stilltab/core'
-import { cn, Segmented } from '@stilltab/ui'
-import { bestScore, offerScore } from './best'
-import { GameBar } from './GameBar'
+import { cn } from '@stilltab/ui'
+import type { GameProps } from '../platform/types'
+import { Hud } from './shared/Hud'
+import { useRng } from './shared/useRng'
 
 const { slide } = games
+const SIZE = { easy: { n: 3, shuffle: 40 }, medium: { n: 3, shuffle: 160 }, hard: { n: 4, shuffle: 260 } } as const
 
-export function SlidePuzzle() {
-  const [n, setN] = useState<3 | 4>(3)
-  const [b, setB] = useState(() => slide.shuffled(3, Math.random))
+export default function SlidePuzzle({ difficulty, seed, paused, onFinish }: GameProps) {
+  const { n, shuffle } = SIZE[difficulty]
+  const rng = useRng(seed)
+  const [b, setB] = useState(() => {
+    let s = slide.shuffled(n, rng, shuffle)
+    while (slide.isSolved(s, n)) s = slide.shuffled(n, rng, shuffle)
+    return s
+  })
   const [moves, setMoves] = useState(0)
-  const [best, setBest] = useState(() => bestScore('slide-3'))
   const won = slide.isSolved(b, n)
 
-  const fresh = (size: 3 | 4) => {
-    setN(size)
-    setB(slide.shuffled(size, Math.random))
-    setMoves(0)
-    setBest(bestScore(`slide-${size}`))
-  }
   const tap = (i: number) => {
+    if (won || paused) return
     const next = slide.slideTile(b, n, i)
-    if (!next || won) return
+    if (!next) return
     setB(next)
     setMoves((m) => m + 1)
   }
   useEffect(() => {
-    if (won && moves && offerScore(`slide-${n}`, moves, true)) setBest(moves)
+    if (!won) return
+    const t = window.setTimeout(() => onFinish({ outcome: 'win', score: moves }), 500)
+    return () => window.clearTimeout(t)
   }, [won]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // An arrow moves the tile the gap would swallow from that side.
       const gap = b.indexOf(0)
       const d = { ArrowUp: n, ArrowDown: -n, ArrowLeft: 1, ArrowRight: -1 }[e.key]
       if (d === undefined) return
@@ -45,26 +47,7 @@ export function SlidePuzzle() {
 
   return (
     <div className="grid justify-items-center gap-4">
-      <GameBar
-        stats={[
-          ['Moves', moves],
-          ['Best', best ?? '–'],
-        ]}
-        onNew={() => fresh(n)}
-      >
-        <div className="w-32">
-          <Segmented<'3' | '4'>
-            label="Size"
-            size="sm"
-            value={String(n) as '3' | '4'}
-            onChange={(v) => fresh(Number(v) as 3 | 4)}
-            options={[
-              { value: '3', label: '3×3' },
-              { value: '4', label: '4×4' },
-            ]}
-          />
-        </div>
-      </GameBar>
+      <Hud stats={[['Moves', moves]]} />
       <div className="grid w-[min(24rem,84vw)] gap-2 rounded-[18px] bg-black/25 p-2" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
         {b.map((v, i) => (
           <button
@@ -82,7 +65,6 @@ export function SlidePuzzle() {
           </button>
         ))}
       </div>
-      <p className="h-7 font-display text-xl text-fg">{won ? `Solved in ${moves} moves` : 'Put the numbers in order'}</p>
       <p className="text-sm text-fg-subtle">Click a tile next to the gap, or use the arrow keys.</p>
     </div>
   )
