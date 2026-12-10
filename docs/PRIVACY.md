@@ -70,7 +70,7 @@ Stilltab asks for the minimum at install and asks for the rest only when you use
 
 - There is no sign-in.
 - No analytics, advertising, tracking, telemetry or crash reporting (a search of the source found none, and no such dependency in the package manifests).
-- We do not read your browsing history, open tabs or page content.
+- We do not read your browsing history or page content. Open tabs are read only when you tap "Stash this window" (optional `tabs` permission), and the list stays on your device.
 - We never sell your data or share it for advertising. We do not receive it in the first place.
 - Custom CSS is blocked from loading remote images or fonts by the extension's content security policy.
 
