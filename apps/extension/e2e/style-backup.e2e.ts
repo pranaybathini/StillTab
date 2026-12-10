@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockWeatherServices } from './mockWeatherServices'
 
 const openStyle = async (page: Page) => {
   await page.getByRole('button', { name: 'Settings' }).click()
@@ -11,6 +12,7 @@ const cssVar = (page: Page) =>
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('stilltab:workspace') ?? '{}').state?.glassOpacity)
 
 test.beforeEach(async ({ page }) => {
+  await mockWeatherServices(page)
   await page.goto('/')
   await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
 })

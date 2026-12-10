@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockWeatherServices } from './mockWeatherServices'
 
 // The web build has no browser bookmarks, so a small fake of Chrome's API stands in. `granted` is what the permission prompt answers.
 const fakeChrome = (granted: boolean) => {
@@ -34,6 +35,7 @@ const fakeChrome = (granted: boolean) => {
 
 const open = async (page: Page, granted: boolean) => {
   await page.addInitScript(fakeChrome, granted)
+  await mockWeatherServices(page)
   await page.goto('/')
   await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
   await page.waitForFunction(() => localStorage.getItem('stilltab:workspace') !== null)
