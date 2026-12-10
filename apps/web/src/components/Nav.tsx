@@ -15,6 +15,7 @@ const LINKS = [
         { href: '/account', label: 'Account' },
       ]
     : []),
+  { href: '/support', label: 'Support' },
 ]
 
 /** Fixed bar. Over the home page's photo it is clear glass with white text; elsewhere, and once scrolled, it is solid. */
@@ -50,6 +51,12 @@ export function Nav() {
           ))}
         </ul>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <Link
+            href="/support"
+            className={`rounded-full px-3 py-2 text-sm transition-colors md:hidden ${overPhoto ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}
+          >
+            Support
+          </Link>
           <a
             href="/try"
             className={`hidden rounded-full px-3 py-2 text-sm transition-colors sm:inline ${overPhoto ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}
