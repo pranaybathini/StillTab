@@ -105,7 +105,7 @@ describe('chess computer', () => {
     bestMove(fromFen(KIWIPETE), 'hard', mulberry32(1))
     // About 2 s on a laptop. Shared CI runners run test files in parallel and were measured at 4x slower, so the limit is looser there.
     expect(performance.now() - t).toBeLessThan(onCi ? 15000 : 4000)
-  })
+  }, 30000)
   it('spots a position that has happened three times', () => {
     const s = startPosition()
     const k = positionKey(s)
