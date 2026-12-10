@@ -2,10 +2,13 @@ import type { Page } from '@playwright/test'
 
 /**
  * Answers the weather services at once, so a test never waits on (or is rate-limited by) the real Open-Meteo. The new tab
- * contacts it on first load for its time-zone guess, and that call must not decide when the first save happens.
+ * contacts it on first load to turn the time zone into a city; that city is what makes the first save, so it must be answered
+ * (with Kolkata, the zone the tests run in) and never left to the network.
  */
 export const mockWeatherServices = async (page: Page) => {
-  await page.route('**/geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: { results: [] } }))
+  await page.route('**/geocoding-api.open-meteo.com/**', (r) =>
+    r.fulfill({ json: { results: [{ id: 1, name: 'Kolkata', latitude: 22.5, longitude: 88.3, timezone: 'Asia/Calcutta' }] } }),
+  )
   await page.route('**/api.open-meteo.com/**', (r) =>
     r.fulfill({
       json: {

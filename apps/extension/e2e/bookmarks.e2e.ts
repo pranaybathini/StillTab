@@ -34,11 +34,22 @@ const fakeChrome = (granted: boolean) => {
 }
 
 const open = async (page: Page, granted: boolean) => {
+  const log: string[] = []
+  page.on('console', (m) => log.push(`${m.type()}: ${m.text()}`))
+  page.on('pageerror', (e) => log.push(`pageerror: ${e.message}`))
   await page.addInitScript(fakeChrome, granted)
   await mockWeatherServices(page)
   await page.goto('/')
   await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
-  await page.waitForFunction(() => localStorage.getItem('stilltab:workspace') !== null)
+  await page
+    .waitForFunction(() => localStorage.getItem('stilltab:workspace') !== null, undefined, { timeout: 15_000 })
+    .catch(async (e) => {
+      // Say what the page was doing, since a CI run leaves nothing else to look at.
+      const seen = await page
+        .evaluate(() => ({ keys: Object.keys(localStorage), body: document.body.innerText.slice(0, 300) }))
+        .catch(() => 'page gone')
+      throw new Error(`${e.message}\nlog: ${log.join(' | ').slice(0, 1500)}\npage: ${JSON.stringify(seen)}`)
+    })
   await page.evaluate(() => {
     const j = JSON.parse(localStorage.getItem('stilltab:workspace')!)
     j.state.enabled = [...j.state.enabled, 'bookmarks']
