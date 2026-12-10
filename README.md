@@ -28,3 +28,10 @@ After the first load, edits hot-reload; press **Alt+R** to reload the extension 
 | `docs/` | PRD, architecture, design, research and the session log. **Start with `docs/README.md`.** |
 
 `apps/web` is the companion site (Next.js: landing page, privacy policy, terms). Run it with `npm run dev -w @stilltab/web` (port 3000); the root `npm run dev` starts the extension, not the site.
+
+## Game Room
+
+Thirty games with Easy, Medium and Hard levels, shared XP and levels, achievements, a daily and a weekly challenge, and
+per-game statistics, all kept on the device. Open it from the dock. How it is built, the full catalog, how to add a game, the
+storage format and how it is tested: [`docs/GAME-ROOM.md`](docs/GAME-ROOM.md). What changed: [`CHANGELOG.md`](CHANGELOG.md).
+
