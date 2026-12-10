@@ -174,3 +174,28 @@ body {
     animation: none;
   }
 }
+
+/* Tailwind's reset leaves buttons with the arrow cursor. Anything you can click shows the hand; disabled controls say so. */
+@layer base {
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'],
+  [role='switch'],
+  [role='checkbox'],
+  [role='radio'],
+  input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit']) {
+    cursor: pointer;
+  }
+  :is(button, select, input, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch']):is(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+    cursor: not-allowed;
+  }
+}
