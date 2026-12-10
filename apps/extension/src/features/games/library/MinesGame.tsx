@@ -60,7 +60,7 @@ export default function MinesGame({ difficulty, seed, paused, onFinish }: GamePr
         </Pill>
       </Hud>
       <div
-        className="relative grid w-[min(28rem,88vw)] gap-1 rounded-[14px] bg-black/25 p-1.5"
+        className="relative grid w-full max-w-[28rem] gap-1 rounded-[14px] bg-black/25 p-1.5"
         style={{ gridTemplateColumns: `repeat(${cfg.w}, 1fr)` }}
       >
         {m.cells.map((c, i) => (

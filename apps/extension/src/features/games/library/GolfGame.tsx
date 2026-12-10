@@ -3,6 +3,7 @@ import { games } from '@stilltab/core'
 import type { GameProps } from '../platform/types'
 import { Hud } from './shared/Hud'
 import { CanvasStage } from './shared/CanvasStage'
+import { AimControls } from './shared/AimControls'
 import { useAim, worldPoint } from './shared/useAim'
 import { useCanvasLoop } from './shared/useCanvasLoop'
 
@@ -28,6 +29,10 @@ export default function GolfGame({ difficulty, paused, onFinish }: GameProps) {
       g.current = golf.shoot(g.current, a, p)
     },
   })
+
+  const shoot = (a: number, p: number) => {
+    g.current = golf.shoot(g.current, a, p)
+  }
 
   const update = (dt: number) => {
     tick(dt)
@@ -130,7 +135,7 @@ export default function GolfGame({ difficulty, paused, onFinish }: GameProps) {
       started
       startText=""
       onStart={() => undefined}
-      className="w-[min(36rem,94vw)]"
+      className="w-full max-w-[36rem]"
       {...handlers}
     >
       <Hud
@@ -148,7 +153,10 @@ export default function GolfGame({ difficulty, paused, onFinish }: GameProps) {
             : `Sunk in ${info.strokes}.`
           : `Seven strokes and the ball is picked up.${cfg.movers ? ' Watch the orange blockers.' : ''}`}
       </p>
-      <p className="text-sm text-fg-subtle">Drag away from the hole and let go. Or: arrows to aim and set power, Space to putt.</p>
+      <AimControls aim={aim} onShoot={shoot} ready={() => !g.current.moving && !g.current.sunk && !g.current.done} />
+      <p className="text-sm text-fg-subtle">
+        Use the joystick and power slider, then Shoot. You can also drag on the course, or use arrows and Space.
+      </p>
     </CanvasStage>
   )
 }

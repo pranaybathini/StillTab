@@ -13,7 +13,7 @@ export function CanvasStage({
   onPointerMove,
   onPointerUp,
   onPointerCancel,
-  className = 'w-[min(40rem,92vw)]',
+  className = 'w-full max-w-[40rem]',
   children,
 }: {
   canvasRef: RefObject<HTMLCanvasElement | null>

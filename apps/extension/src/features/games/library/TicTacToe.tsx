@@ -40,7 +40,7 @@ export default function TicTacToe({ difficulty, seed, paused, onFinish }: GamePr
   return (
     <div className="grid justify-items-center gap-4">
       <Hud stats={[['Your moves', xs]]} />
-      <div className="grid w-[min(20rem,80vw)] grid-cols-3 gap-2">
+      <div className="grid w-full max-w-[20rem] grid-cols-3 gap-2">
         {b.map((v, i) => (
           <button
             key={i}

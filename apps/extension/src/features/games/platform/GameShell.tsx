@@ -111,7 +111,7 @@ export function GameShell({ def, daily, onExit }: { def: GameDef; daily?: DailyP
   const bestText = best !== undefined ? formatScore(def, def.id, best) : '—'
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <header className="flex flex-wrap items-center gap-3">
         <IconButton label="All games" onClick={onExit}>
           <ArrowLeft size={18} />

@@ -28,7 +28,7 @@ export default function LightsOut({ difficulty, seed, paused, onFinish }: GamePr
           ['Lights on', on],
         ]}
       />
-      <div className="grid w-[min(24rem,84vw)] gap-2 rounded-[18px] bg-black/25 p-2" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+      <div className="grid w-full max-w-[24rem] gap-2 rounded-[18px] bg-black/25 p-2" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
         {b.map((lit, i) => (
           <button
             key={i}

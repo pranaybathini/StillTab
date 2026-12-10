@@ -148,7 +148,7 @@ export default function MazeGame({ difficulty, seed, paused, onFinish }: GamePro
       onStart={() => setLive(true)}
       onPointerDown={down}
       onPointerUp={up}
-      className="w-[min(22rem,88vw)]"
+      className="w-full max-w-[22rem]"
     >
       <Hud
         stats={[

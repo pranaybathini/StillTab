@@ -134,7 +134,7 @@ export default function CrossGame({ difficulty, seed, paused, onFinish }: GamePr
       onStart={() => (queued.current = 'up')}
       onPointerDown={down}
       onPointerUp={up}
-      className="w-[min(22rem,88vw)]"
+      className="w-full max-w-[22rem]"
     >
       <Hud
         stats={[

@@ -100,7 +100,7 @@ export default function ChessGame({ difficulty, seed, paused, onFinish }: GamePr
       <div
         role="grid"
         aria-label="Chess board. You play white."
-        className="grid w-[min(30rem,92vw)] grid-cols-8 overflow-hidden rounded-[12px]"
+        className="grid w-full max-w-[30rem] grid-cols-8 overflow-hidden rounded-[12px]"
       >
         {Array.from({ length: 64 }, (_, i) => {
           const p = pos.b[i]

@@ -104,7 +104,7 @@ export default function Game2048({ difficulty, seed, paused, onFinish }: GamePro
           if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return
           go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up')
         }}
-        className="relative grid w-[min(24rem,80vw)] touch-none grid-cols-4 gap-2 rounded-[18px] bg-surface-sunken p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="relative grid w-full max-w-[24rem] touch-none grid-cols-4 gap-2 rounded-[18px] bg-surface-sunken p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {board.map((v, i) => (
           <div

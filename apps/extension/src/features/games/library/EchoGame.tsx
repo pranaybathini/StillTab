@@ -67,7 +67,7 @@ export default function EchoGame({ difficulty, seed, paused, onFinish }: GamePro
           ['Goal', par],
         ]}
       />
-      <div className={cn('grid w-[min(22rem,90vw)] gap-3', pads === 6 ? 'grid-cols-3' : 'grid-cols-2')}>
+      <div className={cn('grid w-full max-w-[22rem] gap-3', pads === 6 ? 'grid-cols-3' : 'grid-cols-2')}>
         {Array.from({ length: pads }, (_, p) => (
           <button
             key={p}

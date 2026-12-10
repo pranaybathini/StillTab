@@ -48,7 +48,7 @@ export default function SlidePuzzle({ difficulty, seed, paused, onFinish }: Game
   return (
     <div className="grid justify-items-center gap-4">
       <Hud stats={[['Moves', moves]]} />
-      <div className="grid w-[min(24rem,84vw)] gap-2 rounded-[18px] bg-black/25 p-2" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+      <div className="grid w-full max-w-[24rem] gap-2 rounded-[18px] bg-black/25 p-2" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
         {b.map((v, i) => (
           <button
             key={v || 'gap'}

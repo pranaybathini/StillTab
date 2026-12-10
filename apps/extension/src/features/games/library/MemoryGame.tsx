@@ -54,7 +54,7 @@ export default function MemoryGame({ difficulty, seed, paused, onFinish }: GameP
           ['Pairs', `${matched.size / 2} / ${pairs}`],
         ]}
       />
-      <div className="grid w-[min(26rem,88vw)] gap-2" style={{ gridTemplateColumns: `repeat(${COLS[difficulty]}, 1fr)` }}>
+      <div className="grid w-full max-w-[26rem] gap-2" style={{ gridTemplateColumns: `repeat(${COLS[difficulty]}, 1fr)` }}>
         {cards.map((c, i) => {
           const shown = up.includes(i) || matched.has(i)
           return (

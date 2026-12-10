@@ -3,6 +3,7 @@ import { games } from '@stilltab/core'
 import type { GameProps } from '../platform/types'
 import { Hud } from './shared/Hud'
 import { CanvasStage } from './shared/CanvasStage'
+import { AimControls } from './shared/AimControls'
 import { useAim, worldPoint } from './shared/useAim'
 import { useCanvasLoop } from './shared/useCanvasLoop'
 import { useRng } from './shared/useRng'
@@ -32,6 +33,9 @@ export default function PoolGame({ difficulty, seed, paused, onFinish }: GamePro
       if (!g.current.moving && !ended.current) g.current = pool.shoot(g.current, a, p)
     },
   })
+  const shoot = (a: number, p: number) => {
+    if (!g.current.moving && !ended.current) g.current = pool.shoot(g.current, a, p)
+  }
 
   const update = (dt: number) => {
     tick(dt)
@@ -121,7 +125,7 @@ export default function PoolGame({ difficulty, seed, paused, onFinish }: GamePro
       started
       startText=""
       onStart={() => undefined}
-      className="w-[min(36rem,94vw)]"
+      className="w-full max-w-[36rem]"
       {...handlers}
     >
       <Hud
@@ -134,7 +138,10 @@ export default function PoolGame({ difficulty, seed, paused, onFinish }: GamePro
       <p className="min-h-6 text-sm text-fg-muted" aria-live="polite">
         {info.msg || (cfg.ordered ? `Pot the balls in order. Next: ${info.next}` : 'Pot every ball.')}
       </p>
-      <p className="text-sm text-fg-subtle">Drag away from the target and let go. Or: arrows to aim and set power, Space to shoot.</p>
+      <AimControls aim={aim} onShoot={shoot} ready={() => !g.current.moving && !ended.current} />
+      <p className="text-sm text-fg-subtle">
+        Use the joystick and power slider, then Shoot. You can also drag on the table, or use arrows and Space.
+      </p>
     </CanvasStage>
   )
 }

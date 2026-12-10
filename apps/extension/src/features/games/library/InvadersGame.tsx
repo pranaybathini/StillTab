@@ -91,7 +91,7 @@ export default function InvadersGame({ difficulty, seed, paused, onFinish }: Gam
       started={live}
       startText="Press any control to begin"
       onStart={() => setLive(true)}
-      className="w-[min(24rem,88vw)]"
+      className="w-full max-w-[24rem]"
     >
       <Hud
         stats={[

@@ -71,7 +71,7 @@ export default function ReactionGame({ difficulty, seed, paused, onFinish }: Gam
         type="button"
         onClick={act}
         className={cn(
-          'grid h-64 w-[min(30rem,92vw)] place-items-center rounded-[20px] font-display text-3xl text-white outline-none focus-visible:ring-4 focus-visible:ring-accent',
+          'grid h-64 w-full max-w-[30rem] place-items-center rounded-[20px] font-display text-3xl text-white outline-none focus-visible:ring-4 focus-visible:ring-accent',
           state === 'go' ? 'bg-[#3fa65b]' : state === 'wait' ? 'bg-[#c0504a]' : 'bg-surface-sunken text-fg',
         )}
       >

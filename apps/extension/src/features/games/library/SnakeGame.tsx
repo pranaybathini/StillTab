@@ -71,7 +71,7 @@ export default function SnakeGame({ difficulty, seed, paused, onFinish }: GamePr
           setS((x) => snake.turn(x, d))
           if (!running && s.alive) setRunning(true)
         }}
-        className="relative grid w-[min(36rem,86vw)] gap-px overflow-hidden rounded-[14px] bg-surface-sunken p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="relative grid w-full max-w-[36rem] gap-px overflow-hidden rounded-[14px] bg-surface-sunken p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
         style={{ gridTemplateColumns: `repeat(${cfg.w}, 1fr)` }}
       >
         {Array.from({ length: cfg.w * cfg.h }, (_, i) => (

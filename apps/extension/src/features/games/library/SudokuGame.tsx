@@ -76,7 +76,7 @@ export default function SudokuGame({ difficulty, daily, seed, paused, onFinish }
             return n < 0 || n > 80 || (Math.abs(d) === 1 && Math.floor(n / 9) !== Math.floor((s ?? 40) / 9)) ? s : n
           })
         }}
-        className="relative grid w-[min(28rem,92vw)] grid-cols-9 overflow-hidden rounded-[16px] bg-black/25 p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="relative grid w-full max-w-[28rem] grid-cols-9 overflow-hidden rounded-[16px] bg-black/25 p-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {!game && <p className="col-span-9 grid aspect-square place-items-center text-fg-muted">Making a puzzle…</p>}
         {game &&
@@ -104,7 +104,7 @@ export default function SudokuGame({ difficulty, daily, seed, paused, onFinish }
             )
           })}
       </div>
-      <div className="grid w-[min(28rem,92vw)] grid-cols-10 gap-1.5">
+      <div className="grid w-full max-w-[28rem] grid-cols-10 gap-1.5">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
           <button
             key={n}

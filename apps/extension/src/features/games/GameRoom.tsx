@@ -36,7 +36,7 @@ export function GameRoom({ onClose }: { onClose: () => void }) {
       aria-label="Game room"
       className="st-anim-fade fixed inset-0 z-50 overflow-y-auto bg-[color-mix(in_oklab,var(--st-surface-strong)_88%,transparent)] backdrop-blur-2xl"
     >
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-8 sm:py-8">
         {playing ? (
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">

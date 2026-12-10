@@ -105,7 +105,7 @@ export default function SolitaireGame({ difficulty, seed, paused, onFinish }: Ga
           <Flag size={14} aria-hidden /> Give up
         </Pill>
       </Hud>
-      <div className="grid w-[min(38rem,94vw)] gap-3" style={{ gridTemplateColumns: 'repeat(7, 1fr)' }}>
+      <div className="grid w-full max-w-[38rem] gap-1.5 sm:gap-3" style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
         <div className="aspect-[5/7]">
           <Slot
             label={s.stock.length ? 'Stock. Draw cards' : sol.canDraw(s) ? 'Stock empty. Turn the waste over' : 'Stock empty'}

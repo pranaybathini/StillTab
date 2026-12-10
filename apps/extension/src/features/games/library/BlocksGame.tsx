@@ -118,7 +118,7 @@ export default function BlocksGame({ difficulty, seed, paused, onFinish }: GameP
       started
       startText=""
       onStart={() => undefined}
-      className="w-[min(18rem,80vw)]"
+      className="w-full max-w-[18rem]"
     >
       <Hud
         stats={[

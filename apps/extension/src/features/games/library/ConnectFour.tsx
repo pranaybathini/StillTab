@@ -53,7 +53,7 @@ export default function ConnectFour({ difficulty, seed, paused, onFinish }: Game
   return (
     <div className="grid justify-items-center gap-4">
       <Hud stats={[['Your moves', moves]]} />
-      <div className="grid w-[min(28rem,92vw)] grid-cols-7 gap-1.5 rounded-[18px] bg-black/25 p-2" onPointerLeave={() => setHover(null)}>
+      <div className="grid w-full max-w-[28rem] grid-cols-7 gap-1.5 rounded-[18px] bg-black/25 p-2" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: c4.COLS }, (_, col) => (
           <button
             key={col}

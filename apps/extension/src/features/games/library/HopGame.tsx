@@ -93,7 +93,7 @@ export default function HopGame({ difficulty, seed, paused, onFinish }: GameProp
       onPointerDown={press}
       onPointerUp={() => (side.current = 0)}
       onPointerCancel={() => (side.current = 0)}
-      className="w-[min(20rem,86vw)]"
+      className="w-full max-w-[20rem]"
     >
       <Hud
         stats={[

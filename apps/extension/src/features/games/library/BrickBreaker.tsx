@@ -88,7 +88,7 @@ export default function BrickBreaker({ difficulty, paused, onFinish }: GameProps
         launch.current = true
       }}
       onPointerMove={(e) => (pointer.current = worldX(e))}
-      className="w-[min(22rem,86vw)]"
+      className="w-full max-w-[22rem]"
     >
       <Hud
         stats={[

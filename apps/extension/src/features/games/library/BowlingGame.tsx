@@ -4,6 +4,7 @@ import { cn } from '@stilltab/ui'
 import type { GameProps } from '../platform/types'
 import { Hud } from './shared/Hud'
 import { CanvasStage } from './shared/CanvasStage'
+import { AimControls } from './shared/AimControls'
 import { useAim, worldPoint } from './shared/useAim'
 import { useCanvasLoop } from './shared/useCanvasLoop'
 import { useRng } from './shared/useRng'
@@ -61,7 +62,7 @@ export default function BowlingGame({ difficulty, seed, paused, onFinish }: Game
     startIds.current = pos.standing === 'all' ? ALL : leftIds.current
     window.setTimeout(() => {
       roll.current = bowling.newRoll(difficulty, startIds.current)
-      aim.current.angle = 0
+      aim.current.angle = -Math.PI / 2
     }, 900)
   }
 
@@ -163,7 +164,7 @@ export default function BowlingGame({ difficulty, seed, paused, onFinish }: Game
       started
       startText=""
       onStart={() => undefined}
-      className="w-[min(18rem,70vw)]"
+      className="w-full max-w-[18rem]"
       {...handlers}
     >
       <Hud
@@ -173,7 +174,7 @@ export default function BowlingGame({ difficulty, seed, paused, onFinish }: Game
           ['Goal', par],
         ]}
       />
-      <label className="flex w-[min(18rem,80vw)] items-center gap-3 text-sm text-fg-muted">
+      <label className="flex w-full max-w-[18rem] items-center gap-3 text-sm text-fg-muted">
         Ball position
         <input
           type="range"
@@ -188,8 +189,9 @@ export default function BowlingGame({ difficulty, seed, paused, onFinish }: Game
           className="flex-1 accent-[var(--st-accent)]"
         />
       </label>
+      <AimControls aim={aim} onShoot={shoot} ready={() => !rolling.current && !ended.current} />
       <div
-        className="grid w-[min(30rem,94vw)] grid-cols-10 gap-px overflow-hidden rounded-field bg-line text-center text-xs"
+        className="grid w-full max-w-[30rem] grid-cols-10 gap-px overflow-hidden rounded-field bg-line text-center text-xs"
         aria-label="Scorecard"
       >
         {Array.from({ length: 10 }, (_, f) => {
@@ -214,7 +216,8 @@ export default function BowlingGame({ difficulty, seed, paused, onFinish }: Game
         {msg}
       </p>
       <p className="text-sm text-fg-subtle">
-        Slide the ball along the foul line, then drag away from where you want it to go and let go. Or: arrows to aim, Space to bowl.
+        Slide the ball along the foul line, aim with the joystick, set the power, then Shoot. You can also drag on the lane, or use arrows
+        and Space.
       </p>
     </CanvasStage>
   )

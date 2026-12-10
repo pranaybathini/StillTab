@@ -101,7 +101,7 @@ export default function FlapGame({ difficulty, seed, paused, onFinish }: GamePro
       startText="Press Space or tap to flap"
       onStart={() => (tap.current = true)}
       onPointerDown={() => (tap.current = true)}
-      className="w-[min(20rem,86vw)]"
+      className="w-full max-w-[20rem]"
     >
       <Hud
         stats={[

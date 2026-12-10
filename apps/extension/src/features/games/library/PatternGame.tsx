@@ -78,7 +78,7 @@ export default function PatternGame({ difficulty, seed, paused, onFinish }: Game
           ))}
         </span>
       </Hud>
-      <div className="grid w-[min(24rem,90vw)] gap-2" style={{ gridTemplateColumns: `repeat(${board.n}, 1fr)` }}>
+      <div className="grid w-full max-w-[24rem] gap-2" style={{ gridTemplateColumns: `repeat(${board.n}, 1fr)` }}>
         {Array.from({ length: board.n * board.n }, (_, i) => {
           const on = showing ? board.lit.includes(i) : picked.includes(i) && board.lit.includes(i)
           const miss = picked.includes(i) && !board.lit.includes(i)

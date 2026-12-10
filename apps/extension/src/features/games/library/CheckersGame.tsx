@@ -79,7 +79,7 @@ export default function CheckersGame({ difficulty, seed, paused, onFinish }: Gam
       <div
         role="grid"
         aria-label="Checkers board. You play the light pieces at the bottom."
-        className="grid w-[min(28rem,92vw)] grid-cols-8 overflow-hidden rounded-[12px]"
+        className="grid w-full max-w-[28rem] grid-cols-8 overflow-hidden rounded-[12px]"
       >
         {Array.from({ length: 64 }, (_, i) => {
           const p = s.b[i]
