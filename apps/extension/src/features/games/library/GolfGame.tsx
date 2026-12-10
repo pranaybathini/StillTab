@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { games } from '@stilltab/core'
 import type { GameProps } from '../platform/types'
+import { sfx } from '../platform/sound'
 import { Hud } from './shared/Hud'
 import { CanvasStage } from './shared/CanvasStage'
 import { AimControls } from './shared/AimControls'
@@ -27,11 +28,13 @@ export default function GolfGame({ difficulty, paused, onFinish }: GameProps) {
     fromWorld: (e) => worldPoint(e, golf.W, golf.H),
     onShoot: (a, p) => {
       g.current = golf.shoot(g.current, a, p)
+      sfx('hit')
     },
   })
 
   const shoot = (a: number, p: number) => {
     g.current = golf.shoot(g.current, a, p)
+    sfx('hit')
   }
 
   const update = (dt: number) => {

@@ -276,10 +276,27 @@ const order = (s: Chess, moves: Move[]): Move[] =>
   })
 
 const MATE = 100000
+
+/** At the end of the search, keep playing out captures so a "free" piece that is really defended is not grabbed. */
+const quiesce = (s: Chess, alpha: number, beta: number, left: number): number => {
+  const stand = (s.turn === 'w' ? 1 : -1) * evaluate(s)
+  if (left <= 0 || stand >= beta) return stand
+  let best = stand
+  if (best > alpha) alpha = best
+  const captures = legalMoves(s).filter((m) => s.b[m.to] || m.ep || m.promo)
+  for (const m of order(s, captures)) {
+    const v = -quiesce(make(s, m), -beta, -alpha, left - 1)
+    if (v > best) best = v
+    if (best > alpha) alpha = best
+    if (alpha >= beta) break
+  }
+  return best
+}
+
 const search = (s: Chess, depth: number, alpha: number, beta: number, ply: number): number => {
   const moves = legalMoves(s)
   if (!moves.length) return inCheck(s) ? -MATE + ply : 0
-  if (depth === 0) return (s.turn === 'w' ? 1 : -1) * evaluate(s)
+  if (depth === 0) return quiesce(s, alpha, beta, 4)
   let best = -Infinity
   for (const m of order(s, moves)) {
     const v = -search(make(s, m), depth - 1, -beta, -alpha, ply + 1)
@@ -290,7 +307,7 @@ const search = (s: Chess, depth: number, alpha: number, beta: number, ply: numbe
   return best
 }
 
-const DEPTH: Record<Level, number> = { easy: 1, medium: 2, hard: 3 }
+const DEPTH: Record<Level, number> = { easy: 1, medium: 2, hard: 4 }
 
 /** The computer's move. Easy slips often, medium sometimes, hard rarely. Returns null if there is no legal move. */
 export const bestMove = (s: Chess, level: Level, rand: () => number): Move | null => {
@@ -323,4 +340,18 @@ export const describe = (s: Chess, m: Move): string => {
   const n = make(s, m)
   const suffix = status(n) === 'checkmate' ? '#' : inCheck(n) ? '+' : ''
   return `${piece}${cap}${squareName(m.to)}${m.promo ? '=' + m.promo.toUpperCase() : ''}${suffix}`
+}
+
+/** A key for "the same position" (pieces, side to move, castling rights, en passant), for draws by repetition. */
+export const positionKey = (s: Chess): string => `${s.b.map((p) => p || '.').join('')} ${s.turn} ${s.castle} ${s.ep}`
+
+/** True once any position has occurred three times. */
+export const threefold = (keys: readonly string[]): boolean => {
+  const n = new Map<string, number>()
+  for (const k of keys) {
+    const c = (n.get(k) ?? 0) + 1
+    if (c >= 3) return true
+    n.set(k, c)
+  }
+  return false
 }

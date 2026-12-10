@@ -19,8 +19,10 @@ export default function ChessGame({ difficulty, seed, paused, onFinish }: GamePr
   const [promo, setPromo] = useState<{ from: number; to: number } | null>(null)
   const [log, setLog] = useState<Played[]>([])
   const [thinking, setThinking] = useState(false)
+  const [keys, setKeys] = useState<string[]>(() => [chess.positionKey(chess.startPosition())])
   const ended = useRef(false)
-  const status = chess.status(pos)
+  const base = chess.status(pos)
+  const status = base === 'playing' && chess.threefold(keys) ? ('repetition' as const) : base
   const mine = pos.turn === 'w'
   const legal = useMemo(() => chess.legalMoves(pos), [pos])
   const targets = sel === null ? [] : legal.filter((m) => m.from === sel)
@@ -31,7 +33,9 @@ export default function ChessGame({ difficulty, seed, paused, onFinish }: GamePr
 
   const play = (m: games.chess.Move) => {
     setLog((l) => [...l, { text: chess.describe(pos, m), from: m.from, to: m.to }])
-    setPos(chess.make(pos, m))
+    const next = chess.make(pos, m)
+    setPos(next)
+    setKeys((k) => [...k, chess.positionKey(next)])
     setSel(null)
     setPromo(null)
   }
@@ -74,17 +78,19 @@ export default function ChessGame({ difficulty, seed, paused, onFinish }: GamePr
         : 'Checkmate. You win!'
       : status === 'stalemate'
         ? 'Stalemate. A draw.'
-        : status === 'fifty'
-          ? 'Drawn by the fifty-move rule.'
-          : status === 'insufficient'
-            ? 'A draw: not enough pieces to mate.'
-            : thinking
-              ? 'Thinking…'
-              : check
-                ? 'Check!'
-                : mine
-                  ? 'Your move'
-                  : ''
+        : status === 'repetition'
+          ? 'A draw: the same position three times.'
+          : status === 'fifty'
+            ? 'Drawn by the fifty-move rule.'
+            : status === 'insufficient'
+              ? 'A draw: not enough pieces to mate.'
+              : thinking
+                ? 'Thinking…'
+                : check
+                  ? 'Check!'
+                  : mine
+                    ? 'Your move'
+                    : ''
 
   return (
     <div className="grid justify-items-center gap-4">

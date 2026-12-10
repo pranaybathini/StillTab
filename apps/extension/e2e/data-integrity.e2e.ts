@@ -18,7 +18,7 @@ const addTask = async (page: Page, title: string) => {
   const box = page.getByLabel('Add a task')
   await box.fill(title)
   await box.press('Enter')
-  await expect(page.getByText(title)).toBeVisible()
+  await expect(page.getByText(title, { exact: true })).toBeVisible()
 }
 
 /** Fills localStorage until not even one more character fits. Returns nothing; leaves the page with no room to write. */

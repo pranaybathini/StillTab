@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react'
 import { arcade, games } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import type { GameProps } from '../platform/types'
+import { sfx } from '../platform/sound'
 import { Hud } from './shared/Hud'
 import { useRng } from './shared/useRng'
 
@@ -29,6 +30,7 @@ export default function PatternGame({ difficulty, seed, paused, onFinish }: Game
   const next = (ok: boolean) => {
     const left = ok ? lives : lives - 1
     setFlash(ok ? 'ok' : 'bad')
+    sfx(ok ? 'good' : 'bad')
     window.setTimeout(() => {
       setFlash(null)
       if (left <= 0) {

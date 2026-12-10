@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, HelpCircle, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, HelpCircle, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react'
 import { arcade } from '@stilltab/core'
 import { Button, cn, IconButton, Segmented } from '@stilltab/ui'
 import { useArcade } from '@/state/arcadeStore'
@@ -7,6 +7,7 @@ import { DIFFICULTY_LABEL, formatScore, mmss } from './format'
 import { lastDifficulty, rememberDifficulty } from './lastDifficulty'
 import { GameArt } from '../views/GameArt'
 import { ResultCard } from './ResultCard'
+import { setSound, sfx, useSound } from './sound'
 import type { GameDef, RunEnd } from './types'
 
 type Phase = 'intro' | 'play' | 'result'
@@ -28,6 +29,7 @@ export function GameShell({ def, daily, onExit }: { def: GameDef; daily?: DailyP
   const [run, setRun] = useState(0)
   const [seed, setSeed] = useState(() => daily?.seed ?? Math.floor(Math.random() * 2 ** 31))
   const [paused, setPaused] = useState(false)
+  const sound = useSound()
   const [help, setHelp] = useState(false)
   const [report, setReport] = useState<(arcade.RunReport & { end: RunEnd; seconds: number }) | null>(null)
   const state = useArcade((s) => s.state)
@@ -74,6 +76,7 @@ export function GameShell({ def, daily, onExit }: { def: GameDef; daily?: DailyP
         daily: !!daily,
       })
       setReport({ ...r, end, seconds })
+      sfx(r.newBest ? 'best' : end.outcome === 'win' ? 'win' : 'lose')
       setPaused(false)
       setPhase('result')
     },
@@ -90,6 +93,7 @@ export function GameShell({ def, daily, onExit }: { def: GameDef; daily?: DailyP
     setDifficulty(d)
     setRun((n) => n + 1)
     setPhase('play')
+    sfx('start')
     if (!daily) rememberDifficulty(def.id, d)
   }
 
@@ -136,6 +140,9 @@ export function GameShell({ def, daily, onExit }: { def: GameDef; daily?: DailyP
               </IconButton>
             </>
           )}
+          <IconButton label={sound ? 'Sound on. Turn off' : 'Sound off. Turn on'} onClick={() => setSound(!sound)}>
+            {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </IconButton>
           <IconButton label={help ? 'Hide how to play' : 'How to play'} onClick={() => setHelp((h) => !h)}>
             <HelpCircle size={17} />
           </IconButton>

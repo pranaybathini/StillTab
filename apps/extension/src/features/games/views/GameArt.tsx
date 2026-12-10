@@ -17,8 +17,11 @@ export function GameArt({ def, className, big = false }: { def: GameDef; classNa
       }}
     >
       {def.Preview ? (
-        <div className={cn('aspect-square opacity-90', big ? 'h-[82%]' : 'h-[78%]')}>
-          <def.Preview />
+        // An absolutely placed box has a definite height, so the square preview inside it sizes reliably.
+        <div className={cn('absolute inset-0 flex items-center justify-center', big ? 'p-6' : 'p-3')}>
+          <div className="aspect-square h-full max-w-full opacity-90">
+            <def.Preview />
+          </div>
         </div>
       ) : (
         <Icon size={big ? 64 : 34} strokeWidth={1.4} className="text-fg/80" />

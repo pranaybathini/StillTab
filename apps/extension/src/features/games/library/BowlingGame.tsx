@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { arcade, games } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import type { GameProps } from '../platform/types'
+import { sfx } from '../platform/sound'
 import { Hud } from './shared/Hud'
 import { CanvasStage } from './shared/CanvasStage'
 import { AimControls } from './shared/AimControls'
@@ -69,6 +70,7 @@ export default function BowlingGame({ difficulty, seed, paused, onFinish }: Game
   const shoot = (angle: number, power: number) => {
     if (rolling.current || ended.current) return
     rolling.current = true
+    sfx('hit')
     // The shot is a slingshot: `angle` points where the ball goes. Convert to "off straight ahead", limited so it stays on the lane.
     const off = Math.max(-0.45, Math.min(0.45, angle + Math.PI / 2))
     roll.current = bowling.launch(roll.current, ballX.current, off, power, difficulty, rng)

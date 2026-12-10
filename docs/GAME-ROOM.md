@@ -112,7 +112,7 @@ Rules:
   version is skipped with a warning.
 - **Backup.** Export includes an `arcade` section; importing a backup without one leaves current progress alone. Import has Undo.
 - **Erase.** "Erase all data" removes every `stilltab:` key, including this one.
-- `stilltab:arcade-last` remembers the last level you chose.
+- `stilltab:arcade-last` remembers the last level you chose, and `stilltab:arcade-sound` whether sound is on.
 
 ## Testing
 
@@ -125,15 +125,15 @@ npm run test:e2e -w @stilltab/extension   # includes e2e/games.e2e.ts
 - Engines are unit tested for rules, level configs, scoring and edge cases: chess against the reference move counts (perft),
   checkers captures and crowning, bowling's full scoring, physics conservation, generators solvable for many seeds.
 - `e2e/games.e2e.ts` opens the room, walks the tabs, checks all 30 games are listed, opens **every game** and leaves it checking
-  for page errors, and checks damaged saved data does not break the room.
+  for page errors, and checks damaged saved data does not break the room, that saved bests show on the game cards (a past crash), that sound is off by default and remembered, and that game progress survives export, wipe and restore.
 - Manual pass: play each game at each level, with the keyboard only, with the window narrowed to 390px, and with
   reduced motion turned on in the system settings.
 
 ## Known limitations
 
-- Chess and Checkers use a small fixed-depth search: strong enough to be a game, not an engine. Chess has no draw by repetition.
+- Chess and Checkers use a small fixed-depth search with a capture search at the end: strong enough to be a game, not an engine. On hard, Chess can think for up to about two seconds in a busy position, and the page waits while it does (it is not run in a background thread).
 - Solitaire deals are random; not every deal is winnable (it says so when no moves remain).
 - Kakuro and Nonogram puzzles are generated and checked by the rules, not by uniqueness, so a puzzle can have more than one valid
   solution; any valid solution counts.
 - Pool is a solo practice table, not an eight-ball match.
-- Games do not play sounds.
+- Sound is optional and off by default (a toggle in the game header, remembered in `stilltab:arcade-sound`). It is a few synthesized tones, not music, and only some games make in-game sounds (Echo, Reaction, Pattern memory, and the ball shots in Pool, Mini golf and Bowling); every game plays tones for start and result.

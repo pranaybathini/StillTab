@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { arcade } from '@stilltab/core'
 import { useArcade } from '@/state/arcadeStore'
 import { formatScore } from '../platform/format'
@@ -7,7 +8,9 @@ import { GameArt } from './GameArt'
 /** One game in a grid or row. The whole card is the button. */
 export function GameCard({ def, onPlay, compact = false }: { def: GameDef; onPlay: () => void; compact?: boolean }) {
   const meta = arcade.gameMeta(def.id) as arcade.GameMeta
-  const head = useArcade((s) => arcade.headlineBest(s.state, def.id))
+  // Select the stable state, then derive: a selector that builds a new object each call makes the store loop forever.
+  const state = useArcade((s) => s.state)
+  const head = useMemo(() => arcade.headlineBest(state, def.id), [state, def.id])
   return (
     <button
       type="button"

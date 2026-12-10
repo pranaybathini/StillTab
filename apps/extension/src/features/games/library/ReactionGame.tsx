@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { games } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import type { GameProps } from '../platform/types'
+import { sfx } from '../platform/sound'
 import { Hud } from './shared/Hud'
 import { useRng } from './shared/useRng'
 
@@ -19,7 +20,14 @@ export default function ReactionGame({ difficulty, seed, paused, onFinish }: Gam
 
   useEffect(() => {
     if (state !== 'wait' || paused) return
-    const t = window.setTimeout(() => ((goAt.current = performance.now()), setState('go')), recall.reactionDelay(difficulty, rng) * 1000)
+    const t = window.setTimeout(
+      () => {
+        goAt.current = performance.now()
+        setState('go')
+        sfx('go')
+      },
+      recall.reactionDelay(difficulty, rng) * 1000,
+    )
     return () => window.clearTimeout(t)
   }, [state, paused, difficulty]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -31,6 +39,7 @@ export default function ReactionGame({ difficulty, seed, paused, onFinish }: Gam
     }
     if (state === 'wait') {
       setBad((b) => b + 1)
+      sfx('bad')
       return setState('early')
     }
     if (state === 'go') {

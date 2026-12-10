@@ -32,13 +32,14 @@ import {
 } from 'lucide-react'
 import { mmss } from '../platform/format'
 import type { GameDef } from '../platform/types'
+import { STILL_PREVIEWS } from '../previews2'
 import { ConnectPreview, G2048Preview, LightsPreview, SlidePreview, SudokuPreview, WordPreview } from '../previews'
 
 /**
  * Every playable game. To add one: write a component that takes `GameProps` (see `platform/types.ts`), add its metadata
  * to the catalog in `packages/core/src/arcade/catalog.ts`, and add one entry here. See docs/GAME-ROOM.md.
  */
-export const GAME_DEFS: readonly GameDef[] = [
+const RAW_DEFS: readonly GameDef[] = [
   {
     id: 'sudoku',
     icon: Grid3x3,
@@ -330,3 +331,8 @@ export const GAME_DEFS: readonly GameDef[] = [
     load: () => import('./CrossGame'),
   },
 ]
+
+/** Every game, with a still picture on its tile where it has no live board render of its own. */
+export const GAME_DEFS: readonly GameDef[] = RAW_DEFS.map((d) =>
+  d.Preview || !STILL_PREVIEWS[d.id] ? d : { ...d, Preview: STILL_PREVIEWS[d.id] },
+)

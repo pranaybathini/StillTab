@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { arcade, games } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import type { GameProps } from '../platform/types'
+import { padTone } from '../platform/sound'
 import { Hud } from './shared/Hud'
 import { useRng } from './shared/useRng'
 
@@ -26,7 +27,15 @@ export default function EchoGame({ difficulty, seed, paused, onFinish }: GamePro
     const step = recall.echoStep(difficulty, seq.length)
     const timers: number[] = []
     seq.forEach((p, i) => {
-      timers.push(window.setTimeout(() => setLit(p), 600 + i * step))
+      timers.push(
+        window.setTimeout(
+          () => {
+            setLit(p)
+            padTone(p)
+          },
+          600 + i * step,
+        ),
+      )
       timers.push(window.setTimeout(() => setLit(null), 600 + i * step + step * 0.6))
     })
     timers.push(window.setTimeout(() => (setPhase('input'), setAt(0)), 600 + seq.length * step))
@@ -36,6 +45,7 @@ export default function EchoGame({ difficulty, seed, paused, onFinish }: GamePro
   const press = (p: number) => {
     if (phase !== 'input' || paused) return
     setLit(p)
+    padTone(p)
     window.setTimeout(() => setLit(null), 150)
     if (p !== seq[at]) {
       setWrong(true)

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { games } from '@stilltab/core'
 import type { GameProps } from '../platform/types'
+import { sfx } from '../platform/sound'
 import { Hud } from './shared/Hud'
 import { CanvasStage } from './shared/CanvasStage'
 import { AimControls } from './shared/AimControls'
@@ -30,11 +31,17 @@ export default function PoolGame({ difficulty, seed, paused, onFinish }: GamePro
     maxPull: 90,
     fromWorld: (e) => worldPoint(e, pool.W, pool.H),
     onShoot: (a, p) => {
-      if (!g.current.moving && !ended.current) g.current = pool.shoot(g.current, a, p)
+      if (!g.current.moving && !ended.current) {
+        g.current = pool.shoot(g.current, a, p)
+        sfx('hit')
+      }
     },
   })
   const shoot = (a: number, p: number) => {
-    if (!g.current.moving && !ended.current) g.current = pool.shoot(g.current, a, p)
+    if (!g.current.moving && !ended.current) {
+      g.current = pool.shoot(g.current, a, p)
+      sfx('hit')
+    }
   }
 
   const update = (dt: number) => {

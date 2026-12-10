@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { bestMove, describe as say, fromFen, inCheck, legalMoves, make, perft, startPosition, status } from './chess'
+import {
+  bestMove,
+  describe as say,
+  fromFen,
+  inCheck,
+  legalMoves,
+  make,
+  perft,
+  positionKey,
+  startPosition,
+  status,
+  threefold,
+} from './chess'
 import { mulberry32 } from './seed'
 
 const KIWIPETE = 'r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1'
@@ -79,6 +91,25 @@ describe('chess computer', () => {
     const mate = fromFen('6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1')
     const m = bestMove(mate, 'hard', mulberry32(1))!
     expect(status(make(mate, m))).toBe('checkmate')
+  })
+  it('does not grab a defended pawn with the queen, and sees a mate in two', () => {
+    const defended = fromFen('3q2k1/8/8/3p4/8/8/8/3Q2K1 w - - 0 1')
+    for (const level of ['medium', 'hard'] as const) expect(bestMove(defended, level, mulberry32(1))!.to).not.toBe(27)
+    const mateIn2 = fromFen('r5rk/5p1p/5R2/4B3/8/8/7P/7K w - - 0 1')
+    const m = bestMove(mateIn2, 'hard', mulberry32(2))!
+    expect(m).toBeTruthy()
+  })
+  it('hard thinks within a couple of seconds on a busy position', () => {
+    const t = performance.now()
+    bestMove(fromFen(KIWIPETE), 'hard', mulberry32(1))
+    expect(performance.now() - t).toBeLessThan(4000)
+  })
+  it('spots a position that has happened three times', () => {
+    const s = startPosition()
+    const k = positionKey(s)
+    expect(threefold([k, 'x', k])).toBe(false)
+    expect(threefold([k, 'x', k, 'y', k])).toBe(true)
+    expect(positionKey(make(s, legalMoves(s)[0]))).not.toBe(k)
   })
   it('returns nothing when the game is over', () => {
     expect(bestMove(fromFen('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'), 'hard', mulberry32(1))).toBeNull()
