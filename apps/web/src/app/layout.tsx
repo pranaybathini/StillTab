@@ -18,15 +18,18 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0d0c' },
-    { media: '(prefers-color-scheme: light)', color: '#f6f7f5' },
-  ],
+  themeColor: [{ color: '#0b0d0c' }],
 }
+
+const THEME_SCRIPT = `try{var t=localStorage.getItem('stilltab-theme');if(t==='light'||t==='dark'||t==='paper')document.documentElement.dataset.theme=t}catch(e){}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={figtree.variable}>
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+      <head>
+        {/* Sets the saved theme before first paint, so a chosen theme never flashes the wrong one. */}
+        <script>{THEME_SCRIPT}</script>
+      </head>
       <body className="min-h-[100dvh] bg-bg text-fg">
         <a
           href="#main"

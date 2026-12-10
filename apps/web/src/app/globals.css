@@ -5,6 +5,22 @@
  * Shape rule: panels and images 24px (rounded-3xl), controls are pills (rounded-full), inputs 14px.
  */
 :root {
+  color-scheme: dark;
+  --bg: #0b0d0c;
+  --surface: #131614;
+  --surface-2: #1b1f1c;
+  --line: rgb(230 240 230 / 0.08);
+  --fg: #eef2ec;
+  --fg-muted: #a9b2a8;
+  --fg-subtle: #7d867c;
+  --accent: #b8d48f;
+  --accent-soft: rgb(184 212 143 / 0.12);
+  --accent-fg: #142008;
+  --shadow: 0 30px 80px -30px rgb(0 0 0 / 0.75);
+}
+/* Dark is the default. Light and Paper are chosen with the switch and set data-theme on <html> (see ThemeScript). */
+:root[data-theme='light'] {
+  color-scheme: light;
   --bg: #f6f7f5;
   --surface: #ffffff;
   --surface-2: #eceeea;
@@ -17,20 +33,19 @@
   --accent-fg: #f3f8ec;
   --shadow: 0 30px 70px -30px rgb(20 30 20 / 0.25);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0d0c;
-    --surface: #131614;
-    --surface-2: #1b1f1c;
-    --line: rgb(230 240 230 / 0.08);
-    --fg: #eef2ec;
-    --fg-muted: #a9b2a8;
-    --fg-subtle: #7d867c;
-    --accent: #b8d48f;
-    --accent-soft: rgb(184 212 143 / 0.12);
-    --accent-fg: #142008;
-    --shadow: 0 30px 80px -30px rgb(0 0 0 / 0.75);
-  }
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --bg: #f3ead8;
+  --surface: #faf4e6;
+  --surface-2: #e9dfc8;
+  --line: rgb(70 50 15 / 0.14);
+  --fg: #2a2318;
+  --fg-muted: #574c39;
+  --fg-subtle: #766a54;
+  --accent: #7a5718;
+  --accent-soft: rgb(122 87 24 / 0.12);
+  --accent-fg: #fbf3df;
+  --shadow: 0 30px 70px -30px rgb(70 50 15 / 0.3);
 }
 
 @theme inline {
@@ -197,5 +212,80 @@ body {
     [aria-disabled='true']
   ) {
     cursor: not-allowed;
+  }
+}
+
+/* Lightbox: a native <dialog> so focus is trapped and Esc closes it. One authored moment, and none under reduced motion. */
+.st-lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.st-lightbox::backdrop {
+  background: rgb(8 10 9 / 0.86);
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-lightbox[open] {
+    animation: st-lightbox-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .st-lightbox[open]::backdrop {
+    animation: st-lightbox-fade 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes st-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+}
+@keyframes st-lightbox-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The line between two synced computers: a pulse runs along it. Still under reduced motion. */
+.st-sync-line {
+  background: linear-gradient(to bottom, transparent, var(--color-line, rgb(128 128 128 / 0.4)), transparent);
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .st-sync-line {
+    background: linear-gradient(to right, transparent, var(--color-line, rgb(128 128 128 / 0.4)), transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-sync-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent, var(--color-accent, #b6d08a), transparent);
+    transform: translateY(-100%);
+    animation: st-sync-pulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  @media (min-width: 1024px) {
+    .st-sync-line::after {
+      background: linear-gradient(to right, transparent, var(--color-accent, #b6d08a), transparent);
+      transform: translateX(-100%);
+      animation-name: st-sync-pulse-x;
+    }
+  }
+}
+@keyframes st-sync-pulse {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes st-sync-pulse-x {
+  to {
+    transform: translateX(100%);
   }
 }

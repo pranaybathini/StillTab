@@ -38,13 +38,13 @@ Small tools, close by
 - Calendar: connect a Google, Outlook, iCloud or Proton calendar with its private iCal link and see the coming week, plus the next event at a glance (optionally in the top bar).
 - Todoist: see what's due, tick tasks off and add new ones.
 - Tab stash: save the tabs of a window to a list and reopen them later.
-- Build your own simple widgets without code.
 
 Free
 - Everything is free. There are no in-app purchases.
 
 Your data
 - Your tasks, notes, settings and layout are stored in your browser on your device. There are no accounts, no ads, no analytics and no Stilltab server.
+- Optional sync: turn it on in settings to carry your look and layout between computers through Chrome's own sync. Tasks, notes and photos are never synced.
 - Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location; if your device cannot find it, it estimates a city from your IP address), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
 - Chrome shows one prompt at install, to detect your location; Stilltab reads it only when you tap "Use my location" in Weather. Other extra permissions are asked only at the moment you use a feature, and there is no permission to read every website. You can back up and restore your settings to a file.
 
@@ -66,7 +66,7 @@ Stilltab does not change your browser's search settings or homepage. It replaces
 | Backup export and import | `core/backup.ts`, `studio/ImportBackup.tsx` |
 | Notifications for focus end (optional permission) | `background.ts`, `shared/platform/notifications.ts` |
 
-Not claimed: "nothing leaves your device", "works offline everywhere" (weather, calendar, Todoist and the daily photo need a connection), "free forever", sync across devices, Edge or Firefox support.
+Not claimed: "nothing leaves your device", "works offline everywhere" (weather, calendar, Todoist and the daily photo need a connection), "free forever", sync of tasks, notes or photos (only look and layout sync, through Chrome, and only if turned on), Edge or Firefox support.
 
 ## Permission justifications (paste into the dashboard)
 

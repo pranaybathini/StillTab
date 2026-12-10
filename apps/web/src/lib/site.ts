@@ -12,9 +12,15 @@ export const site = {
   /** Shown on policy pages. */
   publisher: process.env.NEXT_PUBLIC_PUBLISHER ?? PROJECT.publisher,
   donateUrl: PROJECT.donateUrl,
+  /** The developer's own site. Stilltab is a personal project. */
+  homeUrl: 'https://pranaybathini.com',
+  homeHost: 'pranaybathini.com',
   policiesUpdated: '10 December 2026',
   description:
     'A calm, customisable new tab for Chrome. Beautiful photos, a clock, shortcuts and small tools you place anywhere. Free, private, no account.',
 }
+
+/** A ready-to-open email to the developer. */
+export const mailTo = (subject: string) => `mailto:${site.supportEmail}?subject=${encodeURIComponent(subject)}`
 
 export const formatPrice = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`

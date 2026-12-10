@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { site } from '@/lib/site'
+import { mailTo, site } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Support Stilltab',
@@ -24,8 +24,12 @@ export default function SupportPage() {
       <header className="mb-10 grid gap-4">
         <h1 className="font-display text-[clamp(2.4rem,5vw,3.6rem)] leading-[1.05] tracking-tight">Support Stilltab</h1>
         <p className="max-w-[54ch] text-lg text-fg-muted">
-          Stilltab is free, with no ads and no accounts. I build and maintain it in my spare time. If it makes your day a little calmer, a
-          donation helps me keep it going. Nothing is locked either way.
+          Stilltab is a personal project by{' '}
+          <a href={site.homeUrl} className="text-fg underline decoration-accent decoration-2 underline-offset-4">
+            {site.homeHost}
+          </a>
+          , and it is completely free, with no ads and no accounts. I build and maintain it in my spare time. If it makes your day a little
+          calmer, a donation helps me keep it going. Nothing is locked either way.
         </p>
       </header>
 
@@ -61,7 +65,11 @@ export default function SupportPage() {
       </section>
 
       <p className="mt-14 text-sm text-fg-subtle">
-        Payments happen on those services, under their own privacy policies. Stilltab never sees them. Questions:{' '}
+        Want a feature that is missing?{' '}
+        <a href={mailTo('Stilltab feature request')} className="underline decoration-accent underline-offset-4 hover:text-fg">
+          Email the developer
+        </a>
+        . Payments happen on those services, under their own privacy policies. Stilltab never sees them. Questions:{' '}
         <a href={`mailto:${site.supportEmail}`} className="underline decoration-accent underline-offset-4">
           {site.supportEmail}
         </a>

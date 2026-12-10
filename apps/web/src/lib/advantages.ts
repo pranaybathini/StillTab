@@ -50,6 +50,10 @@ export const ADVANTAGES: AdvantageGroup[] = [
     items: [
       { title: 'Earlier versions', detail: 'Automatic snapshots you can roll back to.' },
       { title: 'Backups and export', detail: 'Save everything to a file and bring it back.' },
+      {
+        title: 'Optional sync through Chrome',
+        detail: 'Look and layout follow you between computers. No account, and off until you turn it on.',
+      },
     ],
   },
 ]

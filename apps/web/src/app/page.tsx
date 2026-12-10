@@ -5,10 +5,14 @@ import { games, PAID_PLANS, PRICES } from '@stilltab/core'
 import { AddToChrome } from '@/components/AddToChrome'
 import { TryOnline } from '@/components/TryOnline'
 import { LiveHero } from '@/components/home/LiveHero'
+import { Customisations } from '@/components/home/Customisations'
+import { FeatureIndex } from '@/components/home/FeatureIndex'
+import { ProfilesScreens } from '@/components/home/ProfilesScreens'
+import { SyncSection } from '@/components/home/SyncSection'
 import { Showcase } from '@/components/home/Showcase'
 import { StyleDemo } from '@/components/home/StyleDemo'
 import { Reveal } from '@/components/Reveal'
-import { formatPrice } from '@/lib/site'
+import { formatPrice, mailTo, site } from '@/lib/site'
 
 const MARQUEE = [
   'lake-dusk',
@@ -51,6 +55,10 @@ export default function Home() {
         </Reveal>
         <Showcase />
       </section>
+
+      <ProfilesScreens />
+      <Customisations />
+      <SyncSection />
 
       {/* Bento of live details. */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
@@ -130,6 +138,8 @@ export default function Home() {
         </div>
       </section>
 
+      <FeatureIndex />
+
       {/* Pricing, short. */}
       {PAID_PLANS && (
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
@@ -167,16 +177,29 @@ export default function Home() {
       {!PAID_PLANS && (
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <Reveal className="grid justify-items-start gap-5">
-            <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Free, supported by donations.</h2>
-            <p className="max-w-[52ch] text-lg text-fg-muted">
-              Nothing is locked. If Stilltab makes your day a little calmer, you can help keep it going.
+            <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Completely free. Built by one person.</h2>
+            <p className="max-w-[56ch] text-lg text-fg-muted">
+              Stilltab is a personal project by{' '}
+              <a href={site.homeUrl} className="text-fg underline decoration-accent decoration-2 underline-offset-4">
+                {site.homeHost}
+              </a>
+              . Nothing is locked and there are no ads. If it makes your day a little calmer, you can help keep it going. Missing something?
+              Tell me and it may be next.
             </p>
-            <Link
-              href="/support"
-              className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-accent-fg transition-transform duration-200 ease-calm hover:-translate-y-px active:translate-y-px"
-            >
-              Support Stilltab
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/support"
+                className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-accent-fg transition-transform duration-200 ease-calm hover:-translate-y-px active:translate-y-px"
+              >
+                Support Stilltab
+              </Link>
+              <a
+                href={mailTo('Stilltab feature request')}
+                className="inline-flex h-12 items-center rounded-full px-6 font-medium ring-1 ring-line transition-[transform,background-color] duration-200 ease-calm hover:-translate-y-px hover:bg-surface active:translate-y-px"
+              >
+                Request a feature
+              </a>
+            </div>
           </Reveal>
         </section>
       )}
