@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: 'Stilltab: a calm new tab for Chrome', template: '%s · Stilltab' },
   description: site.description,
+  alternates: { canonical: './' },
   icons: { icon: '/brand/icon.svg', apple: '/brand/icon-512.png' },
   openGraph: { type: 'website', siteName: 'Stilltab', images: [{ url: '/shots/hero.jpg', width: 2880, height: 1800 }] },
   twitter: { card: 'summary_large_image' },

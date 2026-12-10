@@ -12,6 +12,7 @@ import { SyncSection } from '@/components/home/SyncSection'
 import { Showcase } from '@/components/home/Showcase'
 import { StyleDemo } from '@/components/home/StyleDemo'
 import { Reveal } from '@/components/Reveal'
+import { JsonLd } from '@/components/blog/JsonLd'
 import { formatPrice, mailTo, site } from '@/lib/site'
 
 const MARQUEE = [
@@ -32,6 +33,29 @@ const SUDOKU = games.sudoku.generate(games.mulberry32(20261125), 'easy').puzzle
 export default function Home() {
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: site.name,
+            url: site.url,
+            description: site.description,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: site.name,
+            url: site.url,
+            description: site.description,
+            applicationCategory: 'ProductivityApplication',
+            operatingSystem: 'Chrome',
+            image: `${site.url}/shots/hero.jpg`,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            author: { '@type': 'Person', name: site.publisher, url: site.homeUrl },
+          },
+        ]}
+      />
       <LiveHero />
 
       {/* Photo library, drifting by. */}

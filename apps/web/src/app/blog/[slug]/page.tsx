@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ThemeSwitch } from '@/components/ThemeSwitch'
 import { ZoomImage } from '@/components/ZoomImage'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
@@ -88,7 +87,6 @@ export default async function Post({ params }: Props) {
             {group.name}
           </Link>
         </nav>
-        <ThemeSwitch />
       </div>
 
       <header className="grid gap-6">
