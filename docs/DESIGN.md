@@ -57,7 +57,7 @@ Dropdowns use one custom `Select` (listbox) primitive rendered into a floating l
 
 The accent tints every panel slightly (6% mix) as well as buttons, switches and the active dock item. The clock as a whole takes the accent too: its ink is the canvas colour mixed 60% with the accent's pale variant (the dark variant on light paper backgrounds), so changing the accent visibly changes the clock, not just a detail of it.
 
-Every widget is a `WidgetDef` (`apps/extension/src/features/widgets/registry.tsx`) with an id, title, description, icon and component. The dock, the pinned column and Studio all read from this registry. `WidgetFrame` gives every widget the same header, padding and pin/close actions, plus an error boundary. This is the seam where the PRD's declarative widget definitions will plug in later.
+Every widget is a `WidgetDef` (`apps/extension/src/features/widgets/registry.tsx`) with an id, title, description, icon and component. The dock, the pinned column and Studio all read from this registry. `WidgetFrame` gives every widget the same header, padding and pin/close actions, plus an error boundary.
 
 ## Layouts
 

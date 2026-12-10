@@ -1,4 +1,3 @@
-import { PAID_PLANS } from '@stilltab/core'
 import Image from 'next/image'
 import Link from 'next/link'
 import { mailTo, site } from '@/lib/site'
@@ -11,12 +10,6 @@ const COLS = [
       ['/blog', 'Blog'],
       ['/compare', 'Why Stilltab'],
       ['/support', 'Support'],
-      ...(PAID_PLANS
-        ? ([
-            ['/pricing', 'Pricing'],
-            ['/account', 'Account'],
-          ] as const)
-        : []),
     ],
   },
   {
@@ -24,7 +17,6 @@ const COLS = [
     links: [
       ['/privacy', 'Privacy'],
       ['/terms', 'Terms'],
-      ...(PAID_PLANS ? ([['/refunds', 'Refunds']] as const) : []),
       ['/security', 'Security'],
     ],
   },

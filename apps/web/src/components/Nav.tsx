@@ -1,5 +1,4 @@
 'use client'
-import { PAID_PLANS } from '@stilltab/core'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -11,12 +10,6 @@ const LINKS = [
   { href: '/#features', label: 'Features' },
   { href: '/blog', label: 'Blog' },
   { href: '/compare', label: 'Why Stilltab' },
-  ...(PAID_PLANS
-    ? [
-        { href: '/pricing', label: 'Pricing' },
-        { href: '/account', label: 'Account' },
-      ]
-    : []),
   { href: '/support', label: 'Support' },
 ]
 

@@ -47,3 +47,29 @@ jobs:
           name: playwright-traces
           path: apps/extension/test-results
           retention-days: 7
+
+  # The website is not built by `npm run check` (that builds the extension), so build it here too.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build website (no environment variables needed)
+        run: npm run build -w @stilltab/web
+
+  # Known vulnerabilities in the dependency tree. Production dependencies must be clean; dev tooling may warn.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev
+      - run: npm audit --audit-level=high

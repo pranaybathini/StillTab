@@ -4,9 +4,9 @@ import type { SoundId } from '@stilltab/core'
 /**
  * Ambient soundscapes through the Web Audio API.
  *
- * Rain, river, ocean, fire and city are real recordings shipped with the extension (`public/sounds/<id>.mp3`,
- * Mixkit Sound Effects Free License), cut into seamless loops (the tail crossfaded into the head), so they
- * work offline and nothing is fetched from the network. If a file cannot be loaded the synthesised scape
+ * Rain, river, ocean, fire and city are audio files shipped with the extension (`public/sounds/<id>.mp3`): CC0 recordings
+ * (rain, river, ocean) and two generated ones (fire, city), all built by `scripts/build-media.mjs` into seamless loops
+ * (the tail crossfaded into the head), so they work offline and nothing is fetched from the network. If a file cannot be loaded the synthesised scape
  * below plays instead. White noise is generated.
  */
 

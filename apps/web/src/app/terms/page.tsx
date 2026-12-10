@@ -38,10 +38,6 @@ export default function Terms() {
       <h2>Free features and donations</h2>
       <ul>
         <li>Donations are voluntary. They buy nothing and unlock nothing.</li>
-        <li>
-          We may offer paid extras later. Features that are free today will not move behind a payment, and these terms will be updated
-          first.
-        </li>
         <li>Features may change, and we may stop offering Stilltab.</li>
       </ul>
 

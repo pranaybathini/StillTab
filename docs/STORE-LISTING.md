@@ -6,7 +6,7 @@ Source of truth for the listing copy and the dashboard answers. Every claim belo
 
 Stilltab replaces the new tab page with one customisable new tab: a clock, search, shortcuts and a few small widgets, on a background you choose.
 
-(Everything in the product is a part of that page. Do not add feeds, mail or other unrelated services; see RESEARCH.md section 3, item 6.)
+(Everything in the product is a part of that page. Do not add feeds, mail or other unrelated services.)
 
 ## Name and summary
 

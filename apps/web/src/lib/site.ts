@@ -22,5 +22,3 @@ export const site = {
 
 /** A ready-to-open email to the developer. */
 export const mailTo = (subject: string) => `mailto:${site.supportEmail}?subject=${encodeURIComponent(subject)}`
-
-export const formatPrice = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`

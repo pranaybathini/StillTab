@@ -1,9 +1,8 @@
 import type { MetadataRoute } from 'next'
-import { PAID_PLANS } from '@stilltab/core'
 import { FEATURES, PUBLISHED } from '@/content'
 import { site } from '@/lib/site'
 
-const pages = ['', '/blog', '/compare', '/support', '/privacy', '/terms', '/security', ...(PAID_PLANS ? ['/pricing'] : [])]
+const pages = ['', '/blog', '/compare', '/support', '/privacy', '/terms', '/security']
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

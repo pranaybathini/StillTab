@@ -1,6 +1,25 @@
 # Changelog
 
+All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com), and the project follows [Semantic Versioning](https://semver.org).
+
 ## Unreleased
+
+### Open source
+
+- Released under GPL-3.0-only. Added `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
+- Added documentation: development guide, permissions, releasing, and architecture diagrams.
+- GitHub: issue and pull request templates, Dependabot, and CI jobs for the website build and `npm audit`.
+- Fixed a moderate advisory in a development-only dependency (`css-what`).
+- Removed the unfinished paid-plans code: accounts, sign-in, device linking, Paddle checkout, the Supabase schema, pricing and refunds pages, and Pro labels. Stilltab is free with no accounts.
+- Replaced the Mixkit sounds with CC0 recordings (rain, river, ocean) and two generated sounds (fire, city), rebuilt by `apps/extension/scripts/build-media.mjs`. The two video backgrounds stay (Mixkit Stock Video Free License) and are now 2560x1440.
+- Removed internal planning, pricing and audit documents.
+
+## 0.1.0 (first public release, not yet published)
+
+The first version: a calm new tab with a clock, search, shortcuts, tasks, focus timer, breathing, notes, weather, calendar and
+Todoist, tab stash, profiles and screens, backups with recovery snapshots, and the Game Room below.
+
+### Game Room 2.0
 
 ### Game Room 2.0
 

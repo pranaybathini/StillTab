@@ -1,21 +1,17 @@
 import type { NextConfig } from 'next'
 
-const paddleHosts = 'https://*.paddle.com https://cdn.paddle.com https://sandbox-buy.paddle.com https://buy.paddle.com'
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
-
 /**
- * Security headers for every page. Scripts only from this site and Paddle's checkout; frames only from Paddle;
- * no plugins; the site cannot be framed by others (clickjacking).
+ * Security headers for every page. Scripts only from this site; no frames, no plugins; the site cannot be framed by others (clickjacking).
  */
 const csp = [
   "default-src 'self'",
   // Next.js inline bootstrap needs 'unsafe-inline' unless nonces are wired up (see SECURITY-AUDIT.md, W-3).
-  `script-src 'self' 'unsafe-inline' ${paddleHosts}${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${paddleHosts}`,
+  "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${supabase} ${paddleHosts}`,
-  `frame-src ${paddleHosts}`,
+  "connect-src 'self'",
+  "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -26,7 +22,7 @@ const csp = [
 /**
  * The online demo at /try: the extension's own web build (`npm run build:demo -w @stilltab/extension`, written to
  * public/try). It needs what the new tab itself needs (weather, the daily photo, bundled media) and nothing from
- * the site (no Paddle, no Supabase), so it gets its own, narrower list. It never sees the visitor's account.
+ * the site, so it gets its own, narrower list.
  */
 const demoCsp = [
   "default-src 'self'",
@@ -63,7 +59,7 @@ const config: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://buy.paddle.com" "https://sandbox-buy.paddle.com")',
+            value: 'camera=(), microphone=(), geolocation=(), payment=()',
           },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
         ],

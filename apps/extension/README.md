@@ -17,6 +17,6 @@ The new-tab app, packaged as a Chrome MV3 extension with WXT (`src/entrypoints/`
 ## Storage and network
 
 - In the extension, data lives in `chrome.storage.local` through `src/shared/platform/storage.ts` (the plain web build falls back to `localStorage`). Writes from tabs and the service worker are serialised with a Web Lock and merged, and earlier versions are kept as recoverable snapshots.
-- Backgrounds load from the Unsplash CDN, weather from Open-Meteo and BigDataCloud. Everything else stays on the device.
+- Photos, videos, sounds and fonts ship inside the extension. Weather comes from Open-Meteo (and BigDataCloud if you use device location); the optional daily photo from Wikimedia Commons. Everything else stays on the device. See `docs/PRIVACY.md`.
 - Site icons come from Chrome's own `_favicon` API (extension only; the web build shows letter tiles). No third-party icon service is used.
-- Ambient sounds are synthesised with Web Audio (`features/widgets/focus/ambience.ts`), so there is nothing to license.
+- Rain, river, ocean, fire and city sounds are bundled files (CC0 recordings, plus generated fire and city; rebuild with `scripts/build-media.mjs`). The two video backgrounds are Mixkit clips; the other ambient sounds are synthesised with Web Audio (`features/widgets/focus/ambience.ts`). Licences: `THIRD_PARTY_NOTICES.md`.

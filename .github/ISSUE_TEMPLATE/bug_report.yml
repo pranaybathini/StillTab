@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open a new tab\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: Stilltab version
+      description: Shown on chrome://extensions
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version and operating system
+      description: From chrome://version
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors (optional)
+      description: Right-click the new tab, Inspect, Console. Remove anything personal first.

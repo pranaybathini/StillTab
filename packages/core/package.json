@@ -1,6 +1,7 @@
 {
   "name": "@stilltab/core",
   "version": "0.1.0",
+  "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
   "description": "Framework-free domain model and logic shared by the extension and the website.",

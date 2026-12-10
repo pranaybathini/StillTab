@@ -1,6 +1,74 @@
 # Architecture and conventions
 
-How the code is organised today. The product-level design is in [PRD.md](PRD.md).
+How the code is organised today.
+
+## Overview
+
+```mermaid
+flowchart LR
+  subgraph Browser["Chrome (user's device)"]
+    NT["New tab page<br/>apps/extension (React)"]
+    SW["Service worker<br/>entrypoints/background.ts"]
+    ST[("chrome.storage.local<br/>IndexedDB")]
+    SY[("chrome.storage.sync<br/>optional")]
+    LK{{"Web Lock<br/>stilltab:workspace"}}
+  end
+  CORE["packages/core<br/>pure domain logic"]
+  UI["packages/ui<br/>tokens and primitives"]
+  WEB["apps/web (Next.js)<br/>site, blog, /try demo"]
+
+  NT -- "reads and writes" --> ST
+  SW -- "focus alarm completes session" --> ST
+  NT --- LK
+  SW --- LK
+  NT -. "settings subset, if enabled" .-> SY
+  NT --> CORE
+  SW --> CORE
+  NT --> UI
+  WEB --> CORE
+  WEB --> UI
+  WEB -. "bundles web build as /try" .-> NT
+
+  NT -- "weather" --> OM["Open-Meteo / BigDataCloud"]
+  NT -- "daily photo (opt-in)" --> WM["Wikimedia Commons"]
+  NT -- "optional host permission" --> INT["Calendar iCal feed / Todoist"]
+```
+
+Everything the user creates lives in the browser. There is no Stilltab server: the website is static content and the demo. Network
+requests, their triggers and what they carry are listed in [PRIVACY.md](PRIVACY.md); permissions in [PERMISSIONS.md](PERMISSIONS.md).
+
+### Data flow and storage
+
+```mermaid
+sequenceDiagram
+  participant UI as Component
+  participant Store as state/store.ts (zustand)
+  participant Core as packages/core
+  participant Plat as shared/platform/storage.ts
+  participant Area as chrome.storage.local
+  UI->>Store: call an action
+  Store->>Core: pure transition(workspace, input, now)
+  Core-->>Store: next workspace
+  Store->>Plat: save
+  Plat->>Plat: take Web Lock, read stored, three-way merge (core/mergeStored.ts)
+  Plat->>Area: set workspace; drop oldest snapshots if the quota is hit
+  Area-->>Plat: ok or failure
+  Plat-->>UI: failure surfaces a persistent warning with "Try again"
+```
+
+- One versioned workspace JSON (`stilltab:workspace`) plus rolling snapshots (`stilltab:snapshots`), profiles, stashes, secrets
+  (`stilltab:secret:*`, never exported or synced) and disposable caches (`stilltab:cache:*`). The full table is in [PRIVACY.md](PRIVACY.md).
+- On load, data goes through migrations and strict zod schemas (`packages/core`); imports use the same sanitisers.
+- Tabs and the service worker serialise writes with a Web Lock and merge field by field, so two tabs do not overwrite each other.
+- Backup and restore (Customise) export the current profile without secrets and offer Undo after a restore.
+- Cross-tab updates: each page listens to `chrome.storage.onChanged` and merges what another tab or the service worker saved, keeping its own unsaved changes.
+- Optional sync writes a whitelisted subset to `chrome.storage.sync` (`core/sync`, `features/sync`).
+
+### Key decisions
+
+The dated decision log is at the bottom of this file; the main ones: data stays on the device; logic is pure and unit-tested in
+`packages/core`; the timer completes in the service worker through `chrome.alarms`; permissions are optional and asked at the point of use;
+there is no paid tier, account system or backend.
 
 ## Repository layout
 
@@ -28,7 +96,7 @@ packages/
 docs/
 ```
 
-`apps/web` (Next.js) is intentionally absent until Gate C. It will depend on `ui` and `core` only.
+`apps/web` is the Next.js website (landing page, blog and feature guides, policies, the `/try` demo). It depends on `ui` and `core`, and bundles the extension's web build as the demo (`npm run build:demo`).
 
 ## Dependency rules
 
@@ -70,13 +138,13 @@ Rules for changing state: components never mutate the persisted workspace direct
 - **Accessibility is part of done:** visible focus, labels on icon buttons, `prefers-reduced-motion` respected.
 - **Naming:** components `PascalCase.tsx`; hooks `useThing.ts`; non-React modules `camelCase.ts`; one exported component per file unless tiny and private.
 - **Comments explain why**, not what. Keep file size under roughly 250 lines; split by responsibility, not by line count.
-- **No arbitrary remote code, `dangerouslySetInnerHTML`, or inline scripts** (PRD §14).
+- **No arbitrary remote code, `dangerouslySetInnerHTML`, or inline scripts**.
 
 ## Commands
 
 ```bash
 npm run dev          # WXT dev build -> .output/chrome-mv3-dev (load unpacked once)
-npm run dev:web      # same UI as a plain web page on :5173, useful for quick UI work
+npm run dev:web      # same UI as a plain web page on :5199, useful for quick UI work
 npm run lint         # ESLint incl. architecture boundaries; `format:check` reports Prettier drift (not in `check` yet)
 npm run typecheck    # all workspaces
 npm test             # core unit tests (vitest)
@@ -86,7 +154,7 @@ npm run check        # all of the above; must pass before a change is finished
 
 Extension E2E tests must use a Chromium build (Playwright's, or Chrome for Testing), not branded Chrome, for the same reason.
 
-Package manager: **npm workspaces** (pnpm is not installed here; the PRD's pnpm + Turborepo can be adopted later without code changes).
+Package manager: **npm workspaces**.
 
 ## The widget canvas
 
@@ -121,9 +189,8 @@ Geometry is pure and tested in `packages/core/src/placement.ts` (`resolveRect`, 
 | Date | Decision | Reason |
 |---|---|---|
 | 2026-11-23 | Workspace persists in `chrome.storage.local` with rolling snapshots; the focus timer completes in the service worker via `chrome.alarms`; search uses `chrome.search`; weather is typed-city only. | Data survives site-data clearing, the timer survives a closed tab, fewer permissions and no location. |
-| 2026-11-23 | The prototype is the base of the product; evolve it rather than rebuild (changes PRD §19 row "Prototype becomes production architecture"). | The prototype's layering was already clean. Risk is handled by extracting logic into `core`/`ui` and adding tests, not by a rewrite. |
 | 2026-11-23 | Monorepo with npm workspaces: `apps/extension`, `packages/core`, `packages/ui`. | Site and extension must share tokens, primitives and the widget contract. pnpm not installed; switch is mechanical. |
-| 2026-11-23 | `core` holds the workspace schema, migrations and all state transitions as pure functions. | PRD requires testable timer maths and a single versioned workspace; also lets a service worker reuse the rules. |
+| 2026-11-23 | `core` holds the workspace schema, migrations and all state transitions as pure functions. | Testable timer maths and a single versioned workspace; also lets a service worker reuse the rules. |
 | 2026-11-23 | WXT is the extension build; `npm run dev` does not auto-launch Chrome (Chrome 137+ ignores `--load-extension`), so the dev build is loaded unpacked once. A plain-web `dev:web` target is kept. | Makes the product loadable as a real new tab now; the web target stays useful for UI work and a future site demo. |
 | 2026-11-23 | Favicons come from Chrome's `_favicon` API with a letter-tile fallback; default shortcuts use the bundled icon set. Clock default is the system font (`system-ui`): Apple's SF fonts cannot be bundled (licence) and `ui-rounded`/`SF Pro Rounded` do not resolve in Chrome on macOS (tested). | No third-party requests for icons; Apple look on Apple devices. |
 | 2026-11-23 | `@/` path alias in the extension. | Matches WXT's convention and removes relative-import chains. |

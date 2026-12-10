@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Check, CloudSlash, LockSimple } from '@phosphor-icons/react/dist/ssr'
-import { games, PAID_PLANS, PRICES } from '@stilltab/core'
+import { Check, CloudSlash, LockSimple } from '@phosphor-icons/react/dist/ssr'
+import { games } from '@stilltab/core'
 import { AddToChrome } from '@/components/AddToChrome'
 import { TryOnline } from '@/components/TryOnline'
 import { LiveHero } from '@/components/home/LiveHero'
@@ -13,7 +13,7 @@ import { Showcase } from '@/components/home/Showcase'
 import { StyleDemo } from '@/components/home/StyleDemo'
 import { Reveal } from '@/components/Reveal'
 import { JsonLd } from '@/components/blog/JsonLd'
-import { formatPrice, mailTo, site } from '@/lib/site'
+import { mailTo, site } from '@/lib/site'
 
 const MARQUEE = [
   'lake-dusk',
@@ -164,69 +164,34 @@ export default function Home() {
 
       <FeatureIndex />
 
-      {/* Pricing, short. */}
-      {PAID_PLANS && (
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-            <Reveal className="grid gap-5">
-              <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Free for good. Pro if you want more.</h2>
-              <p className="max-w-[46ch] text-lg text-fg-muted">
-                The essentials never cost anything and never move behind a paywall. Pro adds the full library, every theme and game, and
-                more screens.
-              </p>
-              <Link
-                href="/pricing"
-                className="inline-flex w-fit items-center gap-2 font-medium underline decoration-accent decoration-2 underline-offset-4"
-              >
-                Compare plans <ArrowRight size={16} aria-hidden />
-              </Link>
-            </Reveal>
-            <Reveal delay={0.08} className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2 rounded-[28px] bg-surface p-8 ring-1 ring-line">
-                <p className="font-medium">Free</p>
-                <p className="text-5xl font-semibold tracking-[-0.04em]">$0</p>
-                <p className="text-sm text-fg-subtle">No account needed</p>
-              </div>
-              <div className="grid gap-2 rounded-[28px] bg-accent p-8 text-accent-fg">
-                <p className="font-medium">Pro</p>
-                <p className="text-5xl font-semibold tracking-[-0.04em]">{formatPrice(PRICES.yearly)}</p>
-                <p className="text-sm opacity-80">a year, or {formatPrice(PRICES.monthly)} a month. Free during early access.</p>
-              </div>
-            </Reveal>
+      {/* Support. */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <Reveal className="grid justify-items-start gap-5">
+          <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Completely free. Built by one person.</h2>
+          <p className="max-w-[56ch] text-lg text-fg-muted">
+            Stilltab is a personal project by{' '}
+            <a href={site.homeUrl} className="text-fg underline decoration-accent decoration-2 underline-offset-4">
+              {site.homeHost}
+            </a>
+            . Nothing is locked and there are no ads. If it makes your day a little calmer, you can help keep it going. Missing something?
+            Tell me and it may be next.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/support"
+              className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-accent-fg transition-transform duration-200 ease-calm hover:-translate-y-px active:translate-y-px"
+            >
+              Support Stilltab
+            </Link>
+            <a
+              href={mailTo('Stilltab feature request')}
+              className="inline-flex h-12 items-center rounded-full px-6 font-medium ring-1 ring-line transition-[transform,background-color] duration-200 ease-calm hover:-translate-y-px hover:bg-surface active:translate-y-px"
+            >
+              Request a feature
+            </a>
           </div>
-        </section>
-      )}
-
-      {/* Support, in place of pricing while everything is free. */}
-      {!PAID_PLANS && (
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <Reveal className="grid justify-items-start gap-5">
-            <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Completely free. Built by one person.</h2>
-            <p className="max-w-[56ch] text-lg text-fg-muted">
-              Stilltab is a personal project by{' '}
-              <a href={site.homeUrl} className="text-fg underline decoration-accent decoration-2 underline-offset-4">
-                {site.homeHost}
-              </a>
-              . Nothing is locked and there are no ads. If it makes your day a little calmer, you can help keep it going. Missing something?
-              Tell me and it may be next.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/support"
-                className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-accent-fg transition-transform duration-200 ease-calm hover:-translate-y-px active:translate-y-px"
-              >
-                Support Stilltab
-              </Link>
-              <a
-                href={mailTo('Stilltab feature request')}
-                className="inline-flex h-12 items-center rounded-full px-6 font-medium ring-1 ring-line transition-[transform,background-color] duration-200 ease-calm hover:-translate-y-px hover:bg-surface active:translate-y-px"
-              >
-                Request a feature
-              </a>
-            </div>
-          </Reveal>
-        </section>
-      )}
+        </Reveal>
+      </section>
 
       {/* Close. */}
       <section className="px-4 pt-10 sm:px-6">
