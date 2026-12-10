@@ -10,6 +10,14 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:5199', channel: 'chrome', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
+  use: {
+    baseURL: 'http://localhost:5199',
+    channel: 'chrome',
+    viewport: { width: 1440, height: 900 },
+    // The weather tests expect the default city of this zone (Kolkata). Pinned so the result does not depend on the machine's
+    // zone: CI runs in UTC, which has no default city.
+    timezoneId: 'Asia/Calcutta',
+    trace: 'retain-on-failure',
+  },
   webServer: { command: 'npm run dev:web', url: 'http://localhost:5199', reuseExistingServer: true, timeout: 60_000 },
 })
