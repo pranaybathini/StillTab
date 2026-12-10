@@ -1,4 +1,20 @@
-import { Bomb, CircleDot, Grid2x2, Grid3x3, Hash, LayoutGrid, Lightbulb, Rows3, Spline, Type } from 'lucide-react'
+import {
+  Bird,
+  Bomb,
+  BrickWall,
+  CircleDot,
+  Footprints,
+  Orbit,
+  Rocket,
+  Grid2x2,
+  Grid3x3,
+  Hash,
+  LayoutGrid,
+  Lightbulb,
+  Rows3,
+  Spline,
+  Type,
+} from 'lucide-react'
 import { mmss } from '../platform/format'
 import type { GameDef } from '../platform/types'
 import { ConnectPreview, G2048Preview, LightsPreview, SlidePreview, SudokuPreview, WordPreview } from '../previews'
@@ -106,5 +122,50 @@ export const GAME_DEFS: readonly GameDef[] = [
     keys: 'Click a square.',
     levels: ['Plays carelessly.', 'Slips now and then.', 'Never errs. A draw counts as a win.'],
     load: () => import('./TicTacToe'),
+  },
+  {
+    id: 'dino',
+    icon: Footprints,
+    realtime: true,
+    how: 'Run as far as you can. Jump the cacti and duck under the low-flying birds. The run speeds up the longer you last, and ends when you hit something.',
+    keys: 'Space, W or Up to jump. Down or S to duck. Tap the screen on a touch device.',
+    levels: ['Slow start, no birds.', 'Quicker, with the odd bird.', 'Fast, with plenty of birds.'],
+    load: () => import('./DinoRun'),
+  },
+  {
+    id: 'flap',
+    icon: Bird,
+    realtime: true,
+    how: 'Keep the bird in the air and thread the gaps between the pipes. One point for each pipe passed; the run ends when you touch anything.',
+    keys: 'Space, Up, W or a tap to flap.',
+    levels: ['Wide gaps, slow pipes.', 'Medium gaps, steady pipes.', 'Tight gaps, fast pipes.'],
+    load: () => import('./FlapGame'),
+  },
+  {
+    id: 'bricks',
+    icon: BrickWall,
+    realtime: true,
+    how: 'Bounce the ball off your paddle to clear the wall. Where the ball lands on the paddle steers it. Clear the wall for a faster, taller one. Lose the ball and you lose a life.',
+    keys: 'Mouse or touch to move the paddle, or arrow keys and A and D. Space to launch.',
+    levels: ['Wide paddle, 5 lives, slow ball.', 'Medium paddle, 3 lives.', 'Narrow paddle, 2 lives, fast ball.'],
+    load: () => import('./BrickBreaker'),
+  },
+  {
+    id: 'invaders',
+    icon: Rocket,
+    realtime: true,
+    how: 'Shoot the descending formation before it reaches you and dodge what it drops. It speeds up as it thins. Clear a wave and a quicker one arrives.',
+    keys: 'Left and right or A and D to move, Space to fire.',
+    levels: ['Fewer rows, gentle fire.', 'Four rows, steady fire.', 'Five rows, heavy fire.'],
+    load: () => import('./InvadersGame'),
+  },
+  {
+    id: 'asteroids',
+    icon: Orbit,
+    realtime: true,
+    how: 'Fly a small ship through a field of rocks. Shoot them and they break into smaller, faster pieces. The field wraps around. Clear it for a bigger wave.',
+    keys: 'Left and right to turn, Up to thrust, Space to fire.',
+    levels: ['Fewer, slower rocks. 4 lives.', 'A standard field. 3 lives.', 'More, faster rocks. 3 lives.'],
+    load: () => import('./AsteroidsGame'),
   },
 ]
