@@ -6,6 +6,7 @@ import { snapshots } from '@/shared/platform/storage'
 import { useToast } from '@/shared/toast/toastStore'
 import { currentWorkspace, useWorkspace } from '@/state/store'
 import { useStash } from '@/state/stashStore'
+import { useArcade } from '@/state/arcadeStore'
 
 /** Pick a backup file, preview what it holds, and only then replace the workspace (with undo). */
 export function ImportBackup() {
@@ -28,8 +29,11 @@ export function ImportBackup() {
     const stashes = useStash.getState()
     await stashes.load()
     const stashBefore = stashes.state
+    // Game progress is the same: only replaced when the file carries it.
+    const arcadeBefore = useArcade.getState().state
     replace(result.workspace)
     if (result.stash) await stashes.replaceAll(result.stash)
+    if (result.arcade) useArcade.getState().replace(result.arcade)
     setResult(undefined)
     useToast.getState().show({
       message: 'Backup restored',
@@ -38,6 +42,7 @@ export function ImportBackup() {
         run: () => {
           replace(before)
           if (result.stash) void useStash.getState().replaceAll(stashBefore)
+          if (result.arcade) useArcade.getState().replace(arcadeBefore)
         },
       },
     })

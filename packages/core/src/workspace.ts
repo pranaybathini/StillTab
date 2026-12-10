@@ -5,6 +5,7 @@ import { defaultDock } from './dock'
 import { defaultHotCorners } from './hotCorners'
 import { defaultIdle } from './idle'
 import { DEFAULT_SCREEN_NAME, FIRST_SCREEN_ID } from './screens'
+import type { ArcadeState } from './arcade/types'
 import type { StashState } from './stash'
 import type { Shortcut, Workspace } from './types'
 
@@ -130,15 +131,18 @@ export type WorkspaceExport = {
   exportedAt: string
   data: Workspace
   stash?: StashState
+  /** Game room progress (`stilltab:arcade`): bests, XP, achievements, challenge history. Versioned on its own. */
+  arcade?: ArcadeState
 }
 
 /** `stash` (tab stash sessions) lives outside the workspace; it rides along as its own versioned section. */
-export const buildExport = (data: Workspace, now = new Date(), stash?: StashState): WorkspaceExport => ({
+export const buildExport = (data: Workspace, now = new Date(), stash?: StashState, arcade?: ArcadeState): WorkspaceExport => ({
   format: EXPORT_FORMAT,
   schemaVersion: WORKSPACE_VERSION,
   exportedAt: now.toISOString(),
   data,
   ...(stash && stash.sessions.length ? { stash } : {}),
+  ...(arcade && arcade.plays > 0 ? { arcade } : {}),
 })
 
 /** Service-worker helper: the notification preferences inside the raw persisted value, or the defaults if unreadable. */

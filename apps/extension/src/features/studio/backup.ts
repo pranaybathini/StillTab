@@ -1,11 +1,12 @@
 import { buildExport } from '@stilltab/core'
 import { currentWorkspace } from '@/state/store'
 import { useStash } from '@/state/stashStore'
+import { useArcade } from '@/state/arcadeStore'
 
-/** Serialises the workspace, plus tab stash sessions (kept under their own key), in the documented export format. */
+/** Serialises the workspace, plus tab stash sessions and game progress (each kept under its own key), in the documented export format. */
 export const exportWorkspace = async (): Promise<string> => {
   await useStash.getState().load()
-  return JSON.stringify(buildExport(currentWorkspace(), new Date(), useStash.getState().state), null, 2)
+  return JSON.stringify(buildExport(currentWorkspace(), new Date(), useStash.getState().state, useArcade.getState().state), null, 2)
 }
 
 /** Triggers a browser download of the current workspace as JSON. */

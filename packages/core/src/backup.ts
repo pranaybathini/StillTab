@@ -1,5 +1,7 @@
 import { sanitizeWorkspace } from './schema'
 import { EXPORT_FORMAT, migrate, WORKSPACE_VERSION } from './workspace'
+import { sanitiseArcade } from './arcade/progress'
+import type { ArcadeState } from './arcade/types'
 import { sanitiseStash, type StashState } from './stash'
 import type { Workspace } from './types'
 
@@ -40,7 +42,7 @@ export type BackupPreview = {
 
 /** `stash` is present only when the file carries one; an absent stash means "leave the current stashes alone". */
 export type BackupResult =
-  { ok: true; workspace: Workspace; stash?: StashState; preview: BackupPreview } | { ok: false; error: BackupError }
+  { ok: true; workspace: Workspace; stash?: StashState; arcade?: ArcadeState; preview: BackupPreview } | { ok: false; error: BackupError }
 
 const fail = (code: BackupErrorCode, message: string): BackupResult => ({ ok: false, error: { code, message } })
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -97,10 +99,21 @@ export const parseBackup = (text: string, current: Workspace): BackupResult => {
       warnings.push(`${incoming - stash.sessions.length} stashed sessions could not be read and were skipped.`)
   }
 
+  // Game progress rides along the same way: a backup without it leaves what is on this device alone.
+  let arcade: ArcadeState | undefined
+  if ('arcade' in json) {
+    if (isObject(json.arcade) && typeof json.arcade.version === 'number' && json.arcade.version > 1) {
+      warnings.push('Game progress in this file was made by a newer version of Stilltab and was left out.')
+    } else {
+      arcade = sanitiseArcade(json.arcade)
+    }
+  }
+
   return {
     ok: true,
     workspace,
     ...(stash ? { stash } : {}),
+    ...(arcade ? { arcade } : {}),
     preview: {
       exportedAt: typeof json.exportedAt === 'string' ? json.exportedAt : undefined,
       fromVersion: version,
