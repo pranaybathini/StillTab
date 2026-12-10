@@ -13,7 +13,7 @@ export const WORKSPACE_VERSION = 3
 export const EXPORT_FORMAT = 'stilltab.workspace'
 
 /** Id of the default photo. The extension's background catalogue must contain it. */
-export const DEFAULT_BACKGROUND_ID = 'misty-hills'
+export const DEFAULT_BACKGROUND_ID = 'still-lake'
 
 /** Default tiles use the extension's own icon set, so a fresh install needs no network and shows no placeholders. */
 export const defaultShortcuts = (): Shortcut[] => [
