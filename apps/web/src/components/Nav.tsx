@@ -61,7 +61,7 @@ export function Nav() {
           >
             Blog
           </Link>
-          <ThemeSwitch compact onPhoto={overPhoto} />
+          <ThemeSwitch compact onPhoto={overPhoto} className="hidden md:inline-flex" />
           <a
             href="/try"
             className={`hidden rounded-full px-3 py-2 text-sm transition-colors sm:inline ${overPhoto ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}
