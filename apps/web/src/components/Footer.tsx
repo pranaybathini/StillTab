@@ -46,9 +46,17 @@ export function Footer() {
           >
             {site.supportEmail}
           </a>
-          <Link href="/support" className="text-sm text-fg-muted hover:text-fg">
-            Support Stilltab
-          </Link>
+          <div className="flex gap-4 text-sm">
+            <Link href="/support" className="text-fg-muted hover:text-fg">
+              Support Stilltab
+            </Link>
+            <a
+              href={`mailto:${site.supportEmail}?subject=${encodeURIComponent('Stilltab feedback')}`}
+              className="text-fg-muted hover:text-fg"
+            >
+              Send feedback
+            </a>
+          </div>
         </div>
         {COLS.map((c) => (
           <div key={c.title} className="grid content-start gap-3 text-sm">
