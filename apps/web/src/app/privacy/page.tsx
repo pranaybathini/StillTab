@@ -129,8 +129,9 @@ export default function Privacy() {
 
       <h2>Donations and email</h2>
       <p>
-        Stilltab is free. If a donation link is shown and you use it, the payment happens on that service’s own site under its privacy
-        policy. If you email us, we use your message and address only to answer you.
+        Stilltab is free. The Support page, and the Support button in the extension’s settings, link to GitHub Sponsors, Ko-fi, Buy Me a
+        Coffee and UPI. Nothing is sent when you open that page beyond a normal page load; if you pay, the payment happens on that service
+        under its own privacy policy and we do not see it. If you email us, we use your message and address only to answer you.
       </p>
 
       <h2>Your rights</h2>

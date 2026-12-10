@@ -8,7 +8,7 @@ import { LiveHero } from '@/components/home/LiveHero'
 import { Showcase } from '@/components/home/Showcase'
 import { StyleDemo } from '@/components/home/StyleDemo'
 import { Reveal } from '@/components/Reveal'
-import { formatPrice, site } from '@/lib/site'
+import { formatPrice } from '@/lib/site'
 
 const MARQUEE = [
   'lake-dusk',
@@ -164,21 +164,19 @@ export default function Home() {
       )}
 
       {/* Support, in place of pricing while everything is free. */}
-      {!PAID_PLANS && site.donateUrl && (
+      {!PAID_PLANS && (
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <Reveal className="grid justify-items-start gap-5">
             <h2 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">Free, supported by donations.</h2>
             <p className="max-w-[52ch] text-lg text-fg-muted">
               Nothing is locked. If Stilltab makes your day a little calmer, you can help keep it going.
             </p>
-            <a
-              href={site.donateUrl}
-              target="_blank"
-              rel="noreferrer noopener"
+            <Link
+              href="/support"
               className="inline-flex h-12 items-center rounded-full bg-accent px-6 font-medium text-accent-fg transition-transform duration-200 ease-calm hover:-translate-y-px active:translate-y-px"
             >
               Support Stilltab
-            </a>
+            </Link>
           </Reveal>
         </section>
       )}

@@ -46,11 +46,9 @@ export function Footer() {
           >
             {site.supportEmail}
           </a>
-          {site.donateUrl && (
-            <a href={site.donateUrl} target="_blank" rel="noreferrer noopener" className="text-sm text-fg-muted hover:text-fg">
-              Support Stilltab
-            </a>
-          )}
+          <Link href="/support" className="text-sm text-fg-muted hover:text-fg">
+            Support Stilltab
+          </Link>
         </div>
         {COLS.map((c) => (
           <div key={c.title} className="grid content-start gap-3 text-sm">
