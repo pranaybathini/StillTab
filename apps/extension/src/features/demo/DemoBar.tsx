@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, RotateCcw, UsersRound } from 'lucide-react'
-import { screenList } from '@stilltab/core'
+import { PROJECT, screenList } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { useProfileActions } from '@/features/profiles/useProfileActions'
 import { screenActions } from '@/features/screens/screenActions'
 import { restartDemo } from './demoSeed'
 
-const STORE_URL = import.meta.env.VITE_STORE_URL || 'https://chromewebstore.google.com/'
+const STORE_URL = import.meta.env.VITE_STORE_URL || PROJECT.storeUrl
 const ghost =
   'inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 whitespace-nowrap text-fg-muted hover:bg-surface-hover hover:text-fg'
 

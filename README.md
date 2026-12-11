@@ -11,11 +11,13 @@ A clock, search, shortcuts, a focus timer, tasks and a few gentle widgets, on a 
 
 [![CI](https://github.com/pranaybathini/StillTab/actions/workflows/ci.yml/badge.svg)](https://github.com/pranaybathini/StillTab/actions/workflows/ci.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/oenifghkonhcpicdcpcpfnkmihjfeajd?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/stilltab/oenifghkonhcpicdcpcpfnkmihjfeajd)
 [![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](docs/PERMISSIONS.md)
 [![Privacy: no tracking](https://img.shields.io/badge/privacy-no%20tracking-2ea44f)](docs/PRIVACY.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white)](docs/DEVELOPMENT.md)
 
+[**Add to Chrome**](https://chromewebstore.google.com/detail/stilltab/oenifghkonhcpicdcpcpfnkmihjfeajd) ·
 [**Website**](https://stilltab.pranaybathini.com) ·
 [**Try it in your browser**](https://stilltab.pranaybathini.com/try) ·
 [Privacy](docs/PRIVACY.md) ·
@@ -85,9 +87,11 @@ The full, verified list is in [`docs/STORE-LISTING.md`](docs/STORE-LISTING.md).
 
 ## Install
 
-**Chrome Web Store:** submitted and in review. The install link will be added here once it is approved.
+**[Add Stilltab to Chrome from the Chrome Web Store](https://chromewebstore.google.com/detail/stilltab/oenifghkonhcpicdcpcpfnkmihjfeajd)**. It is free, and Chrome keeps it up to date. Stilltab needs Chrome 120 or newer.
 
-**Build it yourself** (works today): follow [Development](#development), then load the extension unpacked. Stilltab needs Chrome 120 or newer.
+Chrome allows one new-tab extension at a time, so turn off any other before you open a new tab.
+
+**Build it yourself** (for contributors): follow [Development](#development), then load the extension unpacked.
 
 ## Privacy in short
 

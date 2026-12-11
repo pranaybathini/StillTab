@@ -7,7 +7,7 @@
 - For the browser tests: `npx playwright install chromium` once.
 
 No account, API key or environment variable is needed to build or run the extension or the website. Optionally copy
-`apps/web/.env.example` to `apps/web/.env.local` to set `NEXT_PUBLIC_SITE_URL` or `NEXT_PUBLIC_CWS_URL`.
+`apps/web/.env.example` to `apps/web/.env.local` to set `NEXT_PUBLIC_SITE_URL` or override `NEXT_PUBLIC_CWS_URL`.
 
 ## Install and run
 

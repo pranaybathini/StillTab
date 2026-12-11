@@ -50,6 +50,7 @@ export default function Home() {
             description: site.description,
             applicationCategory: 'ProductivityApplication',
             operatingSystem: 'Chrome',
+            installUrl: site.storeUrl,
             image: `${site.url}/shots/hero.jpg`,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             author: { '@type': 'Person', name: site.publisher, url: site.homeUrl },

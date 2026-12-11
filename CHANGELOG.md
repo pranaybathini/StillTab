@@ -4,6 +4,10 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## Unreleased
 
+### Chrome Web Store
+
+- Stilltab is on the Chrome Web Store. The README, the website's Add to Chrome buttons and the online demo now link to the listing.
+
 ### Open source
 
 - Released under GPL-3.0-only. Added `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
@@ -14,7 +18,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - Replaced the Mixkit sounds with CC0 recordings (rain, river, ocean) and two generated sounds (fire, city), rebuilt by `apps/extension/scripts/build-media.mjs`. The two video backgrounds stay (Mixkit Stock Video Free License) and are now 2560x1440.
 - Removed internal planning, pricing and audit documents.
 
-## 0.1.0 (first public release, not yet published)
+## 0.1.0 (first public release, on the Chrome Web Store)
 
 The first version: a calm new tab with a clock, search, shortcuts, tasks, focus timer, breathing, notes, weather, calendar and
 Todoist, tab stash, profiles and screens, backups with recovery snapshots, and the Game Room below.

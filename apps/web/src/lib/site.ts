@@ -7,7 +7,7 @@ export const site = {
     /\/$/,
     '',
   ),
-  storeUrl: process.env.NEXT_PUBLIC_CWS_URL ?? 'https://chromewebstore.google.com/',
+  storeUrl: process.env.NEXT_PUBLIC_CWS_URL || PROJECT.storeUrl,
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? PROJECT.supportEmail,
   /** Shown on policy pages. */
   publisher: process.env.NEXT_PUBLIC_PUBLISHER ?? PROJECT.publisher,
