@@ -13,7 +13,14 @@ export const metadata: Metadata = {
   title: { default: 'Stilltab: a calm new tab for Chrome', template: '%s · Stilltab' },
   description: site.description,
   alternates: { canonical: './' },
-  icons: { icon: '/brand/icon.svg', apple: '/brand/icon-512.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+      { url: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/brand/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: '/brand/icon-512.png',
+  },
   openGraph: { type: 'website', siteName: 'Stilltab', images: [{ url: '/shots/hero.jpg', width: 2880, height: 1800 }] },
   twitter: { card: 'summary_large_image' },
 }
