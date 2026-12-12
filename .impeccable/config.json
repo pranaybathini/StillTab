@@ -8,6 +8,15 @@
         "value": "fraunces",
         "createdAt": "2026-11-30T18:59:03.278Z",
         "reason": "Assistant triage: documented display face (docs/DESIGN.md:27, packages/ui tokens.css:25); flagged file is generated demo build output"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "apps/web/public/try/assets/SudokuGame-*.js"
+        ],
+        "createdAt": "2026-12-12T07:52:43.570Z",
+        "reason": "agent: gitignored build output; flagged borders are Sudoku 3x3 box dividers on square cells (SudokuGame.tsx:94-95)"
       }
     ]
   }
