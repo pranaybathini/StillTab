@@ -112,7 +112,7 @@ function TaskRow({ id, title, done, onToggle, onRename, onRemove }: RowProps) {
         aria-label={done ? `Mark "${title}" as not done` : `Complete "${title}"`}
         onClick={() => onToggle(id)}
         className={cn(
-          'grid size-[18px] shrink-0 place-items-center rounded-full border transition-[background-color,border-color] duration-200 ease-calm',
+          "relative grid size-[18px] shrink-0 place-items-center rounded-full border before:absolute before:-inset-3.5 before:content-[''] transition-[background-color,border-color] duration-200 ease-calm",
           done ? 'border-accent bg-accent text-accent-fg' : 'border-fg-subtle hover:border-fg-muted',
         )}
       >

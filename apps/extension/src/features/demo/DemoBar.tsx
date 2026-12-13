@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, RotateCcw, UsersRound } from 'lucide-react'
 import { PROJECT, screenList } from '@stilltab/core'
-import { cn } from '@stilltab/ui'
+import { Button, cn, Dialog } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
 import { useProfileActions } from '@/features/profiles/useProfileActions'
 import { screenActions } from '@/features/screens/screenActions'
@@ -9,7 +9,7 @@ import { restartDemo } from './demoSeed'
 
 const STORE_URL = import.meta.env.VITE_STORE_URL || PROJECT.storeUrl
 const ghost =
-  'inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 whitespace-nowrap text-fg-muted hover:bg-surface-hover hover:text-fg'
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] px-2.5 py-1.5 whitespace-nowrap text-fg-muted hover:bg-surface-hover hover:text-fg sm:min-h-0 sm:min-w-0'
 
 /**
  * Only in the online demo on the website. Puts the seeded profiles (see demoSeed.ts) right in view as one-click
@@ -18,6 +18,7 @@ const ghost =
  */
 export function DemoBar({ onProfiles }: { onProfiles: () => void }) {
   const [switching, setSwitching] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
   const screens = useWorkspace((s) => s.screenOrder.length)
   const screenName = useWorkspace((s) => s.screenName)
   const { index, switchTo } = useProfileActions()
@@ -89,19 +90,38 @@ export function DemoBar({ onProfiles }: { onProfiles: () => void }) {
       )}
       <button
         type="button"
-        onClick={restartDemo}
-        className={ghost}
+        onClick={() => setConfirmReset(true)}
+        className={cn(ghost, 'ml-2 sm:ml-0')}
         aria-label="Start over"
         title="Clear your changes and start the tour again"
       >
         <RotateCcw size={14} aria-hidden />
         <span className="hidden xl:inline">Start over</span>
       </button>
+      <Dialog
+        open={confirmReset}
+        onClose={() => setConfirmReset(false)}
+        title="Start over?"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+              Keep my changes
+            </Button>
+            <Button variant="primary" onClick={restartDemo}>
+              Start over
+            </Button>
+          </>
+        }
+      >
+        <p className="text-fg-muted">
+          This clears the tasks, weather city and other changes you made in the demo, and starts the tour again.
+        </p>
+      </Dialog>
       <a
         href={STORE_URL}
         target="_blank"
         rel="noreferrer noopener"
-        className="ml-1 rounded-[10px] bg-accent px-3 py-1.5 font-medium whitespace-nowrap text-accent-fg hover:opacity-90"
+        className="ml-1 inline-flex min-h-11 items-center rounded-[10px] bg-accent px-3 py-1.5 font-medium sm:min-h-0 whitespace-nowrap text-accent-fg hover:opacity-90"
       >
         <span className="sm:hidden">Install</span>
         <span className="hidden sm:inline">Add to Chrome</span>

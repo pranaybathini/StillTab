@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { DEFAULT_TAB_TITLE, focus as timer, formatTabTitle } from '@stilltab/core'
 import { useNow } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
+import { isDemo } from '@/shared/platform/asset'
 import { renderTabIcon, setTabIcon } from './tabIcon'
 
 /**
@@ -25,7 +26,8 @@ export const useTabAppearance = (): void => {
   const remaining = countdown ? timer.remainingMs(focus, now.getTime()) : undefined
   const text = formatTabTitle(title.trim() || DEFAULT_TAB_TITLE, remaining)
   useEffect(() => {
-    if (document.title !== text) document.title = text
+    // The online demo keeps its own page title (the one link previews and search show), not "New Tab".
+    if (!isDemo && document.title !== text) document.title = text
   }, [text])
 
   useEffect(() => {
