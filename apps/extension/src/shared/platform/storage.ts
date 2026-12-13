@@ -8,6 +8,7 @@ import {
   type Snapshot,
   type SnapshotMeta,
 } from '@stilltab/core'
+import { activeProfileId, setActiveProfileId } from './activeProfile'
 import { customVideo } from './mediaStore'
 
 /**
@@ -259,52 +260,127 @@ export const onExternalWorkspaceChange = (): void => {
 }
 
 /**
- * The custom background photo can be large, so it is kept out of the workspace
- * (and out of snapshots). It is loaded once at start so components can read it synchronously.
+ * The custom background photo can be large, so it is kept out of the workspace (and out of snapshots). Each profile keeps its
+ * own, under a key that carries the profile's id. The active profile's photo is loaded at start and whenever the active
+ * profile changes, so components can read it synchronously.
  */
 let customBg: string | null = null
 
+/** Before profiles had their own photo there was one shared slot under these keys. */
+const LEGACY_BG_KEY = CUSTOM_BG_KEY
+const bgKey = (id: string) => `${LEGACY_BG_KEY}:${id}`
+
 /** Credit for a saved daily photo, shown bottom left; cleared whenever the custom photo changes. Plain localStorage (prefixed, so Erase all removes it). */
-const CREDIT_KEY = 'stilltab:custom-credit'
+const LEGACY_CREDIT_KEY = 'stilltab:custom-credit'
+const creditKey = (id: string) => `${LEGACY_CREDIT_KEY}:${id}`
 export type PhotoCredit = { text: string; url: string }
+const parseCredit = (raw: string | null): PhotoCredit | null => {
+  try {
+    const v = raw ? (JSON.parse(raw) as PhotoCredit) : null
+    return v && typeof v.text === 'string' && typeof v.url === 'string' && /^https:\/\//i.test(v.url) ? v : null
+  } catch {
+    return null
+  }
+}
 export const customCredit = {
-  get(): PhotoCredit | null {
+  get(id: string = activeProfileId()): PhotoCredit | null {
     try {
-      const raw = window.localStorage.getItem(CREDIT_KEY)
-      const v = raw ? (JSON.parse(raw) as PhotoCredit) : null
-      return v && typeof v.text === 'string' && typeof v.url === 'string' && /^https:\/\//i.test(v.url) ? v : null
+      return parseCredit(window.localStorage.getItem(creditKey(id)))
     } catch {
       return null
     }
   },
-  set(c: PhotoCredit | null) {
+  set(c: PhotoCredit | null, id: string = activeProfileId()) {
     try {
-      if (c) window.localStorage.setItem(CREDIT_KEY, JSON.stringify(c))
-      else window.localStorage.removeItem(CREDIT_KEY)
+      if (c) window.localStorage.setItem(creditKey(id), JSON.stringify(c))
+      else window.localStorage.removeItem(creditKey(id))
     } catch {
       /* storage unavailable: the credit is simply not kept */
     }
   },
 }
 
+type Listener = () => void
+const bgListeners = new Set<Listener>()
+const bgChanged = () => bgListeners.forEach((l) => l())
+
 export const customBackground = {
+  /** Reads the active profile's photo. Call after the profile index has loaded. */
   async load() {
-    customBg = await area.get(CUSTOM_BG_KEY)
+    const id = activeProfileId()
+    const stored = await area.get(bgKey(id))
+    // The profile may have changed while this read was running: do not show another profile's photo.
+    if (id !== activeProfileId()) return
+    customBg = stored
+    bgChanged()
+  },
+  /** The active profile changed: drop the old photo at once, then read the new one. */
+  async reload() {
+    customBg = null
+    bgChanged()
+    customVideo.refresh()
+    await customBackground.load()
   },
   get: () => customBg,
+  /** For useSyncExternalStore: components repaint when the photo is replaced, removed or the profile changes. */
+  subscribe(cb: Listener): () => void {
+    bgListeners.add(cb)
+    return () => void bgListeners.delete(cb)
+  },
   async set(dataUrl: string, credit: PhotoCredit | null = null): Promise<boolean> {
-    const ok = await area.set(CUSTOM_BG_KEY, dataUrl)
+    const ok = await area.set(bgKey(activeProfileId()), dataUrl)
     if (ok) {
       customBg = dataUrl
       customCredit.set(credit)
+      bgChanged()
     }
     return ok
   },
-  async clear() {
+  /** Every profile's photo, credit and video: a full reset. */
+  async clearAll() {
     customBg = null
-    customCredit.set(null)
-    await Promise.all([area.remove(CUSTOM_BG_KEY), customVideo.clear().catch(() => undefined)])
+    await removeAllWithPrefix(LEGACY_BG_KEY)
+    await removeAllWithPrefix(LEGACY_CREDIT_KEY)
+    await customVideo.clearAll()
+    bgChanged()
   },
+  /** One profile's photo, credit and video, for when that profile is deleted. */
+  async removeFor(id: string) {
+    await area.remove(bgKey(id))
+    customCredit.set(null, id)
+    await customVideo.removeFor(id).catch(() => undefined)
+  },
+  /** A duplicated profile starts with its own copy of the photo (and video) it was copied from. */
+  async copy(from: string, to: string) {
+    const photo = await area.get(bgKey(from))
+    if (photo && (await area.set(bgKey(to), photo))) customCredit.set(customCredit.get(from), to)
+    await customVideo.copy(from, to)
+  },
+  /**
+   * One-time move from the old shared photo: every profile that exists gets its own copy, so nobody loses the picture they
+   * saw, then the shared one goes. If a copy cannot be saved the shared one stays for the next start.
+   */
+  async migrateLegacy(ids: string[]) {
+    const legacy = await area.get(LEGACY_BG_KEY)
+    if (legacy) {
+      let saved = true
+      for (const id of ids) if (!(await area.get(bgKey(id))) && !(await area.set(bgKey(id), legacy))) saved = false
+      if (saved) await area.remove(LEGACY_BG_KEY)
+    }
+    try {
+      const credit = parseCredit(window.localStorage.getItem(LEGACY_CREDIT_KEY))
+      if (credit) for (const id of ids) if (!customCredit.get(id)) customCredit.set(credit, id)
+      window.localStorage.removeItem(LEGACY_CREDIT_KEY)
+    } catch {
+      /* no localStorage: nothing to move */
+    }
+    await customVideo.migrateLegacy(ids)
+  },
+}
+
+/** The active profile changed (a switch here, or in another tab): show that profile's photo and video. */
+export const followProfile = (id: string): void => {
+  if (setActiveProfileId(id)) void customBackground.reload()
 }
 
 /** Wipes everything Stilltab keeps on this device, including snapshots. Used by the crash screen's reset. */
@@ -313,7 +389,12 @@ export const clearAllLocalData = async () => {
   // queued would otherwise write the old data back after the wipe and the reload would find it.
   await withWorkspaceLock(async () => {
     erased = true
-    await Promise.all([area.remove(WORKSPACE_KEY), area.remove(SNAPSHOTS_KEY), customBackground.clear(), removeAllWithPrefix('stilltab:')])
+    await Promise.all([
+      area.remove(WORKSPACE_KEY),
+      area.remove(SNAPSHOTS_KEY),
+      customBackground.clearAll(),
+      removeAllWithPrefix('stilltab:'),
+    ])
     if (area !== webArea) await webArea.remove(WORKSPACE_KEY)
   })
 }
@@ -326,7 +407,9 @@ const removeAllWithPrefix = async (prefix: string): Promise<void> => {
       const keys = Object.keys(await local.get(null)).filter((k) => k.startsWith(prefix))
       await Promise.all(keys.map((k) => local.remove(k)))
     }
-    for (const k of Object.keys(window.localStorage).filter((k) => k.startsWith(prefix))) window.localStorage.removeItem(k)
+    const ls = window.localStorage
+    const keys = Array.from({ length: ls.length }, (_, i) => ls.key(i)).filter((k): k is string => !!k && k.startsWith(prefix))
+    for (const k of keys) ls.removeItem(k)
   } catch {
     /* storage unavailable: nothing to remove */
   }

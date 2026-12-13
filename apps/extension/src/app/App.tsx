@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Background } from '@/features/home/Background'
 import { Clock } from '@/features/home/Clock'
 import { DailyCredit } from '@/features/home/DailyCredit'
 import { SoundToggle } from '@/features/home/SoundToggle'
-import { customCredit } from '@/shared/platform/storage'
+import { customBackground, customCredit } from '@/shared/platform/storage'
 import { Search } from '@/features/home/Search'
 import { Shortcuts } from '@/features/home/Shortcuts'
 import { Toast } from '@/shared/toast/Toast'
@@ -124,6 +124,8 @@ export default function App() {
   const pinnedFade = cn(chrome, 'transition-[opacity,visibility] duration-300', openWidget && 'invisible pointer-events-none opacity-0')
 
   const creditSide: DockAlign = dock.position === 'bottom' && dock.align === 'left' ? 'right' : 'left'
+  // Repaints when the photo (and so its credit) is replaced or the profile changes.
+  useSyncExternalStore(customBackground.subscribe, customBackground.get)
   const savedCredit = bg.kind === 'custom' ? customCredit.get() : null
   const credit: ReactNode = (
     <p className="st-canvas-text hidden min-w-0 shrink truncate text-xs text-canvas-subtle sm:block">

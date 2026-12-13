@@ -19,7 +19,7 @@ export const resetWorkspace = async (): Promise<boolean> => {
   if (!copy.ok) return false
   if (!(await resetProfiles())) return false
   useWorkspace.getState().reset()
-  await customBackground.clear()
+  await customBackground.clearAll()
   return true
 }
 

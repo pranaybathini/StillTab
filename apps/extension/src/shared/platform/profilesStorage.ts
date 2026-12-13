@@ -16,7 +16,7 @@ import {
   type ProfileIndex,
   type Workspace,
 } from '@stilltab/core'
-import { keyValueArea } from './storage'
+import { customBackground, followProfile, keyValueArea } from './storage'
 
 /**
  * Persistence and shared state for profiles. The live workspace is untouched
@@ -36,7 +36,11 @@ const writeIndex = async (index: ProfileIndex): Promise<boolean> => {
   const text = JSON.stringify(index)
   lastWritten = text
   const ok = await keyValueArea.set(PROFILES_KEY, text)
-  if (ok) useProfiles.setState({ index })
+  if (ok) {
+    useProfiles.setState({ index })
+    // A reset or a restore can change which profile is active: its photo and video come with it.
+    followProfile(index.activeId)
+  }
   return ok
 }
 
@@ -53,8 +57,17 @@ let started = false
 export const loadProfiles = async (): Promise<void> => {
   if (started) return
   started = true
-  useProfiles.setState({ index: await readIndex() })
-  const reload = () => void readIndex().then((index) => useProfiles.setState({ index }))
+  const first = await readIndex()
+  followProfile(first.activeId)
+  // Once, for people who set a custom photo or video before each profile kept its own.
+  await customBackground.migrateLegacy(first.profiles.map((p) => p.id)).catch(() => undefined)
+  useProfiles.setState({ index: first })
+  const reload = () =>
+    void readIndex().then((index) => {
+      useProfiles.setState({ index })
+      // Another tab switched profile: this tab follows, and so does its photo.
+      followProfile(index.activeId)
+    })
   const onChanged = (
     globalThis as {
       chrome?: { storage?: { onChanged?: { addListener(cb: (c: Record<string, { newValue?: unknown }>, area: string) => void): void } } }
@@ -79,7 +92,18 @@ const notReady: ProfileOutcome = { ok: false, error: 'missing' }
 export const switchTo = async (id: string, live: Workspace, apply: (w: Workspace) => void): Promise<ProfileOutcome> => {
   const index = current()
   if (!index) return notReady
-  const r = await switchProfile(io, index, id, live, apply, Date.now())
+  const r = await switchProfile(
+    io,
+    index,
+    id,
+    live,
+    (w) => {
+      // Before the new workspace shows, so its photo is already on its way.
+      followProfile(id)
+      apply(w)
+    },
+    Date.now(),
+  )
   if (!r.ok) return r
   lastWritten = JSON.stringify(r.index)
   useProfiles.setState({ index: r.index })
@@ -95,6 +119,8 @@ export const createProfile = async (name: string, mode: 'fresh' | 'duplicate', l
   if (!r.ok) return r
   // Park the copy first: an index entry must never point at data that was not written.
   if (mode === 'duplicate' && !(await keyValueArea.set(profileKey(id), serializeWorkspace(live)))) return { ok: false, error: 'write' }
+  // The copy shows the same background kind, so it needs its own copy of the photo or video.
+  if (mode === 'duplicate') await customBackground.copy(index.activeId, id).catch(() => undefined)
   return (await writeIndex(r.index)) ? { ok: true, id } : { ok: false, error: 'write' }
 }
 
@@ -114,6 +140,7 @@ export const deleteProfile = async (id: string): Promise<ProfileOutcome> => {
   // Index first: a leftover blob is harmless, an index entry without data is not.
   if (!(await writeIndex(r.index))) return { ok: false, error: 'write' }
   await keyValueArea.remove(profileKey(id))
+  await customBackground.removeFor(id).catch(() => undefined)
   return { ok: true }
 }
 

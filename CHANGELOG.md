@@ -4,6 +4,10 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## Unreleased
 
+### Fixes
+
+- Each profile now keeps its own custom background photo and video. Before, they were shared, so changing one profile's photo changed every profile's. Existing photos and videos are copied to every profile once, so nothing disappears, and a duplicated profile starts with its own copy. Deleting a profile deletes its photo and video. Reported by a user.
+
 ### Chrome Web Store
 
 - Stilltab is on the Chrome Web Store. The README, the website's Add to Chrome buttons and the online demo now link to the listing.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { photoUrl, soundUrl, videoUrl } from '@/data/backgrounds'
 import { customBackground } from '@/shared/platform/storage'
 import { customVideo } from '@/shared/platform/mediaStore'
@@ -60,6 +60,7 @@ export function Background() {
     setVideoEl(el)
   }, [])
 
+  const ownPhoto = useSyncExternalStore(customBackground.subscribe, customBackground.get)
   const own = useCustomVideo(bg.kind === 'customVideo')
   const daily = useDailyPhoto(bg.kind === 'daily', true)
   const media: Media =
@@ -70,7 +71,7 @@ export function Background() {
         : bg.kind === 'customVideo'
           ? own
           : bg.kind === 'custom'
-            ? { still: customBackground.get(), clip: null }
+            ? { still: ownPhoto, clip: null }
             : bg.kind === 'daily'
               ? { still: daily.url, clip: null }
               : { still: null, clip: null }

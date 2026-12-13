@@ -32,6 +32,7 @@ import {
   type Workspace,
 } from '@stilltab/core'
 import { syncFocusAlarm } from '@/shared/platform/alarms'
+import { loadProfiles } from '@/shared/platform/profilesStorage'
 import {
   customBackground,
   connectWorkspace,
@@ -197,6 +198,8 @@ export const startStore = async (): Promise<void> => {
       persist.onFinishHydration(() => done())
       if (persist.hasHydrated()) done()
     })
+  // The profile index first: it says whose photo and video to load.
+  await loadProfiles()
   await customBackground.load()
   // Another new-tab page (or the service worker) changed the workspace: pick it up instead of overwriting it later.
   connectWorkspace({

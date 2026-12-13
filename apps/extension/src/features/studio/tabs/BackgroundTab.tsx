@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Check, Film, ImagePlus, Trash2 } from 'lucide-react'
 import { Button, cn, Slider } from '@stilltab/ui'
 import { BACKGROUNDS, LIVE_BACKGROUNDS, PHOTO_CATEGORIES, thumbUrl, videoUrl, type Background } from '@/data/backgrounds'
@@ -18,13 +18,17 @@ export function BackgroundTab() {
   const blur = useWorkspace((s) => s.blur)
   const set = useWorkspace((s) => s.set)
   const [error, setError] = useState<string>()
-  const [hasCustom, setHasCustom] = useState(() => !!customBackground.get())
+  const hasCustom = !!useSyncExternalStore(customBackground.subscribe, customBackground.get)
   const fileRef = useRef<HTMLInputElement>(null)
   const [hasVideo, setHasVideo] = useState(false)
   const [busy, setBusy] = useState(false)
   const videoRef = useRef<HTMLInputElement>(null)
   const videos = BACKGROUNDS.filter((b) => b.kind === 'video')
-  useEffect(() => void customVideo.has().then(setHasVideo), [])
+  useEffect(() => {
+    const read = () => void customVideo.has().then(setHasVideo)
+    read()
+    return customVideo.subscribe(read)
+  }, [])
   const papers = BACKGROUNDS.filter((b) => b.kind === 'paper')
 
   const onFile = async (file?: File) => {
@@ -35,7 +39,6 @@ export function BackgroundTab() {
     try {
       const data = await compressImage(file)
       if (!(await customBackground.set(data))) return setError('There isn’t enough space on this device to keep that image.')
-      setHasCustom(true)
       set('backgroundId', 'custom')
     } catch (e) {
       setError((e as Error).message)
