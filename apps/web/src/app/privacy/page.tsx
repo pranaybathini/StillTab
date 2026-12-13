@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <Policy
       title="Privacy"
-      intro="The short version: there are no accounts, the extension keeps your data in your browser, and there is no analytics."
+      intro="The short version: there are no accounts, the extension keeps your data in your browser and has no analytics, and this website only counts visits with Google Analytics."
     >
       <p>
         This policy covers the Stilltab Chrome extension and this website. Stilltab is published by {site.publisher} (“we”). Questions:{' '}
@@ -117,8 +117,10 @@ export default function Privacy() {
 
       <h2>This website</h2>
       <p>
-        No accounts, forms, analytics or advertising cookies. It is hosted by Vercel, which keeps short-lived request logs including IP
-        addresses. Vercel may process those logs in countries other than yours.
+        No accounts, forms or advertising. This website uses Google Analytics to count visits and see which pages people read, and
+        Google Analytics sets cookies for that. It is never used inside the extension and it never sees anything you store in
+        Stilltab. The site is hosted by Vercel, which keeps short-lived request logs including IP addresses. Google and Vercel may
+        process data in countries other than yours.
       </p>
 
       <h3>The online demo</h3>
