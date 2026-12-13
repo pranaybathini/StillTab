@@ -195,7 +195,16 @@ export default function App() {
       <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-4 p-[var(--st-edge)]">
         <div className={cn('grid grid-cols-[1fr_auto_1fr] items-start gap-4', chrome)}>
           {(['left', 'center'] as const).map((a) => (
-            <div key={a} className={cn('flex gap-3', CELL[a])}>
+            <div
+              key={a}
+              className={cn(
+                'flex gap-3',
+                CELL[a],
+                // On a phone the demo bar takes the whole first row, so the weather is not squeezed out.
+                isDemo && a === 'center' && 'max-sm:col-[1/-1] max-sm:row-start-1',
+                isDemo && a === 'left' && 'max-sm:col-start-1 max-sm:row-start-2',
+              )}
+            >
               {dock.position === 'top' && dock.align === a && dockEl}
               {isDemo && a === 'center' && (
                 <div ref={demoRef}>
@@ -204,7 +213,7 @@ export default function App() {
               )}
             </div>
           ))}
-          <div className="flex items-start justify-end gap-3">
+          <div className={cn('flex items-start justify-end gap-3', isDemo && 'max-sm:col-start-3 max-sm:row-start-2')}>
             {dock.position === 'top' && dock.align === 'right' && dockEl}
             <div ref={topRef}>
               <TopBar

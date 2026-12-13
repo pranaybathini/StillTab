@@ -82,6 +82,7 @@ export function DemoBar({ onProfiles }: { onProfiles: () => void }) {
           aria-label={`Next screen (now ${screenName})`}
           title="Each screen has its own widgets and settings"
         >
+          <span className="sm:hidden">Next</span>
           <span className="hidden sm:inline">
             Screen: <span className="text-fg">{screenName}</span>
           </span>
