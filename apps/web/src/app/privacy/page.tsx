@@ -117,10 +117,10 @@ export default function Privacy() {
 
       <h2>This website</h2>
       <p>
-        No accounts, forms or advertising. This website uses Google Analytics to count visits and see which pages people read, and
-        Google Analytics sets cookies for that. It is never used inside the extension and it never sees anything you store in
-        Stilltab. The site is hosted by Vercel, which keeps short-lived request logs including IP addresses. Google and Vercel may
-        process data in countries other than yours.
+        No accounts, forms or advertising. This website uses Google Analytics to count visits and see which pages people read, and Google
+        Analytics sets cookies for that. It is never used inside the extension and it never sees anything you store in Stilltab. The site is
+        hosted by Vercel, which keeps short-lived request logs including IP addresses. Google and Vercel may process data in countries other
+        than yours.
       </p>
 
       <h3>The online demo</h3>
