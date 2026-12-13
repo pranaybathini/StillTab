@@ -1,4 +1,5 @@
 import { FEATURES, GROUPS } from '@/content'
+import { ALTERNATIVES } from '@/content/alternatives'
 import { site } from '@/lib/site'
 
 export const dynamic = 'force-static'
@@ -19,6 +20,9 @@ export function GET() {
     `- [Privacy](${site.url}/privacy): what is stored, where, and who else is involved`,
     `- [Security](${site.url}/security): how to report a vulnerability`,
     `- [Support](${site.url}/support): ways to support the project, and contact`,
+    '',
+    '## Alternatives',
+    ...ALTERNATIVES.map((a) => `- [${a.title}](${site.url}/alternatives/${a.slug}): ${a.description}`),
     '',
     ...GROUPS.flatMap((g) => [
       `## Guides: ${g.name}`,

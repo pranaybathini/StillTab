@@ -1,6 +1,5 @@
 /**
  * What Stilltab has that most new tab extensions do not. Only things that are true in the extension today.
- * No other product is named on the site.
  */
 export type Advantage = { title: string; detail: string }
 export type AdvantageGroup = { group: string; items: Advantage[] }
