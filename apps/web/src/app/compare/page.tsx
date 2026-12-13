@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Check, Minus } from '@phosphor-icons/react/dist/ssr'
 import { AddToChrome } from '@/components/AddToChrome'
 import { Reveal } from '@/components/Reveal'
 import { ZoomImage } from '@/components/ZoomImage'
@@ -8,9 +9,9 @@ import { ALTERNATIVES } from '@/content/alternatives'
 import { ADVANTAGES } from '@/lib/advantages'
 
 export const metadata: Metadata = {
-  title: 'Stilltab compared with Momentum, Bonjourr and TablissNG',
+  title: 'Why Stilltab: a free new tab with tasks, notes and no account',
   description:
-    'A plain comparison of Stilltab with Momentum, Bonjourr, TablissNG and Chrome’s default new tab, covering accounts, what costs money, browsers and open source.',
+    'Stilltab turns your Chrome new tab into a calm daily workspace. Tasks, notes, a calendar, a focus timer and daily puzzles, all free, with no account.',
 }
 
 /** One claim per group, each pictured with the real thing and linked to its guide. */
@@ -22,154 +23,123 @@ const STORY = [
   { group: 'Your data', claim: 'Take it with you, or roll it back.', slug: 'backup-and-export' },
 ] as const
 
-/**
- * Public facts only, from each product's own page and 2026 roundups. Review before each release:
- * plans, prices and licences change. Unknown is left out rather than guessed.
- */
-type Product = {
-  name: string
-  account: string
-  price: string
-  paywall: string
-  browsers: string
-  source: string
-  builtIn: string
-  us?: true
-}
-const PRODUCTS: Product[] = [
-  {
-    name: 'Stilltab',
-    us: true,
-    account: 'None',
-    price: 'Free',
-    paywall: 'Nothing',
-    browsers: 'Chrome',
-    source: 'Open source (GPL-3.0)',
-    builtIn: 'Tasks, notes, calendar, focus timer, countdowns, world clocks, tab stash and games',
-  },
-  {
-    name: 'Momentum',
-    account: 'Optional on the free plan',
-    price: 'Free, or Plus at $39.95 a year',
-    paywall: 'Unlimited Focus Mode, countdowns, world clocks, custom task lists and your own photos',
-    browsers: 'Chrome, Firefox, Edge, Safari and iOS',
-    source: 'Closed source',
-    builtIn: 'To-do list, links, search, calendar and a Pomodoro timer',
-  },
-  {
-    name: 'Bonjourr',
-    account: 'None',
-    price: 'Free',
-    paywall: 'Nothing',
-    browsers: 'Chrome, Firefox, Edge and the web',
-    source: 'Open source (GPL-3.0)',
-    builtIn: 'Clock, weather, quick links and a Pomodoro timer',
-  },
-  {
-    name: 'TablissNG',
-    account: 'None',
-    price: 'Free',
-    paywall: 'Nothing',
-    browsers: 'Chrome, Firefox, Edge and the web',
-    source: 'Open source (GPL-3.0), a maintained fork of Tabliss',
-    builtIn: 'Clock, weather, notes, to-dos, bookmarks and more',
-  },
-  {
-    name: 'Chrome’s default',
-    account: 'None',
-    price: 'Free',
-    paywall: 'Nothing',
-    browsers: 'Chrome',
-    source: 'Closed source',
-    builtIn: 'A search box and shortcuts',
-  },
-]
-const FIELDS = [
-  ['Account', 'account'],
-  ['Price', 'price'],
-  ['Behind a paywall', 'paywall'],
-  ['Browsers', 'browsers'],
-  ['Source', 'source'],
-  ['Built in', 'builtIn'],
+/** Four reasons, each short enough to read at a glance. Every one is true of the extension today. */
+const PROOF = [
+  { big: 'No account', small: 'Install it and go. Nothing to sign up for.' },
+  { big: 'Nothing locked', small: 'Countdowns, world clocks and your own photos are free.' },
+  { big: 'On your device', small: 'Tasks and notes never leave your browser.' },
+  { big: 'Open source', small: 'GPL-3.0, so anyone can read what it does.' },
 ] as const
+
+/**
+ * What each product lists on its own site or repository, checked December 2026. "yes" is included free, "plus" is
+ * behind a paid plan, "part" is a smaller version of the feature, "unlisted" means we could not find it listed. Review
+ * before each release, because products add features and change plans.
+ */
+type Cell = 'yes' | 'plus' | 'part' | 'unlisted' | 'no'
+const COLUMNS = ['Stilltab', 'Momentum', 'Bonjourr', 'TablissNG', 'Chrome’s default'] as const
+const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell, Cell]; notes?: Partial<Record<number, string>> }[] = [
+  { label: 'No account needed', cells: ['yes', 'part', 'yes', 'yes', 'yes'], notes: { 1: 'Plus needs one' } },
+  { label: 'Nothing behind a paywall', cells: ['yes', 'no', 'yes', 'yes', 'yes'], notes: { 1: 'Plus is $39.95 a year' } },
+  { label: 'Open source', cells: ['yes', 'no', 'yes', 'yes', 'no'] },
+  { label: 'Tasks', cells: ['yes', 'yes', 'part', 'yes', 'no'], notes: { 2: 'In notes' } },
+  { label: 'Notes', cells: ['yes', 'plus', 'yes', 'yes', 'no'] },
+  { label: 'Countdowns', cells: ['yes', 'plus', 'unlisted', 'unlisted', 'no'] },
+  { label: 'World clocks', cells: ['yes', 'plus', 'unlisted', 'unlisted', 'no'] },
+  { label: 'Your own photo as the background', cells: ['yes', 'plus', 'yes', 'yes', 'yes'] },
+  { label: 'Focus timer with ambient sound', cells: ['yes', 'plus', 'part', 'unlisted', 'no'], notes: { 2: 'Timer only' } },
+  { label: 'Widgets you place anywhere', cells: ['yes', 'unlisted', 'unlisted', 'yes', 'no'] },
+  { label: 'Work and home profiles', cells: ['yes', 'unlisted', 'unlisted', 'unlisted', 'no'] },
+  { label: 'Several screens of widgets', cells: ['yes', 'unlisted', 'unlisted', 'unlisted', 'no'] },
+  { label: 'Command palette', cells: ['yes', 'unlisted', 'unlisted', 'unlisted', 'no'] },
+  { label: 'Daily puzzles and a game room', cells: ['yes', 'unlisted', 'unlisted', 'unlisted', 'no'] },
+  { label: 'Backups and earlier versions', cells: ['yes', 'unlisted', 'unlisted', 'unlisted', 'no'] },
+]
+
+function Mark({ cell, note }: { cell: Cell; note?: string }) {
+  if (cell === 'yes')
+    return (
+      <span className="inline-flex items-center gap-2">
+        <span className="grid size-5 place-items-center rounded-full bg-accent/20 text-fg">
+          <Check size={12} weight="bold" aria-hidden />
+        </span>
+        <span className="sr-only">Included</span>
+      </span>
+    )
+  const text = cell === 'plus' ? 'Plus' : cell === 'part' ? (note ?? 'Partly') : cell === 'unlisted' ? 'Not listed' : (note ?? 'No')
+  return (
+    <span className="inline-flex items-center gap-1.5 text-fg-subtle">
+      {cell === 'no' || cell === 'unlisted' ? <Minus size={12} aria-hidden /> : null}
+      <span className={cell === 'plus' ? 'rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-medium text-fg-muted' : 'text-sm'}>
+        {text}
+      </span>
+    </span>
+  )
+}
 
 export default function ComparePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-28 pb-24 sm:px-6">
-      <header className="mb-20 grid gap-5">
+      <header className="mb-16 grid gap-6">
         <h1 className="max-w-[16ch] font-display text-[clamp(2.8rem,7vw,5.5rem)] leading-[0.98] tracking-[-0.03em] text-balance">
-          What you get here that most new tabs don’t.
+          Your new tab, working as hard as you do.
         </h1>
-        <p className="max-w-[48ch] text-lg text-fg-muted">Everything below is in Stilltab today, and all of it is free.</p>
+        <p className="max-w-[52ch] text-lg text-fg-muted">
+          Tasks, notes, a calendar and a focus timer on one calm page, with a photo you love behind them. Free, with no account.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <AddToChrome />
+          <a href="/try" className="font-medium underline decoration-accent decoration-2 underline-offset-4 hover:text-fg">
+            Try it in your browser first
+          </a>
+        </div>
       </header>
 
-      <section aria-labelledby="compare-h" className="mb-24 grid gap-6 lg:mb-32">
+      <ul className="mb-24 grid gap-px overflow-hidden rounded-[22px] bg-line ring-1 ring-line sm:grid-cols-2 lg:mb-32 lg:grid-cols-4">
+        {PROOF.map((p) => (
+          <li key={p.big} className="grid content-start gap-1.5 bg-surface p-6">
+            <span className="font-display text-2xl tracking-tight text-fg">{p.big}</span>
+            <span className="text-fg-muted">{p.small}</span>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="compare-h" className="mb-24 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:mb-32">
         <div className="grid gap-3">
           <h2
             id="compare-h"
-            className="max-w-[24ch] font-display text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] tracking-[-0.02em] text-balance"
+            className="max-w-[22ch] font-display text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] tracking-[-0.02em] text-balance"
           >
-            Stilltab next to Momentum, Bonjourr and TablissNG.
+            More built in. Nothing to pay for.
           </h2>
           <p className="max-w-[56ch] text-fg-muted">
-            Each of these is a good new tab for someone. This table sticks to what is different between them, so you can see which one fits
-            you. Stilltab is Chrome only for now and Momentum covers more browsers.
+            Every row below is free in Stilltab. Where another new tab asks for a paid plan, the table says so.
           </p>
         </div>
-
-        {/* Phones: one card per product, Stilltab first. */}
-        <ul className="grid gap-3 md:hidden">
-          {PRODUCTS.map((p) => (
-            <li
-              key={p.name}
-              className={`grid gap-3 rounded-[18px] p-5 ring-1 ${p.us ? 'bg-accent/10 ring-accent/40' : 'bg-surface ring-line'}`}
-            >
-              <h3 className="font-display text-xl">{p.name}</h3>
-              <dl className="grid gap-2 text-sm">
-                {FIELDS.map(([label, key]) => (
-                  <div key={key} className="grid grid-cols-[7rem_1fr] gap-3">
-                    <dt className="text-fg-subtle">{label}</dt>
-                    <dd className={p.us ? 'font-medium text-fg' : 'text-fg-muted'}>{p[key]}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-
-        {/* Wider screens: one table, Stilltab's column lifted. */}
-        <div className="hidden overflow-hidden rounded-[22px] bg-surface shadow-soft ring-1 ring-line md:block">
-          <table className="w-full table-fixed border-collapse text-left text-sm lg:text-base">
-            <caption className="sr-only">Stilltab compared with Momentum, Bonjourr, TablissNG and Chrome’s default new tab</caption>
-            <colgroup>
-              <col className="w-[12%]" />
-              {PRODUCTS.map((p) => (
-                <col key={p.name} />
-              ))}
-            </colgroup>
+        <div className="relative overflow-x-auto rounded-[22px] bg-surface shadow-soft ring-1 ring-line">
+          <table className="w-full min-w-[46rem] border-collapse text-left text-sm lg:text-base">
+            <caption className="sr-only">
+              Stilltab compared with Momentum, Bonjourr, TablissNG and Chrome’s default new tab, feature by feature
+            </caption>
             <thead>
               <tr className="border-b border-line">
-                <td className="p-4" />
-                {PRODUCTS.map((p) => (
-                  <th
-                    key={p.name}
-                    scope="col"
-                    className={`p-4 align-bottom font-semibold ${p.us ? 'bg-accent/10 text-fg' : 'text-fg-muted'}`}
-                  >
-                    {p.name}
+                <td className="sticky left-0 z-10 bg-surface p-4" />
+                {COLUMNS.map((c, i) => (
+                  <th key={c} scope="col" className={`p-4 font-semibold ${i === 0 ? 'bg-accent/10 text-fg' : 'text-fg-muted'}`}>
+                    {c}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {FIELDS.map(([label, key]) => (
-                <tr key={key} className="border-b border-line last:border-0">
-                  <th scope="row" className="p-4 align-top font-medium text-fg-subtle">
-                    {label}
+              {ROWS.map((r) => (
+                <tr key={r.label} className="border-b border-line">
+                  <th scope="row" className="sticky left-0 z-10 bg-surface p-4 font-medium text-fg">
+                    {r.label}
                   </th>
-                  {PRODUCTS.map((p) => (
-                    <td key={p.name} className={`p-4 align-top ${p.us ? 'bg-accent/10 font-medium text-fg' : 'text-fg-muted'}`}>
-                      {p[key]}
+                  {r.cells.map((c, i) => (
+                    <td key={COLUMNS[i]} className={`p-4 ${i === 0 ? 'bg-accent/10' : ''}`}>
+                      <Mark cell={c} note={r.notes?.[i]} />
                     </td>
                   ))}
                 </tr>
@@ -177,21 +147,10 @@ export default function ComparePage() {
             </tbody>
           </table>
         </div>
-        <p className="text-sm text-fg-subtle">
-          From each product’s own site and repository, checked in December 2026. Plans and prices change, so check theirs too.
+        <p className="max-w-[72ch] text-sm text-fg-subtle">
+          A tick means the product lists it on its own site or repository. “Not listed” means we could not find it there in December 2026.
+          Products add features and change plans, so check theirs too. Stilltab is Chrome only for now.
         </p>
-        <nav aria-label="Coming from another new tab" className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
-          <span className="text-fg-muted">Coming from another new tab?</span>
-          {ALTERNATIVES.map((a) => (
-            <Link
-              key={a.slug}
-              href={`/alternatives/${a.slug}`}
-              className="font-medium underline decoration-accent decoration-2 underline-offset-4 hover:text-fg"
-            >
-              Switching from {a.name}
-            </Link>
-          ))}
-        </nav>
       </section>
 
       <div className="grid gap-24 lg:gap-32">
@@ -233,6 +192,18 @@ export default function ComparePage() {
       <div className="mt-28 grid justify-items-start gap-5 border-t border-line pt-12">
         <p className="max-w-[28ch] font-display text-3xl leading-tight text-balance">See it for yourself. It takes ten seconds.</p>
         <AddToChrome />
+        <nav aria-label="Coming from another new tab" className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 text-sm">
+          <span className="text-fg-subtle">Coming from another new tab?</span>
+          {ALTERNATIVES.map((a) => (
+            <Link
+              key={a.slug}
+              href={`/alternatives/${a.slug}`}
+              className="font-medium underline decoration-accent decoration-2 underline-offset-4 hover:text-fg"
+            >
+              Switching from {a.name}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   )

@@ -20,10 +20,10 @@ const button =
 
 export default function SupportPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <header className="mb-10 grid gap-4">
+    <div className="mx-auto max-w-3xl px-4 pt-12 pb-6 sm:px-6 sm:py-16">
+      <header className="mb-10 grid gap-4 text-center sm:text-left">
         <h1 className="font-display text-[clamp(2.4rem,5vw,3.6rem)] leading-[1.05] tracking-tight">Support Stilltab</h1>
-        <p className="max-w-[54ch] text-lg text-fg-muted">
+        <p className="mx-auto max-w-[54ch] text-lg text-fg-muted sm:mx-0">
           Stilltab is a personal project by{' '}
           <a href={site.homeUrl} className="text-fg underline decoration-accent decoration-2 underline-offset-4">
             {site.homeHost}
@@ -49,7 +49,7 @@ export default function SupportPage() {
         ))}
       </div>
 
-      <section className="mt-14 grid max-w-sm justify-items-start gap-4 border-t border-line pt-10">
+      <section className="mt-14 grid max-w-sm justify-items-center gap-4 border-t border-line pt-10 text-center max-sm:mx-auto sm:justify-items-start sm:text-left">
         <h2 className="font-display text-2xl">Paying from India</h2>
         <p className="text-sm text-fg-muted">Scan this code with any UPI app, or tap the link below if you are on your phone.</p>
         <img
@@ -64,7 +64,7 @@ export default function SupportPage() {
         </a>
       </section>
 
-      <p className="mt-14 text-sm text-fg-subtle">
+      <p className="mt-14 text-center text-sm text-fg-subtle sm:text-left">
         Want a feature that is missing?{' '}
         <a href={mailTo('Stilltab feature request')} className="underline decoration-accent underline-offset-4 hover:text-fg">
           Email the developer

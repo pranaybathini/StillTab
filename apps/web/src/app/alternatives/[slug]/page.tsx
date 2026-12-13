@@ -100,38 +100,37 @@ export default async function Alternative({ params }: Props) {
       </figure>
 
       <div className="grid gap-12">
-        {a.sections.map((s) => (
-          <section key={s.heading} className="grid gap-5">
-            <h2 className="font-display text-3xl tracking-tight">{s.heading}</h2>
-            <div className="grid gap-5 text-lg leading-[1.75] text-fg-muted">
-              {s.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </section>
-        ))}
-
-        <section className="grid gap-5">
-          <h2 className="font-display text-3xl tracking-tight">Stay with {a.name} if</h2>
-          <ul className="grid list-disc gap-3 pl-6 text-lg leading-relaxed text-fg-muted marker:text-accent">
-            {a.stayWith.map((t) => (
-              <li key={t}>{t}</li>
+        <section className="grid gap-6">
+          <h2 className="font-display text-3xl tracking-tight">Why people choose Stilltab</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {a.reasons.map((r) => (
+              <li
+                key={r.heading}
+                className="grid content-start gap-2 rounded-2xl bg-surface p-5 ring-1 ring-line sm:[&:last-child:nth-child(odd)]:col-span-2"
+              >
+                <h3 className="font-display text-xl tracking-tight">{r.heading}</h3>
+                <p className="leading-relaxed text-fg-muted">{r.body}</p>
+              </li>
             ))}
           </ul>
         </section>
 
         <section className="grid gap-5">
-          <h2 className="font-display text-3xl tracking-tight">Try Stilltab if</h2>
+          <h2 className="font-display text-3xl tracking-tight">Stilltab is for you if</h2>
           <ul className="grid list-disc gap-3 pl-6 text-lg leading-relaxed text-fg-muted marker:text-accent">
-            {a.switchIf.map((t) => (
+            {a.fit.map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>
+          <p className="text-fg-subtle">{a.limits}</p>
         </section>
 
         <section className="grid gap-5">
-          <h2 className="font-display text-3xl tracking-tight">How do I try it?</h2>
+          <h2 className="font-display text-3xl tracking-tight">Try it before you install it</h2>
           <p className="text-lg leading-[1.75] text-fg-muted">{a.trying}</p>
+          <a href="/try" className="w-fit font-medium underline decoration-accent decoration-2 underline-offset-4 hover:text-fg">
+            Open the live demo
+          </a>
         </section>
 
         <section aria-labelledby="faq" className="grid gap-5">
@@ -150,7 +149,7 @@ export default async function Alternative({ params }: Props) {
       </div>
 
       <div className="mt-14 flex flex-wrap items-center gap-4 rounded-[28px] bg-fg p-8 text-bg">
-        <p className="mr-auto max-w-[24ch] text-2xl font-semibold tracking-[-0.03em]">Free, private, and ready in one click.</p>
+        <p className="mr-auto max-w-[24ch] text-2xl font-semibold tracking-[-0.03em]">Free, private and ready in one click.</p>
         <AddToChrome onPhoto />
       </div>
 

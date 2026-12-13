@@ -7,9 +7,9 @@ const prose = (a: (typeof ALTERNATIVES)[number]) => [
   a.title,
   a.description,
   ...a.intro,
-  ...a.sections.flatMap((s) => s.paragraphs),
-  ...a.stayWith,
-  ...a.switchIf,
+  ...a.reasons.flatMap((r) => [r.heading, r.body]),
+  ...a.fit,
+  a.limits,
   a.trying,
   ...a.faq.flatMap((f) => [f.q, f.a]),
 ]

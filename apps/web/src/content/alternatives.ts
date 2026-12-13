@@ -1,11 +1,12 @@
 /**
- * Honest "alternative to X" pages. Every claim about another product comes from its own site or repository, checked in
- * December 2026. Prices and plans change, so review these before each release. Unknown is left out rather than guessed.
+ * "Alternative to X" landing pages. They sell Stilltab first and mention the other product only where a reader needs it
+ * to decide. Anything said about another product comes from its own site, checked in December 2026. Prices change, so
+ * review them before each release. Unknown is left out rather than guessed.
  */
 export type Alternative = {
   /** URL slug under /alternatives. */
   slug: string
-  /** The product people are leaving or comparing against. */
+  /** The product people are comparing against. */
   name: string
   /** The phrase people search for. Must appear in the title and the h1. */
   keyword: string
@@ -13,12 +14,14 @@ export type Alternative = {
   title: string
   description: string
   h1: string
-  /** Two short paragraphs that say plainly who this is for. */
+  /** Two short paragraphs that open with the reader's problem and say what Stilltab does about it. */
   intro: string[]
-  /** What the other product does well, then where Stilltab differs. */
-  sections: { heading: string; paragraphs: string[] }[]
-  stayWith: string[]
-  switchIf: string[]
+  /** The reasons to switch, each one a benefit with the proof behind it. */
+  reasons: { heading: string; body: string }[]
+  /** Who Stilltab is for, in the reader's own words. */
+  fit: string[]
+  /** One honest sentence about what Stilltab does not do yet. */
+  limits: string
   /** How to try it without losing anything. */
   trying: string
   faq: { q: string; a: string }[]
@@ -33,52 +36,51 @@ export const ALTERNATIVES: Alternative[] = [
     keyword: 'momentum alternative',
     title: 'A free Momentum alternative with no account',
     description:
-      'A free and open source Momentum alternative for Chrome. No account and countdowns, world clocks and your own photos cost nothing.',
-    h1: 'A free Momentum alternative that never asks you to sign up',
+      'Stilltab is a free, open source Momentum alternative for Chrome. No account needed. Countdowns, world clocks and your own photos cost nothing.',
+    h1: 'A free Momentum alternative with no account and nothing locked',
     intro: [
-      'Momentum has a lovely idea at its centre, which is one photo and one thing to focus on each day. Plenty of people use it for years and it is a fair choice if that is all you want from a new tab.',
-      'Then a day comes when you want a countdown to a holiday or a clock for a colleague in another time zone and you find those sit behind Plus at $39.95 a year. Stilltab is an open source new tab for Chrome that includes them for free with no account, which is the reason this page exists.',
+      'You open a new tab a hundred times a day, so it should work for you and never ask for anything back. Stilltab puts your tasks, notes, calendar and a focus timer on one calm page, with no sign-up and no paid plan.',
+      'Features that cost $39.95 a year elsewhere are simply there. Countdowns, world clocks and your own photos are free in Stilltab. Your data never leaves your browser.',
     ],
-    sections: [
+    reasons: [
       {
-        heading: 'What Momentum does well',
-        paragraphs: [
-          'Momentum shows a daily photo with a quote and a mantra and keeps a single focus for the day. It also has focus tools such as a Pomodoro timer and a site blocker. The free plan works without an account if you choose to stay logged out. It runs on Chrome, Firefox, Edge and Safari as well as on iOS.',
-          'Plus adds integrations with tools such as Asana, Todoist, Trello, GitHub and ClickUp, which is useful if your tasks already live in one of them.',
-        ],
+        heading: 'Nothing to sign up for',
+        body: 'Install it and your new tab is ready. There is no account, no email and no password. Stilltab has no server to send your tasks or notes to.',
       },
       {
-        heading: 'Where Stilltab is different',
-        paragraphs: [
-          'Stilltab has no account at all, so there is nothing to log into and nothing to lose. Your tasks, notes and settings stay in your browser because Stilltab has no server to send them to. The code is open source under GPL-3.0, so anyone can read exactly what it does.',
-          'Several things Momentum keeps in Plus are free here, such as countdowns, world clocks, your own photo or video as a background and a time tracker. Stilltab also has tasks, notes, a calendar and a Todoist widget, along with tab stash, profiles for work and home and screens you can swipe between. A command palette puts any action one keypress away and a small game room is there for the gaps between things.',
-        ],
+        heading: 'Nothing locked behind a plan',
+        body: 'Countdowns, world clocks, your own photo or video as a background and a time tracker are all free. There is no Plus and no upgrade prompt.',
+      },
+      {
+        heading: 'A page built around your day',
+        body: 'Drag widgets where you want them. Keep a work profile and a home profile. Swipe between screens. Press one key to open the command palette and reach anything.',
+      },
+      {
+        heading: 'Calm that goes further than a photo',
+        body: 'A focus timer with ambient sound, one-minute breathing, quiet mode that shows only the time. A daily Sudoku or word puzzle for when you need a proper break.',
+      },
+      {
+        heading: 'Code you can read',
+        body: 'Stilltab is open source under GPL-3.0, so anyone can check what it does. Feature requests are welcome and they get looked at.',
       },
     ],
-    stayWith: [
-      'You use Firefox or Safari or want the same page on your phone, because Stilltab is Chrome only for now.',
-      'You want integrations with tools such as Asana or Trello on the page itself.',
-      'You enjoy the daily quote and mantra and like a page that is chosen for you.',
+    fit: [
+      'You want a new tab that does real work, with tasks, notes and a calendar beside your photo.',
+      'You would rather not create an account for something you open all day.',
+      'You want countdowns, world clocks and your own photos without a subscription.',
+      'You like to arrange your page around your own work.',
     ],
-    switchIf: [
-      'You do not want an account for something you open a hundred times a day.',
-      'You want countdowns, world clocks and your own photos without paying for them.',
-      'You like being able to read the source of what you install and to raise an issue when something is missing. Feature requests are welcome.',
-      'You want your page arranged around your own work with profiles and screens.',
-    ],
+    limits: 'Stilltab is a Chrome extension for now, so if you need the same page in Firefox or Safari it will not fit yet.',
     trying:
-      'Nothing carries over from Momentum automatically, so plan on a few minutes to pick a photo, add your tasks and set your intention for the day. Chrome lets only one extension control the new tab, so going back is a matter of turning one off on the extensions page.',
+      'Try the live demo first, no install needed. When you are ready, add it to Chrome and spend a few minutes choosing a photo and adding your tasks. Chrome lets only one extension control the new tab, so going back is a matter of turning one off on the extensions page.',
     faq: [
       {
         q: 'Is there a free alternative to Momentum?',
-        a: 'Yes. Stilltab is free and open source and needs no account and it keeps countdowns, world clocks and your own photos free. Bonjourr and TablissNG are also free and open source and the compare page shows how all of them differ.',
+        a: 'Yes. Stilltab is free and open source. It needs no account and keeps countdowns, world clocks and your own photos free.',
       },
       { q: 'Does Stilltab need an account?', a: 'No. There is nothing to sign up for and your data stays in your browser.' },
+      { q: 'Does Stilltab have a paid plan?', a: 'No. Everything in Stilltab is free.' },
       { q: 'Does Stilltab work in Firefox or Safari?', a: 'Not yet. Stilltab is a Chrome extension for now.' },
-      {
-        q: 'How much does Momentum Plus cost?',
-        a: 'Plus was $39.95 a year when this page was written in December 2026. Check Momentum’s own site for the current price.',
-      },
     ],
     guides: ['countdown', 'world-clocks', 'own-photo-video', 'profiles'],
   },
@@ -88,52 +90,48 @@ export const ALTERNATIVES: Alternative[] = [
     keyword: 'bonjourr alternative',
     title: 'A Bonjourr alternative with more tools built in',
     description:
-      'A free and open source Bonjourr alternative for Chrome. Tasks, notes, a calendar and profiles on your new tab, with no account.',
-    h1: 'A Bonjourr alternative for when you want more on your new tab',
+      'Stilltab is a free, open source Bonjourr alternative for Chrome with tasks, notes, a calendar and profiles on your new tab. No account.',
+    h1: 'A Bonjourr alternative with tasks, notes and a calendar built in',
     intro: [
-      'Bonjourr is a minimalist start page with an iOS-inspired look and it is free and open source. If a calm clock, a search bar and a few links are all you want from a new tab, it does that beautifully so there is little reason to change.',
-      'Some people end up wanting a little more from the same page, such as a to-do list, notes or a calendar that sits next to the photo. That is the gap Stilltab fills while keeping the same values of no account and open source code.',
+      'A clock and a search bar are lovely until you want your day on the same page. Stilltab keeps the calm and adds the tools, so your tasks, notes, calendar and focus timer sit next to a beautiful photo.',
+      'It is free and open source. It needs no account and everything stays in your browser.',
     ],
-    sections: [
+    reasons: [
       {
-        heading: 'What Bonjourr does well',
-        paragraphs: [
-          'Bonjourr is light and quick and has a clean iOS-style design with dynamic backgrounds and a search bar that works with any search engine. It offers an analog clock with several faces, weather, quick links and a Pomodoro timer and it supports custom CSS and fonts in many languages.',
-          'It runs on Chrome, Firefox and Edge and has a web version you can try before installing. It describes itself as privacy focused with no generative AI and it has around 2,200 stars on GitHub.',
-        ],
+        heading: 'Your whole day on one page',
+        body: 'Tasks, notes, a calendar and a Todoist widget live beside your photo, so a new tab becomes the place you start work, not a page you skip.',
       },
       {
-        heading: 'Where Stilltab is different',
-        paragraphs: [
-          'Stilltab treats the new tab as a small daily workspace. It has tasks, notes and a calendar along with countdowns, world clocks and a time tracker. You can group them into profiles for work and home or into screens you swipe between. A command palette puts any action one keypress away and tab stash saves your open tabs for later.',
-          'It is open source under GPL-3.0 and needs no account. You can export a backup at any time and restore earlier versions of your setup.',
-        ],
+        heading: 'Work and home, kept apart',
+        body: 'Profiles give work and home their own look, widgets and shortcuts. Screens let you swipe between pages of widgets. Drag a widget from one to another.',
+      },
+      {
+        heading: 'Focus that helps you start',
+        body: 'A focus timer with ambient sound that ends on time even with the tab closed. One-minute breathing and a quiet mode that shows only the time.',
+      },
+      {
+        heading: 'Keyboard first',
+        body: 'The command palette reaches any action in one keypress. Tab stash parks a whole window for later.',
+      },
+      {
+        heading: 'Yours to keep',
+        body: 'Export a backup whenever you like and roll back to earlier versions of your setup. Sync through Chrome if you choose to. No account, ever.',
       },
     ],
-    stayWith: [
-      'You want the lightest page possible with as little on it as you can get.',
-      'You use Firefox or want a web version.',
-      'You enjoy shaping the page with your own CSS and fonts, which Bonjourr is built for.',
-    ],
-    switchIf: [
+    fit: [
       'You want tasks, notes and a calendar on the same page as your photo.',
       'You want separate profiles for work and home.',
-      'You want a focus timer with ambient sound and a one-minute breathing exercise.',
-      'You would like to ask for a feature and have it looked at. Feature requests are welcome on GitHub.',
+      'You want a focus timer and a breathing exercise one click away.',
+      'You like open source and want to ask for features and see them land.',
     ],
+    limits: 'Stilltab is a Chrome extension for now and has no web version, so it will not fit if you need Firefox.',
     trying:
-      'Both are free and neither needs an account, so the cheapest test is to use each for a week. Chrome lets only one extension control the new tab, so switching back takes a moment on the extensions page.',
+      'Open the live demo and change anything you like, no install needed. Both are free with no account, so you can also use each for a week and keep the one that fits. Chrome lets only one extension control the new tab, so switching back takes a moment on the extensions page.',
     faq: [
-      { q: 'Is Stilltab open source like Bonjourr?', a: 'Yes. Both are open source under GPL-3.0.' },
+      { q: 'Is Stilltab open source?', a: 'Yes. It is open source under GPL-3.0. You can read the code on GitHub.' },
       { q: 'Does Stilltab need an account?', a: 'No. There is nothing to sign up for and your data stays in your browser.' },
-      {
-        q: 'Does Stilltab work in Firefox?',
-        a: 'Not yet. Stilltab is a Chrome extension for now, while Bonjourr also runs on Firefox and Edge.',
-      },
-      {
-        q: 'What is the best Bonjourr alternative?',
-        a: 'It depends on what you miss. Stilltab suits people who want tasks, notes and a calendar on the page. TablissNG suits people who want a widget-based page on Firefox as well as Chrome.',
-      },
+      { q: 'Does Stilltab have tasks and notes?', a: 'Yes. Tasks, notes, a calendar and a Todoist widget are built in and free.' },
+      { q: 'Does Stilltab work in Firefox?', a: 'Not yet. Stilltab is a Chrome extension for now.' },
     ],
     guides: ['tasks', 'profiles', 'command-palette', 'focus-timer'],
   },
@@ -141,51 +139,50 @@ export const ALTERNATIVES: Alternative[] = [
     slug: 'tabliss-alternative',
     name: 'Tabliss',
     keyword: 'tabliss alternative',
-    title: 'A Tabliss alternative for Chrome and how TablissNG compares',
+    title: 'A maintained Tabliss alternative for Chrome',
     description:
-      'The original Tabliss has stopped getting updates. See how TablissNG and Stilltab compare as free open source new tabs with no account.',
-    h1: 'A Tabliss alternative and how it compares with TablissNG',
+      'Stilltab is a free, open source Tabliss alternative for Chrome with photos, scenes, tasks, notes and profiles. No account, always improving.',
+    h1: 'A Tabliss alternative that is still growing',
     intro: [
-      'Tabliss was a favourite for a calm new tab with a good photo and a few widgets. The original project has stopped getting updates, which is why a maintained fork called TablissNG exists and it is worth a look before you pick anything else.',
-      'Stilltab is a different take for people who want the same calm and the same open source spirit with more tools built in.',
+      'You wanted a calm new tab with a gorgeous photo. You probably want it to keep getting better too. Stilltab is built for exactly that, with a photo library, animated scenes, themes and a daily photo, plus the tools to get things done.',
+      'It is free and open source. It needs no account and your data stays in your browser.',
     ],
-    sections: [
+    reasons: [
       {
-        heading: 'What TablissNG does well',
-        paragraphs: [
-          'TablissNG keeps the Tabliss idea and adds to it. It brings widgets such as a time tracker, top sites and bookmarks. It also offers backgrounds from sources like Wikimedia Image of the Day and NASA, support for videos and GIFs and a Free Move mode that lets you drag widgets wherever you like.',
-          'It runs on Firefox, Chrome and Edge and has a web version and it is GPL-3.0 like the original.',
-        ],
+        heading: 'Beautiful from the first tab',
+        body: 'A photo library, animated scenes and a daily photo, with themes and accent colours that change the whole page. You can use your own photo or video too.',
       },
       {
-        heading: 'Where Stilltab is different',
-        paragraphs: [
-          'Stilltab leans toward being a small daily workspace. It ships a photo library, animated scenes and a daily photo, with themes and accent colours that change the whole page. On top of that it has tasks, notes, a calendar, profiles, screens and a focus timer with ambient sound.',
-          'Everything stays in your browser and nothing needs an account. Like TablissNG it is open source under GPL-3.0.',
-        ],
+        heading: 'More than a pretty page',
+        body: 'Tasks, notes, a calendar, countdowns, world clocks and a time tracker are built in, so the page earns its place on your screen.',
+      },
+      {
+        heading: 'Arranged your way',
+        body: 'Drag and resize widgets freely and keep work and home in separate profiles. Swipe between screens.',
+      },
+      {
+        heading: 'A guide for every feature',
+        body: 'Each feature has a short guide with screenshots, so you can find what Stilltab does without hunting through settings.',
+      },
+      {
+        heading: 'Private and open',
+        body: 'No account and no analytics in the extension. The code is open source under GPL-3.0. Feature requests are welcome on GitHub.',
       },
     ],
-    stayWith: [
-      'You use Firefox or want a web version.',
-      'You like placing widgets exactly where you want them with Free Move.',
-      'You enjoy backgrounds from Wikimedia or NASA.',
-    ],
-    switchIf: [
-      'You want tasks, notes and a calendar built into the page.',
+    fit: [
+      'You love a photo-led page but want tasks, notes and a calendar on it.',
       'You want profiles so work and home each get their own page.',
-      'You would like short guides with screenshots for every feature.',
-      'You want to ask for a feature and have it looked at. Feature requests are welcome on GitHub.',
+      'You want guides with screenshots for every feature.',
+      'You want an open source new tab that is actively improving.',
     ],
+    limits: 'Stilltab is a Chrome extension for now, so if you use Firefox you will want to look elsewhere for the moment.',
     trying:
-      'Both are free with no account, so you can try Stilltab for a week and lose nothing. Chrome lets only one extension control the new tab, so going back is a matter of turning one off on the extensions page.',
+      'Open the live demo to see it first, no install needed. Both are free with no account, so you can run Stilltab for a week and lose nothing. Chrome lets only one extension control the new tab, so going back is a matter of turning one off on the extensions page.',
     faq: [
-      {
-        q: 'Is Tabliss still maintained?',
-        a: 'The TablissNG project says the original stopped getting updates and TablissNG is a maintained fork of it. Check each repository for the latest activity.',
-      },
       { q: 'Is Stilltab free like Tabliss?', a: 'Yes. Stilltab is free and open source under GPL-3.0.' },
       { q: 'Does Stilltab need an account?', a: 'No. There is nothing to sign up for and your data stays in your browser.' },
-      { q: 'Which browsers does Stilltab support?', a: 'Chrome for now. TablissNG also runs on Firefox and Edge.' },
+      { q: 'Can I use my own photos?', a: 'Yes. You can set your own photo or video as the background.' },
+      { q: 'Which browsers does Stilltab support?', a: 'Chrome for now.' },
     ],
     guides: ['photo-library', 'live-scenes', 'themes', 'notes'],
   },
