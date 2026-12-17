@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, Bookmark, Folder, ShieldCheck } from 'lucide-react'
 import { Button, inputClass } from '@stilltab/ui'
 import { TabFavicon } from '@/features/widgets/stash/TabFavicon'
-import { bookmarkFolder, type Entry } from '@/shared/platform/browserLinks'
+import { bookmarkFolder, onBookmarksChanged, type Entry } from '@/shared/platform/browserLinks'
 import { useLinks } from '@/shared/quicklinks/useLinks'
 
 const host = (url: string) => {
@@ -24,6 +24,7 @@ export function BookmarksWidget() {
   const [view, setView] = useState<'recent' | 'folders'>('recent')
   const [path, setPath] = useState<{ id?: string; title: string }[]>([]) // folders opened so far; empty = top level
   const [entries, setEntries] = useState<Entry[]>([])
+  const [folderRevision, setFolderRevision] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLUListElement>(null)
 
@@ -31,12 +32,16 @@ export function BookmarksWidget() {
   const here = path[path.length - 1]?.id
   useEffect(() => {
     if (!browsing || !grants.bookmarks) return
+    return onBookmarksChanged(() => setFolderRevision((revision) => revision + 1))
+  }, [browsing, grants.bookmarks])
+  useEffect(() => {
+    if (!browsing || !grants.bookmarks) return
     let stale = false
     void bookmarkFolder(here).then((r) => !stale && setEntries(r))
     return () => {
       stale = true
     }
-  }, [browsing, grants.bookmarks, here])
+  }, [browsing, grants.bookmarks, here, folderRevision])
 
   if (!supported) {
     return (

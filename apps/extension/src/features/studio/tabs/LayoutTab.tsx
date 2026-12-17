@@ -97,6 +97,19 @@ export function LayoutTab() {
           <Switch label="Greeting" checked={s.showGreeting} onChange={(v) => s.set('showGreeting', v)} />
           <Switch label="Search" checked={s.showSearch} onChange={(v) => s.set('showSearch', v)} />
           <Switch label="Shortcuts" checked={s.showShortcuts} onChange={(v) => s.set('showShortcuts', v)} />
+          {s.showShortcuts && (
+            <div className="grid gap-2 py-2 pl-3">
+              <label className="grid gap-1.5 text-sm text-fg-muted">
+                <span className="flex justify-between"><span>Shortcut tile opacity</span><span>{Math.round(s.shortcutOpacity * 100)}%</span></span>
+                <input type="range" min="0.1" max="1" step="0.05" value={s.shortcutOpacity} aria-label="Shortcut tile opacity" onChange={(e) => s.set('shortcutOpacity', Number(e.target.value))} />
+              </label>
+              <label className="flex items-center justify-between text-sm text-fg-muted">
+                <span>Shortcut tile colour</span>
+                <input type="color" value={s.shortcutColor} aria-label="Shortcut tile colour" onChange={(e) => s.set('shortcutColor', e.target.value)} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+              </label>
+              <Switch label="Show Add shortcut tile" checked={s.showShortcutAdd} onChange={(v) => s.set('showShortcutAdd', v)} />
+            </div>
+          )}
           <Switch label="Quote" checked={s.showQuote} onChange={(v) => s.set('showQuote', v)} />
           {s.showQuote && <Switch label="Quote author" checked={s.showAuthor} onChange={(v) => s.set('showAuthor', v)} />}
           <Switch
@@ -115,6 +128,7 @@ export function LayoutTab() {
         />
       </Section>
       <Section title="Dock" hint="Where the dock and its buttons sit.">
+        <Switch label="Show Game Room button" checked={s.showGameRoom} onChange={(v) => s.set('showGameRoom', v)} />
         <Segmented<DockPosition>
           label="Dock position"
           size="sm"

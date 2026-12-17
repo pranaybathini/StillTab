@@ -51,6 +51,7 @@ const shortcut = z.looseObject({
   url: z.string().refine(isWebUrl),
   monogram: z.string().optional().catch(undefined),
   icon: z.string().optional().catch(undefined),
+  customIcon: z.string().max(40_000).regex(/^data:image\/(png|webp);base64,/).optional().catch(undefined),
   folder: z
     .string()
     .transform((n) => n.replace(/\s+/g, ' ').trim().slice(0, 24) || undefined)
@@ -200,6 +201,10 @@ export const workspaceSchema = (d: Workspace) =>
     accent: oneOf(['lichen', 'tide', 'dune', 'heather', 'mist'] as const, d.accent),
     widgetStyle: oneOf(['glass', 'clear', 'solid', 'tinted'] as const, d.widgetStyle),
     glassOpacity: z.number().min(0.3).max(1).catch(d.glassOpacity),
+    shortcutOpacity: z.number().min(0.1).max(1).catch(d.shortcutOpacity),
+    shortcutColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).catch(d.shortcutColor),
+    showShortcutAdd: bool(d.showShortcutAdd),
+    showGameRoom: bool(d.showGameRoom),
     backgroundSound: bool(d.backgroundSound),
     clockFont: oneOf(CLOCK_FONTS, d.clockFont),
     clockFace: oneOf(['digital', 'analog'] as const, d.clockFace),

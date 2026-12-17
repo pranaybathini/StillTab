@@ -29,6 +29,8 @@ export type Shortcut = {
    * 'letter' → a monogram, otherwise a key from the extension's icon set.
    */
   icon?: string
+  /** Optional compact image data URI for a user-uploaded icon, stored locally with the shortcut. */
+  customIcon?: string
   /** Optional folder name: shortcuts sharing a name are shown together as one folder tile. */
   folder?: string
 }
@@ -138,6 +140,10 @@ export type Workspace = {
   accent: Accent
   widgetStyle: WidgetStyle
   glassOpacity: number // how opaque glass widgets are, 0.3–1
+  shortcutOpacity: number // shortcut tile background opacity, 0.1–1
+  shortcutColor: string // shortcut tile background, #RRGGBB
+  showShortcutAdd: boolean
+  showGameRoom: boolean
   backgroundSound: boolean // play the sound of a video background (off by default)
   clockFont: ClockFont
   clockFace: ClockFace

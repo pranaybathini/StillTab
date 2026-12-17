@@ -58,7 +58,11 @@ function TimeReadout({ remaining, status, label }: { remaining: number; status: 
             setDraft(String(Math.round(minutes)))
             setEditing(true)
           }}
-          onWheel={(e) => nudge(e.deltaY < 0 ? 1 : -1)}
+          onWheel={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            nudge(e.deltaY < 0 ? 1 : -1)
+          }}
           title="Set the time"
           className="rounded-[10px] px-1 font-display text-[2rem] leading-none text-fg tabular-nums decoration-fg-subtle decoration-dotted underline-offset-[6px] hover:underline"
           style={{ fontVariationSettings: "'opsz' 72, 'SOFT' 100", fontWeight: 350 }}

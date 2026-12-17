@@ -76,6 +76,7 @@ const SHEET: Record<DockPosition, Record<DockAlign, string>> = {
  * their own element at the bottom of the page. One widget (or the picker) opens at a time, as a popover toward the page.
  */
 export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, onGames, pinnedVisible, zoneRef }: Props) {
+  const showGameRoom = useWorkspace((s) => s.showGameRoom)
   const { position, align, autoHide } = useWorkspace((s) => s.dock)
   const ref = useRef<HTMLDivElement>(null)
   const catalogue = useWidgetCatalogue()
@@ -276,7 +277,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             >
               <Search size={17} strokeWidth={1.8} />
             </button>
-            <button
+            {showGameRoom && <button
               type="button"
               onClick={() => {
                 close()
@@ -287,7 +288,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
               className={circle}
             >
               <Gamepad2 size={17} strokeWidth={1.8} />
-            </button>
+            </button>}
             <button type="button" onClick={() => onCustomise()} aria-label="Settings" title="Settings" className={circle}>
               <Settings2 size={17} strokeWidth={1.8} />
             </button>

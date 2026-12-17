@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { bookmarks, hasLinks, linksSupported, requestLinks, topSites, type Link, type LinkKind } from '@/shared/platform/browserLinks'
+import { bookmarks, hasLinks, linksSupported, onBookmarksChanged, requestLinks, topSites, type Link, type LinkKind } from '@/shared/platform/browserLinks'
 
 export type LinkGrants = Record<LinkKind, boolean>
 const NONE: LinkGrants = { topSites: false, bookmarks: false }
@@ -12,6 +12,7 @@ export function useLinks(active: boolean, query: string) {
   const [grants, setGrants] = useState<LinkGrants>(NONE)
   const [top, setTop] = useState<Link[]>([])
   const [found, setFound] = useState<Link[]>([])
+  const [bookmarkRevision, setBookmarkRevision] = useState(0)
   const supported = linksSupported()
 
   const refresh = useCallback(async () => {
@@ -25,6 +26,11 @@ export function useLinks(active: boolean, query: string) {
   }, [active, supported, refresh])
 
   useEffect(() => {
+    if (!active || !grants.bookmarks) return
+    return onBookmarksChanged(() => setBookmarkRevision((revision) => revision + 1))
+  }, [active, grants.bookmarks])
+
+  useEffect(() => {
     if (!active || !grants.bookmarks) {
       setFound([])
       return
@@ -35,7 +41,7 @@ export function useLinks(active: boolean, query: string) {
       stale = true
       window.clearTimeout(t)
     }
-  }, [active, grants.bookmarks, query])
+  }, [active, grants.bookmarks, query, bookmarkRevision])
 
   const request = useCallback(async () => {
     const missing = (['topSites', 'bookmarks'] as const).filter((k) => !grants[k])

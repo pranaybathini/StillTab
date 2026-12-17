@@ -11,7 +11,7 @@ import { useShortcutDrag } from './useShortcutDrag'
 
 const MAX_SHORTCUTS = 24
 
-type GlyphSource = Pick<Shortcut, 'title' | 'monogram' | 'icon'> & { url?: string }
+type GlyphSource = Pick<Shortcut, 'title' | 'monogram' | 'icon' | 'customIcon'> & { url?: string }
 
 function Monogram({ s, size }: { s: GlyphSource; size: number }) {
   const letters = (s.monogram || s.title.trim().charAt(0) || '?').slice(0, 2)
@@ -56,6 +56,7 @@ export function SiteIcon({ url, title, size = 22 }: { url: string; title: string
 }
 
 export function ShortcutGlyph({ s, size = 22 }: { s: GlyphSource; size?: number }) {
+  if (s.customIcon) return <img src={s.customIcon} alt="" aria-hidden width={size} height={size} className="object-contain" />
   if (!s.icon && s.url) return <SiteIcon url={s.url} title={s.title} size={size} />
   const Icon = s.icon && s.icon !== 'letter' ? SHORTCUT_ICONS[s.icon] : undefined
   if (Icon) return <Icon size={size} strokeWidth={1.6} aria-hidden />
@@ -64,6 +65,8 @@ export function ShortcutGlyph({ s, size = 22 }: { s: GlyphSource; size?: number 
 
 export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) {
   const shortcuts = useWorkspace((s) => s.shortcuts)
+  const shortcutOpacity = useWorkspace((s) => s.shortcutOpacity)
+  const showShortcutAdd = useWorkspace((s) => s.showShortcutAdd)
   const move = useWorkspace((s) => s.moveShortcut)
   const [editing, setEditing] = useState<Shortcut | 'new' | null>(null)
   const [announce, setAnnounce] = useState('')
@@ -140,11 +143,12 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
                       <span
                         className={cn(
                           'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl',
-                          'bg-canvas-chip shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
+                          'shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
                           'transition-[background-color,transform] duration-200 ease-calm',
                           !drag && 'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
                           drag?.id === s.id && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
                         )}
+                        style={{ backgroundColor: 'color-mix(in srgb, var(--st-shortcut-color) var(--st-shortcut-opacity), transparent)' }}
                       >
                         <ShortcutGlyph s={s} />
                       </span>
@@ -172,7 +176,7 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
             </li>
           ),
         )}
-        {shortcuts.length < MAX_SHORTCUTS && (
+        {showShortcutAdd && shortcuts.length < MAX_SHORTCUTS && (
           <li>
             <button
               type="button"

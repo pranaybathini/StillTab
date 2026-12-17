@@ -9,6 +9,8 @@ export type Link = { title: string; url: string; folder?: string }
 
 type Perms = { request(q: { permissions: string[] }): Promise<boolean>; contains(q: { permissions: string[] }): Promise<boolean> }
 type Node = { id?: string; parentId?: string; title: string; url?: string; children?: Node[] }
+type BookmarkListener = (...args: unknown[]) => void
+type BookmarkEvent = { addListener(listener: BookmarkListener): void; removeListener(listener: BookmarkListener): void }
 type Api = {
   runtime?: { id?: string }
   permissions?: Perms
@@ -18,7 +20,24 @@ type Api = {
     getRecent(n: number): Promise<Node[]>
     getTree(): Promise<Node[]>
     getChildren(id: string): Promise<Node[]>
+    onCreated?: BookmarkEvent
+    onChanged?: BookmarkEvent
+    onMoved?: BookmarkEvent
+    onRemoved?: BookmarkEvent
+    onChildrenReordered?: BookmarkEvent
   }
+}
+
+/** Subscribe while displaying bookmarks so edits made in the browser appear immediately. */
+export const onBookmarksChanged = (callback: () => void): (() => void) => {
+  const api = chrome()?.bookmarks
+  if (!api) return () => {}
+  const listener: BookmarkListener = () => callback()
+  const events = [api.onCreated, api.onChanged, api.onMoved, api.onRemoved, api.onChildrenReordered].filter(
+    (event): event is BookmarkEvent => !!event,
+  )
+  events.forEach((event) => event.addListener(listener))
+  return () => events.forEach((event) => event.removeListener(listener))
 }
 const chrome = (): Api | undefined => {
   const c = (globalThis as { chrome?: Api }).chrome

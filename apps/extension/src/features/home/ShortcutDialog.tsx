@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SHORTCUT_ICONS } from '@/data/shortcutIcons'
 import { hostOf, normaliseUrl, shortcuts as shortcutRules, type Shortcut } from '@stilltab/core'
 import { Button, cn, Dialog, TextField } from '@stilltab/ui'
@@ -29,6 +29,8 @@ export function ShortcutDialog({ value, onClose }: Props) {
   const [title, setTitle] = useState('')
   // null = not chosen yet: a new shortcut gets a line icon suggested from its address.
   const [chosen, setChosen] = useState<string | undefined | null>(null)
+  const [customIcon, setCustomIcon] = useState<string>()
+  const uploadRef = useRef<HTMLInputElement>(null)
   const [folder, setFolder] = useState('')
   const [error, setError] = useState<string>()
 
@@ -36,6 +38,7 @@ export function ShortcutDialog({ value, onClose }: Props) {
     setUrl(existing?.url ?? '')
     setTitle(existing?.title ?? '')
     setChosen(existing ? existing.icon : null)
+    setCustomIcon(existing?.customIcon)
     setFolder(existing?.folder ?? '')
     setError(undefined)
   }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,6 +53,7 @@ export function ShortcutDialog({ value, onClose }: Props) {
       url: href,
       title: name,
       icon,
+      customIcon,
       folder: shortcutRules.cleanFolder(folder),
       monogram: icon === 'letter' ? existing?.monogram : undefined,
     })
@@ -138,22 +142,63 @@ export function ShortcutDialog({ value, onClose }: Props) {
             Icon <span className="text-fg-subtle">(a simple line icon is picked for you)</span>
           </legend>
           <div className="grid grid-cols-7 gap-1.5">
-            <IconChoice selected={!icon} onClick={() => setChosen(undefined)} label="Site icon">
+            <IconChoice selected={!icon && !customIcon} onClick={() => { setCustomIcon(undefined); setChosen(undefined) }} label="Site icon">
               {normaliseUrl(url) ? (
                 <SiteIcon url={normaliseUrl(url)!} title={previewTitle} size={16} />
               ) : (
                 <span className="text-[0.7rem] font-medium leading-none">Auto</span>
               )}
             </IconChoice>
-            <IconChoice selected={icon === 'letter'} onClick={() => setChosen('letter')} label="First letter">
+            <IconChoice selected={icon === 'letter' && !customIcon} onClick={() => { setCustomIcon(undefined); setChosen('letter') }} label="First letter">
               <ShortcutGlyph s={{ title: previewTitle, icon: 'letter' }} size={16} />
             </IconChoice>
             {Object.entries(SHORTCUT_ICONS).map(([key, Icon]) => (
-              <IconChoice key={key} selected={icon === key} onClick={() => setChosen(key)} label={key}>
+              <IconChoice key={key} selected={icon === key && !customIcon} onClick={() => { setCustomIcon(undefined); setChosen(key) }} label={key}>
                 <Icon size={16} strokeWidth={1.7} />
               </IconChoice>
             ))}
+            <IconChoice selected={!!customIcon} onClick={() => uploadRef.current?.click()} label="Upload icon">
+              {customIcon ? <img src={customIcon} alt="" className="size-6 object-contain" /> : <span className="text-[0.65rem]">Upload</span>}
+            </IconChoice>
           </div>
+          <input
+            ref={uploadRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            aria-label="Upload a shortcut icon"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              if (file.size > 5_000_000) {
+                setError('Choose an image under 5 MB')
+                e.target.value = ''
+                return
+              }
+              try {
+                const image = new Image()
+                image.src = URL.createObjectURL(file)
+                await image.decode()
+                const canvas = document.createElement('canvas')
+                canvas.width = 96
+                canvas.height = 96
+                const scale = Math.min(96 / image.naturalWidth, 96 / image.naturalHeight)
+                const width = image.naturalWidth * scale
+                const height = image.naturalHeight * scale
+                canvas.getContext('2d')?.drawImage(image, (96 - width) / 2, (96 - height) / 2, width, height)
+                URL.revokeObjectURL(image.src)
+                const data = canvas.toDataURL('image/webp', 0.82)
+                if (data.length > 40_000) throw new Error('image too large after compression')
+                setCustomIcon(data)
+                setChosen(undefined)
+                setError(undefined)
+              } catch {
+                setError('That image could not be loaded. Try a PNG, JPEG, or WebP file.')
+              }
+              e.target.value = ''
+            }}
+          />
+          <p className="text-xs text-fg-subtle">Upload PNG, JPEG or WebP. It is resized and stored on this device with the shortcut.</p>
         </fieldset>
         {existing && shortcuts.length > 1 && (
           <div className="flex items-center gap-2">

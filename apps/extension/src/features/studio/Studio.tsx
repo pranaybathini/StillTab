@@ -75,6 +75,11 @@ export function Studio({ tab, setTab, onClose }: Props) {
           </Button>
         </div>
       </footer>
+      <div className="flex justify-center gap-3 border-t border-line px-3 py-2 text-xs text-fg-subtle">
+        <a href="https://github.com/pranaybathini/StillTab" target="_blank" rel="noreferrer" className="hover:text-fg">GitHub</a>
+        <a href="https://github.com/pranaybathini/StillTab/issues/new/choose" target="_blank" rel="noreferrer" className="hover:text-fg">Report a bug</a>
+        <a href="https://stilltab.pranaybathini.com/privacy" target="_blank" rel="noreferrer" className="hover:text-fg">Privacy</a>
+      </div>
 
       <Dialog
         open={confirmReset}

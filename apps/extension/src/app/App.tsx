@@ -39,6 +39,8 @@ export default function App() {
   const accent = useWorkspace((s) => s.accent)
   const widgetStyle = useWorkspace((s) => s.widgetStyle)
   const glassOpacity = useWorkspace((s) => s.glassOpacity)
+  const shortcutOpacity = useWorkspace((s) => s.shortcutOpacity)
+  const shortcutColor = useWorkspace((s) => s.shortcutColor)
   const clockFont = useWorkspace((s) => s.clockFont)
   const layout = useWorkspace((s) => s.layout)
   const showSearch = useWorkspace((s) => s.showSearch)
@@ -180,7 +182,7 @@ export default function App() {
       data-appearance={appearance}
       data-accent={accent}
       data-widget-style={widgetStyle}
-      style={{ ['--st-glass-opacity' as string]: `${Math.round(glassOpacity * 100)}%` }}
+      style={{ ['--st-glass-opacity' as string]: `${Math.round(glassOpacity * 100)}%`, ['--st-shortcut-opacity' as string]: `${shortcutOpacity * 100}%`, ['--st-shortcut-color' as string]: shortcutColor }}
       data-clock-font={clockFont}
       data-ink={ink}
       className="relative h-full overflow-clip"
