@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './test'
 
 // A fresh browser context per test means a fresh workspace: Tasks, Focus and Breathe are in the dock.
 const dock = (page: Page) => page.getByRole('navigation', { name: 'Dock' })
@@ -126,4 +127,37 @@ test.describe('with a touch screen', () => {
     await remove(page, 'Tasks').tap()
     await expect(page.getByText('Removed Tasks')).toBeVisible()
   })
+})
+
+test('two websites share one dock icon with their number, and a list to pick from', async ({ page }) => {
+  for (const address of ['example.com', 'example.org']) {
+    await page.getByRole('button', { name: 'Add a website' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Add a website' })
+    await dialog.getByLabel('Name').fill(address)
+    await dialog.getByLabel('Web address').fill(address)
+    await dialog.getByRole('radio', { name: 'Shortcut tile' }).click()
+    await dialog.getByRole('button', { name: 'Add website' }).click()
+  }
+  const both = dock(page).getByRole('button', { name: '2 websites' })
+  await expect(both).toHaveText('2')
+  await both.click()
+  const list = page.getByRole('list', { name: 'Websites' })
+  await expect(list.getByRole('listitem')).toHaveCount(2)
+  await list.getByRole('button', { name: 'Remove example.org' }).click()
+  // One website left: its own icon again.
+  await expect(both).toBeHidden()
+  await expect(icon(page, 'example.com')).toBeVisible()
+})
+
+test('scrolling on the timer changes the time and nothing else', async ({ page }) => {
+  await icon(page, 'Focus').click()
+  const time = page.getByRole('button', { name: /Select to change/ })
+  const before = await time.textContent()
+  const seen = await time.evaluate((el) => ({
+    // False means the browser was told not to scroll.
+    scrolled: el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })),
+    swipeBlocked: !!el.closest('[data-no-swipe]'),
+  }))
+  expect(seen).toEqual({ scrolled: false, swipeBlocked: true })
+  await expect(time).not.toHaveText(before!)
 })

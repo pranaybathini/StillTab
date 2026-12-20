@@ -37,7 +37,7 @@ export function Studio({ tab, setTab, onClose }: Props) {
       ref={ref}
       role="dialog"
       aria-label="Customise"
-      className="st-surface st-anim-drawer fixed top-3 right-3 bottom-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] xl:w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden bg-surface-strong"
+      className="st-surface st-anim-drawer fixed top-3 right-3 bottom-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] xl:w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden st-glass-panel"
     >
       <header className="flex items-center justify-between px-5 pt-5 pb-4">
         <h2 className="font-display text-lg text-fg" style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 100" }}>
@@ -76,9 +76,18 @@ export function Studio({ tab, setTab, onClose }: Props) {
         </div>
       </footer>
       <div className="flex justify-center gap-3 border-t border-line px-3 py-2 text-xs text-fg-subtle">
-        <a href="https://github.com/pranaybathini/StillTab" target="_blank" rel="noreferrer" className="hover:text-fg">GitHub</a>
-        <a href="https://github.com/pranaybathini/StillTab/issues/new/choose" target="_blank" rel="noreferrer" className="hover:text-fg">Report a bug</a>
-        <a href="https://stilltab.pranaybathini.com/privacy" target="_blank" rel="noreferrer" className="hover:text-fg">Privacy</a>
+        <a href="https://github.com/pranaybathini/StillTab" target="_blank" rel="noreferrer" className="hover:text-fg">
+          GitHub
+        </a>
+        <a href="https://stilltab.pranaybathini.com/blog" target="_blank" rel="noreferrer" className="hover:text-fg">
+          Blog
+        </a>
+        <a href="https://github.com/pranaybathini/StillTab/issues/new/choose" target="_blank" rel="noreferrer" className="hover:text-fg">
+          Report a bug
+        </a>
+        <a href="https://stilltab.pranaybathini.com/privacy" target="_blank" rel="noreferrer" className="hover:text-fg">
+          Privacy
+        </a>
       </div>
 
       <Dialog

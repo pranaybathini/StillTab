@@ -15,12 +15,13 @@ const COLS = 4
 type Props = {
   /** Pinning to the page only exists on windows wide enough for the canvas. */
   canvasOn: boolean
+  onPlaced?: () => void
   /** Open the builder; with an id, edit that widget. */
   onBuild: (id?: string) => void
 }
 
 /** Popover grid of every widget: toggle, pin, search, create. Arrow keys move between tiles. */
-export function WidgetPicker({ canvasOn, onBuild }: Props) {
+export function WidgetPicker({ canvasOn, onBuild, onPlaced }: Props) {
   const catalogue = useWidgetCatalogue()
   const enabled = useWorkspace((s) => s.enabled)
   const pinned = useWorkspace((s) => s.pinned)
@@ -141,7 +142,7 @@ export function WidgetPicker({ canvasOn, onBuild }: Props) {
                   onToggle={() => toggle(id)}
                   onAddCopy={isMultiWidget(id) ? () => addCopy(id) : undefined}
                   onDropAt={(x, y) => {
-                    if (canvasOn && id !== 'weather') dropWidget(id, x, y)
+                    if (canvasOn && dropWidget(id, x, y)) onPlaced?.()
                   }}
                 />
               )

@@ -20,7 +20,7 @@ export const DAILY_MIN_ASPECT = 1.3
 export const DAILY_MAX_ASPECT = 2.4
 export const DAILY_API_HOST = 'commons.wikimedia.org'
 export const DAILY_IMAGE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org'] as const
-export const DAILY_THUMB_WIDTH = 1920
+export const DAILY_THUMB_WIDTH = 3840
 
 export type DailyCredit = {
   title: string

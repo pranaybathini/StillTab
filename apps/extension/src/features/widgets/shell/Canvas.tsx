@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { Minimize2, RotateCcw } from 'lucide-react'
 import {
   allPinned,
   autoPlace,
   findClearSpot,
   DEFAULT_WIDGET_WIDTH,
+  SIZE_LIMITS,
   inflate,
   intersects,
   resolveRect,
@@ -13,6 +14,9 @@ import {
   type Rect,
   type ResizeHandle,
   type WidgetId,
+  baseOf,
+  ICON_SIZE,
+  fromRect,
 } from '@stilltab/core'
 import { cn } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
@@ -20,7 +24,8 @@ import { visibleBounds } from './contentBounds'
 import { canvasGrip, canvasResizer } from './canvasInteraction'
 import { useCanvas } from './canvasStore'
 import { WidgetFrame } from './WidgetFrame'
-import { minSizeOf } from '@/features/widgets/registry'
+import { defaultHeightOf, minSizeOf, useWidgetCatalogue } from '@/features/widgets/registry'
+import { SiteIconTile } from '@/features/widgets/tools/EmbedWidget'
 
 /** Ids of the widgets drawn on the canvas: everything pinned to the page. */
 export const useCanvasIds = (): WidgetId[] => {
@@ -111,16 +116,14 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
   }, [dragging])
   const [heights, setHeights] = useState<Partial<Record<WidgetId, number>>>({})
 
-  // Lay widgets out in order: saved placements first keep their place, new ones take the first free spot.
+  // Pin order keeps a new drop from displacing earlier, automatically placed widgets.
   // Each keeps clear of the focus area, and of the widgets before it when there is room.
   const { layout, unplaced } = useMemo(() => {
     const out: Partial<Record<WidgetId, Rect>> = {}
     const none: WidgetId[] = []
     const taken: Rect[] = []
     if (size.w > 0) {
-      // Widgets the user has put somewhere keep their spot; new ones then find room around them.
-      const order = [...ids.filter((id) => placements[id]), ...ids.filter((id) => !placements[id])]
-      for (const id of order) {
+      for (const id of ids) {
         const saved = placements[id]
         // A size saved before the widget had a minimum (or from a larger screen) grows back to fit its content.
         const min = minSizeOf(id)
@@ -128,18 +131,29 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
           saved && min
             ? { ...saved, w: Math.max(saved.w, min.w ?? 0), h: saved.h === undefined ? undefined : Math.max(saved.h, min.h ?? 0) }
             : saved
-        const h = heights[id] ?? 240
+        const h = defaultHeightOf(id) ?? heights[id] ?? Math.max(min?.h ?? 0, 240)
         const rect = p
-          ? resolveRect(toRect(p, size, h), zones, size, taken)
-          : autoPlace({ w: Math.min(DEFAULT_WIDGET_WIDTH, size.w), h: Math.min(h, size.h) }, zones, taken, size)
-        // No room clear of the clock, top bar and dock (a small window): leave it to the dock.
-        if (zones.some((z) => intersects(rect, z))) {
-          none.push(id)
-          continue
+          ? resolveRect(toRect(p, size, h, min), zones, size, taken)
+          : autoPlace({ w: Math.min(Math.max(DEFAULT_WIDGET_WIDTH, min?.w ?? 0), size.w), h: Math.min(h, size.h) }, zones, taken, size)
+        // A tall widget can outgrow its slot after the first measurement. Keep its
+        // content scrollable in a smaller slot before falling back to the dock.
+        const crowded = [...zones, ...taken].some((t) => intersects(rect, t))
+        let clear = crowded ? findClearSpot(rect, zones, taken, size) : rect
+        if (!clear) {
+          const minH = min?.h ?? SIZE_LIMITS.minH
+          const minW = min?.w ?? SIZE_LIMITS.minW
+          for (const w of new Set([Math.max(minW, rect.w), minW])) {
+            for (let h = rect.h; h >= minH; h = Math.max(minH, h - 40)) {
+              const spot = findClearSpot({ ...rect, w, h }, zones, taken, size)
+              if (spot && spot.w >= minW && spot.h >= minH) {
+                clear = spot
+                break
+              }
+              if (h === minH) break
+            }
+            if (clear) break
+          }
         }
-        // Never stack widgets: slide it to the nearest free spot, or hand it to the dock when the page is full.
-        const crowded = taken.some((t) => intersects(rect, t))
-        const clear = crowded ? findClearSpot(rect, zones, taken, size) : rect
         if (!clear) {
           none.push(id)
           continue
@@ -172,14 +186,30 @@ export function Canvas({ zoneRefs, className }: { zoneRefs: RefObject<HTMLElemen
         ))}
       {ids.map((id) =>
         layout[id] ? (
-          <PlacedWidget key={id} id={id} rect={layout[id]} onHeight={(h) => setHeights((m) => (m[id] === h ? m : { ...m, [id]: h }))} />
+          <PlacedWidget
+            key={id}
+            id={id}
+            rect={layout[id]}
+            constrained={layout[id].h < (heights[id] ?? 0)}
+            onHeight={(h) => setHeights((m) => (m[id] === h ? m : { ...m, [id]: h }))}
+          />
         ) : null,
       )}
     </div>
   )
 }
 
-function PlacedWidget({ id, rect, onHeight }: { id: WidgetId; rect: Rect; onHeight: (h: number) => void }) {
+function PlacedWidget({
+  id,
+  rect,
+  constrained,
+  onHeight,
+}: {
+  id: WidgetId
+  rect: Rect
+  constrained: boolean
+  onHeight: (h: number) => void
+}) {
   const placement = useWorkspace((s) => s.placements[id])
   const clearPlacement = useWorkspace((s) => s.clearPlacement)
   const active = useCanvas((s) => (s.active?.id === id ? s.active : undefined))
@@ -188,16 +218,33 @@ function PlacedWidget({ id, rect, onHeight }: { id: WidgetId; rect: Rect; onHeig
   const canvasHeight = useCanvas((s) => s.size.h)
   const ref = useRef<HTMLDivElement>(null)
 
+  const setPlacement = useWorkspace((s) => s.setPlacement)
+  /** Resize a Website from where it stands: down to its icon, or back to a page. */
+  const resizeTo = (w: number, h: number) => setPlacement(id, fromRect({ x: rect.x, y: rect.y, w, h }, useCanvas.getState().size, false))
+
+  // A Website dragged down small becomes just its icon. Watched live, so it changes while being resized.
+  const siteUrl = useWorkspace((s) => (baseOf(id) === 'embed' ? s.widgetData[id]?.url : undefined))
+  const [icon, setIcon] = useState(false)
+  const title = useWidgetCatalogue().get(id)?.title ?? ''
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof siteUrl !== 'string') return setIcon(false)
+    // Next frame: swapping the content inside the observer itself would make Chrome report a resize loop.
+    const ro = new ResizeObserver(() => requestAnimationFrame(() => setIcon(el.offsetWidth < 200 || el.offsetHeight < 130)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [siteUrl])
+
   // A widget without a fixed height sizes to its content; report that so it can be kept on the canvas.
   useEffect(() => {
     const el = ref.current
-    if (!el || placement?.h !== undefined) return
+    if (!el || constrained || placement?.h !== undefined) return
     const ro = new ResizeObserver(() => onHeight(el.offsetHeight))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [placement?.h, onHeight])
+  }, [placement?.h, constrained, onHeight])
 
-  const fixedHeight = placement?.h !== undefined ? rect.h : undefined
+  const fixedHeight = constrained || placement?.h !== undefined || defaultHeightOf(id) ? rect.h : undefined
   return (
     <div
       ref={ref}
@@ -214,17 +261,26 @@ function PlacedWidget({ id, rect, onHeight }: { id: WidgetId; rect: Rect; onHeig
         ['--widget-max-h' as string]: `${canvasHeight}px`,
       }}
     >
-      <WidgetFrame
-        id={id}
-        variant="canvas"
-        className={cn(
-          'st-scroll h-full max-h-[var(--widget-max-h)] overflow-y-auto shadow-soft',
-          active && 'ring-1 ring-accent/50',
-          flash && 'ring-2 ring-accent transition-shadow',
-        )}
-        grip={canvasGrip(id)}
-        action={placement ? { label: 'Reset position', icon: <RotateCcw size={14} />, run: () => clearPlacement(id) } : undefined}
-      />
+      {icon && typeof siteUrl === 'string' ? (
+        <SiteIconTile title={title} url={siteUrl} grip={canvasGrip(id)} onExpand={() => resizeTo(DEFAULT_WIDGET_WIDTH, 360)} />
+      ) : (
+        <WidgetFrame
+          id={id}
+          variant="canvas"
+          className={cn(
+            'st-scroll h-full max-h-[var(--widget-max-h)] overflow-y-auto shadow-soft',
+            active && 'ring-1 ring-accent/50',
+            flash && 'ring-2 ring-accent transition-shadow',
+          )}
+          grip={canvasGrip(id)}
+          shortcut={
+            typeof siteUrl === 'string'
+              ? { label: 'Shrink to icon', icon: <Minimize2 size={14} />, run: () => resizeTo(ICON_SIZE, ICON_SIZE) }
+              : undefined
+          }
+          action={placement ? { label: 'Reset position', icon: <RotateCcw size={14} />, run: () => clearPlacement(id) } : undefined}
+        />
+      )}
       <ResizeHandles id={id} />
     </div>
   )

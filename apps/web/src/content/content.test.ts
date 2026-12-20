@@ -82,6 +82,7 @@ describe('feature posts', () => {
     expect(f.alt.length).toBeGreaterThanOrEqual(30)
     expect(f.alt.length).toBeLessThanOrEqual(125)
     expect(existsSync(join(__dirname, '../../public/blog', `${f.slug}.jpg`)), 'screenshot file').toBe(true)
+    for (const g of f.gallery ?? []) expect(existsSync(join(__dirname, '../../public/blog', `${g.shot}.jpg`)), g.shot).toBe(true)
   })
   it.each(FEATURES.map((f) => [f.slug, f] as const))('%s: keyword placement', (_, f) => {
     const k = f.keyword.toLowerCase()

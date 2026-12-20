@@ -1,3 +1,4 @@
+import { whatsNew } from './features/whats-new'
 import { makeItYours } from './features/make-it-yours'
 import { organise } from './features/organise'
 import { getThingsDone } from './features/get-things-done'
@@ -10,6 +11,11 @@ import type { Feature, Group, GroupId } from './types'
 export type { Feature, Group, GroupId }
 
 export const GROUPS: Group[] = [
+  {
+    id: 'whats-new',
+    name: 'What’s new',
+    intro: 'What you can make with Stilltab 0.2: a glass look, your own colours, a quiet page for focus and more.',
+  },
   {
     id: 'make-it-yours',
     name: 'Make it yours',
@@ -34,7 +40,15 @@ export const GROUPS: Group[] = [
   { id: 'yours-alone', name: 'Yours alone', intro: 'Backups, earlier versions and what Stilltab keeps on your device and what it sends.' },
 ]
 
-export const FEATURES: Feature[] = [...makeItYours, ...organise, ...getThingsDone, ...stayFocused, ...takeABreak, ...yoursAlone]
+export const FEATURES: Feature[] = [
+  ...whatsNew,
+  ...makeItYours,
+  ...organise,
+  ...getThingsDone,
+  ...stayFocused,
+  ...takeABreak,
+  ...yoursAlone,
+]
 
 export const featureBySlug = (slug: string) => FEATURES.find((f) => f.slug === slug)
 export const featuresIn = (group: GroupId) => FEATURES.filter((f) => f.group === group)

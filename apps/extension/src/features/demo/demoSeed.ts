@@ -74,7 +74,7 @@ const sample = (now: number) => ({
 
 const personal = (now: number): Workspace =>
   withScreens({ ...createWorkspace(now), ...sample(now), backgroundId: 'green-hills', hintDismissed: true }, [
-    { id: 'demo-home', name: 'Home', right: ['tasks', 'weather'] },
+    { id: 'demo-home', name: 'Home', left: ['bookmarks'], right: ['tasks', 'weather'] },
     {
       id: 'demo-focus',
       name: 'Focus',
@@ -90,6 +90,22 @@ const personal = (now: number): Workspace =>
       page: { showShortcuts: false, showQuote: false },
     },
   ])
+
+/** A ready-to-use focus page: timer and tasks are visible beside familiar shortcut tiles. */
+const focus = (now: number): Workspace => {
+  const base = createWorkspace(now)
+  return withScreens(
+    {
+      ...base,
+      ...sample(now),
+      name: 'Focus',
+      backgroundId: 'still-lake',
+      quoteMode: 'off',
+      hintDismissed: true,
+    },
+    [{ id: 'demo-focus-home', name: 'Focus', right: ['focus', 'tasks'] }],
+  )
+}
 
 const work = (now: number): Workspace => {
   const base = createWorkspace(now)
@@ -187,6 +203,7 @@ const minimal = (now: number): Workspace =>
 
 const PROFILES: { id: string; name: string; make: (now: number) => Workspace }[] = [
   { id: 'demo-personal', name: 'Personal', make: personal },
+  { id: 'demo-focus-profile', name: 'Focus setup', make: focus },
   { id: 'demo-work', name: 'Work', make: work },
   { id: 'demo-ocean', name: 'Ocean', make: ocean },
   { id: 'demo-minimal', name: 'Minimal', make: minimal },
@@ -198,7 +215,7 @@ const RESTART_KEY = 'stilltab-demo:restart'
  * Bump whenever PROFILES changes: a browser holding data seeded by an older version (or by none) is reset to the
  * new tour on its next visit, so returning visitors see what the demo offers now.
  */
-const SEED_VERSION = '4'
+const SEED_VERSION = '6'
 const SEED_KEY = 'stilltab:demo:seed'
 
 /**

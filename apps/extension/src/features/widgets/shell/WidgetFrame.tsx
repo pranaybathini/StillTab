@@ -17,10 +17,12 @@ type Props = {
   grip?: { onPointerDown: (e: PointerEvent) => void; onKeyDown: (e: KeyboardEvent) => void }
   /** An extra header button (for example, return a placed widget to its column). */
   action?: { label: string; icon: ReactNode; run: () => void }
+  /** A second one, shown first. */
+  shortcut?: { label: string; icon: ReactNode; run: () => void }
 }
 
 /** The one container every widget renders inside — same header, padding and actions everywhere. */
-export function WidgetFrame({ id, variant, onClose, className, grip, action }: Props) {
+export function WidgetFrame({ id, variant, onClose, className, grip, action, shortcut }: Props) {
   const def = useWidgetCatalogue().get(id)
   const pinned = useWorkspace((s) => allPinned(s.pinned).includes(id))
   const togglePinned = useWorkspace((s) => s.togglePinned)
@@ -30,9 +32,19 @@ export function WidgetFrame({ id, variant, onClose, className, grip, action }: P
   return (
     <section
       aria-label={def.title}
+      // A swipe over a widget belongs to it: it never changes the screen or profile.
+      data-no-swipe
       className={cn('st-surface st-widget grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-4 p-5', className)}
     >
-      <header className="-mt-1 -mr-2 flex min-w-0 items-center justify-between gap-2">
+      <header
+        className={cn(
+          '-mt-1 -mr-2 flex min-w-0 items-center justify-between gap-2',
+          grip && 'touch-none cursor-grab select-none active:cursor-grabbing',
+        )}
+        onPointerDown={(e) => {
+          if (!(e.target as Element).closest('button')) grip?.onPointerDown(e)
+        }}
+      >
         <div className="flex min-w-0 items-center gap-1">
           {grip && (
             <button
@@ -50,6 +62,11 @@ export function WidgetFrame({ id, variant, onClose, className, grip, action }: P
           <h2 className="truncate text-base font-semibold text-fg">{def.title}</h2>
         </div>
         <div className="flex shrink-0 items-center">
+          {shortcut && (
+            <IconButton size="sm" label={shortcut.label} onClick={shortcut.run}>
+              {shortcut.icon}
+            </IconButton>
+          )}
           {action && (
             <IconButton size="sm" label={action.label} onClick={action.run}>
               {action.icon}

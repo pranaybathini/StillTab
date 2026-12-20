@@ -17,6 +17,15 @@
         ],
         "createdAt": "2026-12-12T07:52:43.570Z",
         "reason": "agent: gitignored build output; flagged borders are Sudoku 3x3 box dividers on square cells (SudokuGame.tsx:94-95)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "apps/web/public/try/assets/*.css"
+        ],
+        "createdAt": "2026-12-20T05:54:03.897Z",
+        "reason": "Agent: generated, gitignored demo build; the only 2px side border is the Sudoku 3x3 box divider in SudokuGame.tsx"
       }
     ]
   }

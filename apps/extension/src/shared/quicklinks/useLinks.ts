@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { bookmarks, hasLinks, linksSupported, onBookmarksChanged, requestLinks, topSites, type Link, type LinkKind } from '@/shared/platform/browserLinks'
+import {
+  bookmarks,
+  hasLinks,
+  linksSupported,
+  onBookmarksChanged,
+  requestLinks,
+  topSites,
+  type Link,
+  type LinkKind,
+} from '@/shared/platform/browserLinks'
 
 export type LinkGrants = Record<LinkKind, boolean>
 const NONE: LinkGrants = { topSites: false, bookmarks: false }

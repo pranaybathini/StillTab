@@ -2,7 +2,7 @@ export const DOCK_POSITIONS = ['bottom', 'top'] as const
 export const DOCK_ALIGNS = ['left', 'center', 'right'] as const
 export type DockPosition = (typeof DOCK_POSITIONS)[number]
 export type DockAlign = (typeof DOCK_ALIGNS)[number]
-export type DockSettings = { position: DockPosition; align: DockAlign; autoHide: boolean }
+export type DockSettings = { position: DockPosition; align: DockAlign; autoHide: boolean; minimal?: boolean }
 
 export const defaultDock = (): DockSettings => ({ position: 'bottom', align: 'right', autoHide: false })
 

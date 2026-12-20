@@ -27,10 +27,10 @@ import {
   isFirstPartyId,
   isInstanceId,
   readWidgetData,
-  refusesFraming,
   type FirstPartyId,
   type widgetDefinition as wd,
   type WidgetId,
+  ICON_SIZE,
 } from '@stilltab/core'
 import { useWorkspace } from '@/state/store'
 import { customIcon } from '@/features/widgets/builder/icons'
@@ -46,7 +46,7 @@ import { notesDefinition } from '@/features/widgets/notes/definition'
 import { defineFirstParty } from '@/features/widgets/runtime/defineFirstParty'
 import { TasksWidget } from '@/features/widgets/tasks/TasksWidget'
 import { StashWidget } from '@/features/widgets/stash/StashWidget'
-import { BookmarksWidget } from '@/features/widgets/tools/BookmarksWidget'
+import { BookmarksWidget } from '@/features/widgets/bookmarks/BookmarksWidget'
 import { EmbedWidget } from '@/features/widgets/tools/EmbedWidget'
 import { TimeTrackerWidget } from '@/features/widgets/tools/TimeTrackerWidget'
 import { CalculatorWidget } from '@/features/widgets/tools/CalculatorWidget'
@@ -62,6 +62,8 @@ export type WidgetDef = {
   Component: ComponentType
   /** Smallest size it can be resized to on the page, when its content needs more than the shared minimum. */
   minSize?: { w?: number; h?: number }
+  /** A height to use until the widget is resized, for widgets that fill their space instead of growing with content. */
+  defaultHeight?: number
 }
 
 /**
@@ -71,7 +73,13 @@ export type WidgetDef = {
  */
 export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
   tasks: { id: 'tasks', title: 'Tasks', description: 'A short list for today', icon: ListTodo, Component: TasksWidget },
-  focus: { id: 'focus', title: 'Focus', description: 'A gentle Pomodoro timer', icon: Timer, Component: FocusWidget },
+  focus: {
+    id: 'focus',
+    title: 'Focus',
+    description: 'Pomodoro timer, optional ambience and a weekly session chart',
+    icon: Timer,
+    Component: FocusWidget,
+  },
   breathe: { id: 'breathe', title: 'Breathe', description: 'A minute of guided breathing', icon: Wind, Component: BreatheWidget },
   // Declarative widgets: definition + icon + where their data lives in the workspace.
   notes: defineFirstParty(notesDefinition, Feather, { body: 'note' }),
@@ -95,6 +103,8 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     Component: TodoistWidget,
   },
   bookmarks: {
+    minSize: { w: 260, h: 240 },
+    defaultHeight: 440,
     id: 'bookmarks',
     title: 'Bookmarks',
     description: 'Search and open your bookmarks',
@@ -110,7 +120,6 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
     Component: TimeTrackerWidget,
   },
   embed: {
-    minSize: { w: 300, h: 320 },
     id: 'embed',
     title: 'Website',
     description: 'A site, live on the page or as a shortcut tile',
@@ -144,7 +153,7 @@ export const WIDGETS: Record<FirstPartyId, WidgetDef> = {
   stash: {
     id: 'stash',
     title: 'Tab stash',
-    description: 'Save this window’s tabs as a session and reopen them later',
+    description: 'Save open tabs as a named session, then reopen them later from the dock',
     icon: Archive,
     Component: StashWidget,
   },
@@ -200,9 +209,12 @@ export function useWidgetCatalogue(): WidgetCatalogue {
 export const minSizeOf = (id: WidgetId) => {
   const base = baseOf(id)
   if (!isFirstPartyId(base)) return undefined
-  // A Website shown as a shortcut tile is small; as a live page it needs room.
-  const d = useWorkspace.getState().widgetData[id]
-  const link = d?.mode === 'link' || (d?.mode === undefined && typeof d?.url === 'string' && refusesFraming(d.url))
-  if (base === 'embed' && link) return { w: 240, h: 140 }
+  // A Website shrinks all the way to its icon.
+  if (base === 'embed') return { w: ICON_SIZE, h: ICON_SIZE }
   return WIDGETS[base].minSize
+}
+
+export const defaultHeightOf = (id: WidgetId) => {
+  const base = baseOf(id)
+  return isFirstPartyId(base) ? (WIDGETS[base] as { defaultHeight?: number }).defaultHeight : undefined
 }

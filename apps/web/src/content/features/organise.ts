@@ -80,6 +80,7 @@ export const organise: Feature[] = [
     ],
     body: [
       'Below the search box, Stilltab shows a row of shortcut tiles. The page starts with a few examples. Press “Add” at the end of the row to make your own. Give it a web address and a name, and pick an icon. Stilltab uses the site’s own icon, which Chrome already has in its cache.',
+      'You can upload your own icon too. On the Style tab, “Shortcut tile opacity” and “Shortcut tile colour” change how the tiles sit on your photo.',
       'To reorder, drag a tile to a new place. To change or delete one, use its edit button. If you want to group them, the dialog has an optional folder name, such as Work or Reading.',
       'Starting from nothing is tedious, so there is a shortcut for that. In the Add dialog you can choose from your bookmarks and top sites. Chrome asks your permission when you click it, and only then.',
     ],
@@ -211,6 +212,7 @@ export const organise: Feature[] = [
       'Press the plus button in the dock, “Add a website”. Type a name and the web address, and a preview appears right in the dialog. Choose “Live page” to show the site inside a widget you can move and resize.',
       'A switch called “Mobile view” shows the site as it looks on a phone. That is often the neatest way to fit a full site into a small widget.',
       'Some sites refuse to be shown inside another page. They are blocking it on purpose, for security. If the preview stays blank, switch to “Shortcut tile”, and Stilltab adds a tile that opens the site in a tab instead.',
+      'When a page will not load, or you only want the link, press “Shrink to icon” on the widget. It becomes the site’s icon, and a small button on the icon brings the page back. With two or more websites, the dock shows one icon with a count.',
       'Addresses must start with https, so the page is loaded over a secure connection.',
       'The widget has an “Open in a tab” option and a “Change address” option, so you can change your mind later.',
     ],

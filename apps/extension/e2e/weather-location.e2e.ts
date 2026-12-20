@@ -1,4 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, type BrowserContext, type Page } from '@playwright/test'
+import { test } from './test'
 
 // "Use my location" regressions: a stale cached fix, and a slow reverse-geocode holding up the whole update.
 const LONDON = { latitude: 51.5074, longitude: -0.1278 }

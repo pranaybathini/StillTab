@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './test'
 
 // Data-integrity regressions (audit ST-03, ST-05; ST-04 needs the real extension, see extension-concurrency.e2e.ts). The web build keeps data in localStorage, which has the same
 // "write can fail" and "last writer wins" behaviour as chrome.storage.local.

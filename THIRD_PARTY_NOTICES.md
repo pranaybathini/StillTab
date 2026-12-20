@@ -52,7 +52,7 @@ Each package's own `LICENSE` file (in `node_modules/@fontsource*/<name>/`) is th
 
 ## 4. Background photographs (extension)
 
-Twenty-three photographs in `apps/extension/public/backgrounds/*.jpg` (with thumbnails in `thumbs/`), nine of them also in
+Twenty-three photographs in `apps/extension/public/backgrounds/*.avif` (with thumbnails in `thumbs/`), nine of them also in
 `apps/web/public/photos/`. The repository records each as an **Unsplash** photo (the `src` field in
 `apps/extension/src/data/backgrounds.ts`) and the extension shows a "… from Unsplash" credit line. Unsplash photos are used under the
 [Unsplash License](https://unsplash.com/license): free to use, copy, modify and distribute, including commercially, without
@@ -60,7 +60,7 @@ permission or attribution, but **not** to be sold unmodified or compiled into a 
 not a free-software licence; these images sit beside the GPL code as separate works and are **not** GPL-licensed.
 
 **What was checked (2026-12-10).** For every file, the image at `https://images.unsplash.com/photo-<id>` was downloaded and compared
-with the bundled file (both scaled to 320x200, greyscale SSIM). All 23 matched (0.968 to 0.997), so each bundled file is the
+with the JPEG bundled at the time (both scaled to 320x200, greyscale SSIM). All 23 matched (0.968 to 0.997), so each bundled file is the
 photo served by Unsplash's image CDN under the id recorded in the code. Unsplash+ (paid) photos are served from a different host
 (`plus.unsplash.com`), which is some evidence these are regular photos.
 
@@ -68,31 +68,31 @@ photo served by Unsplash's image CDN under the id recorded in the code. Unsplash
 The Unsplash website blocks automated access and the CDN image carries no author or licence metadata, so this could not be
 checked independently; photographer names and exact photo pages are not recorded in the repository.
 
-| File | Title | Unsplash CDN id | Match |
+| File | Title | Unsplash CDN id | Original JPEG match |
 |---|---|---|---|
-| `misty-hills.jpg` | Low cloud over the hills | `photo-1470071459604-3b5ec3a7fe05` | 0.9937 |
-| `above-clouds.jpg` | Peaks above the clouds | `photo-1506905925346-21bda4d32df4` | 0.9958 |
-| `milky-arch.jpg` | Milky Way arch over the clouds | `photo-1709804889528-66d4e8f269f4` | 0.9691 |
-| `milky-core.jpg` | Milky Way core by the water | `photo-1778793576394-852bfefff4da` | 0.9767 |
-| `forest-light.jpg` | Path through the forest | `photo-1441974231531-c6227db76b6e` | 0.9953 |
-| `still-lake.jpg` | Boat on a turquoise lake | `photo-1501785888041-af3ef285b470` | 0.9949 |
-| `meadow.jpg` | Green valley at sunset | `photo-1472214103451-9374bd1c798e` | 0.9938 |
-| `shoreline.jpg` | Quiet shoreline | `photo-1507525428034-b723cf961d3e` | 0.9921 |
-| `waterfall.jpg` | Falls under the footbridge | `photo-1433086966358-54859d0ed716` | 0.9973 |
-| `green-hills.jpg` | Rolling green hills | `photo-1501854140801-50d01698950b` | 0.9945 |
-| `pine-sunset.jpg` | Pines at golden hour | `photo-1511497584788-876760111969` | 0.9908 |
-| `snow-peaks.jpg` | Snow peaks | `photo-1454496522488-7a8e488e8606` | 0.9958 |
-| `mist-ridge.jpg` | Peaks in the mist | `photo-1505765050516-f72dcac9c60e` | 0.9938 |
-| `dolomites.jpg` | Dolomite ridge at dusk | `photo-1508739773434-c26b3d09e071` | 0.9930 |
-| `lake-dusk.jpg` | Lone tree, violet lake | `photo-1494500764479-0c8f2919a3d8` | 0.9958 |
-| `sunset-surf.jpg` | Pink dusk on the surf | `photo-1475924156734-496f6cac6ec1` | 0.9958 |
-| `deep-swell.jpg` | Deep swell | `photo-1518837695005-2083093ee35b` | 0.9966 |
-| `aurora-green.jpg` | Green aurora | `photo-1742993493624-ac0f22810eb6` | 0.9842 |
-| `aurora-teal.jpg` | Teal aurora | `photo-1628818144466-856f7d477125` | 0.9946 |
-| `nebula-red.jpg` | Red nebula | `photo-1783327898796-aaa7a3a10b2d` | 0.9679 |
-| `ripple-colour.jpg` | Ripple colour | `photo-1618005182384-a83a8bd57fbe` | 0.9957 |
-| `violet-haze.jpg` | Violet haze | `photo-1557682250-33bd709cbe85` | 0.9941 |
-| `city-dusk.jpg` | Skyline at dusk | `photo-1514565131-fce0801e5785` | 0.9883 |
+| `misty-hills.avif` | Low cloud over the hills | `photo-1470071459604-3b5ec3a7fe05` | 0.9937 |
+| `above-clouds.avif` | Peaks above the clouds | `photo-1506905925346-21bda4d32df4` | 0.9958 |
+| `milky-arch.avif` | Milky Way arch over the clouds | `photo-1709804889528-66d4e8f269f4` | 0.9691 |
+| `milky-core.avif` | Milky Way core by the water | `photo-1778793576394-852bfefff4da` | 0.9767 |
+| `forest-light.avif` | Path through the forest | `photo-1441974231531-c6227db76b6e` | 0.9953 |
+| `still-lake.avif` | Boat on a turquoise lake | `photo-1501785888041-af3ef285b470` | 0.9949 |
+| `meadow.avif` | Green valley at sunset | `photo-1472214103451-9374bd1c798e` | 0.9938 |
+| `shoreline.avif` | Quiet shoreline | `photo-1507525428034-b723cf961d3e` | 0.9921 |
+| `waterfall.avif` | Falls under the footbridge | `photo-1433086966358-54859d0ed716` | 0.9973 |
+| `green-hills.avif` | Rolling green hills | `photo-1501854140801-50d01698950b` | 0.9945 |
+| `pine-sunset.avif` | Pines at golden hour | `photo-1511497584788-876760111969` | 0.9908 |
+| `snow-peaks.avif` | Snow peaks | `photo-1454496522488-7a8e488e8606` | 0.9958 |
+| `mist-ridge.avif` | Peaks in the mist | `photo-1505765050516-f72dcac9c60e` | 0.9938 |
+| `dolomites.avif` | Dolomite ridge at dusk | `photo-1508739773434-c26b3d09e071` | 0.9930 |
+| `lake-dusk.avif` | Lone tree, violet lake | `photo-1494500764479-0c8f2919a3d8` | 0.9958 |
+| `sunset-surf.avif` | Pink dusk on the surf | `photo-1475924156734-496f6cac6ec1` | 0.9958 |
+| `deep-swell.avif` | Deep swell | `photo-1518837695005-2083093ee35b` | 0.9966 |
+| `aurora-green.avif` | Green aurora | `photo-1742993493624-ac0f22810eb6` | 0.9842 |
+| `aurora-teal.avif` | Teal aurora | `photo-1628818144466-856f7d477125` | 0.9946 |
+| `nebula-red.avif` | Red nebula | `photo-1783327898796-aaa7a3a10b2d` | 0.9679 |
+| `ripple-colour.avif` | Ripple colour | `photo-1618005182384-a83a8bd57fbe` | 0.9957 |
+| `violet-haze.avif` | Violet haze | `photo-1557682250-33bd709cbe85` | 0.9941 |
+| `city-dusk.avif` | Skyline at dusk | `photo-1514565131-fce0801e5785` | 0.9883 |
 
 The optional **daily photo** is not bundled. At run time the extension downloads a featured picture from Wikimedia Commons and
 shows its author, licence and link (`apps/extension/src/shared/platform/dailyPhoto.ts`).
@@ -106,10 +106,10 @@ to the GPL code.
 
 | File | Source |
 |---|---|
-| `backgrounds/video/misty-forest.mp4` (+ `.jpg` poster) | [Slow aerial tour through a mist covered forest](https://mixkit.co/free-stock-video/slow-aerial-tour-through-a-mist-covered-forest-28342/) |
-| `backgrounds/video/beach-waves.mp4` (+ `.jpg` poster) | [Waves coming to the beach](https://mixkit.co/free-stock-video/waves-coming-to-the-beach-5016/) |
+| `backgrounds/video/misty-forest.mp4` (+ `.avif` poster) | [Slow aerial tour through a mist covered forest](https://mixkit.co/free-stock-video/slow-aerial-tour-through-a-mist-covered-forest-28342/) |
+| `backgrounds/video/beach-waves.mp4` (+ `.avif` poster) | [Waves coming to the beach](https://mixkit.co/free-stock-video/waves-coming-to-the-beach-5016/) |
 
-Both were re-encoded from Mixkit's 3840x2160 files to 2560x1440 H.264 without audio.
+Both clips retain the original 3840×2160 resolution and frame rate. The MP4 files contain AV1 video without audio.
 
 **Sounds** (all CC0 or original; the earlier Mixkit sound files were removed). They are built by
 `apps/extension/scripts/build-media.mjs`.

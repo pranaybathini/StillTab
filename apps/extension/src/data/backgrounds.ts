@@ -33,7 +33,7 @@ export type Background =
       id: string
       kind: 'video'
       title: string
-      /** Where the clip came from and its licence (files: `public/backgrounds/video/<id>.mp4` + `<id>.jpg` poster). */
+      /** Where the clip came from and its licence (files: `public/backgrounds/video/<id>.mp4` + `<id>.avif` poster). */
       src: string
       /** The clip has no audio track, so this seamless loop (a path under `public/`) plays with it when the user turns sound on. */
       sound?: string
@@ -53,17 +53,17 @@ export type Background =
   | { id: 'daily'; kind: 'daily'; title: string; tone: string }
 
 /**
- * Photos ship inside the extension (`public/backgrounds/<id>.jpg`, ~2000 px, plus a ~480 px
+ * Photos ship inside the extension (`public/backgrounds/<id>.avif`, up to 3840 px wide, plus a ~480 px
  * `thumbs/<id>.jpg` for the picker), so the new tab works offline and never contacts a third party.
  * `src` records the Unsplash photo each file came from.
  */
-export const photoUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/${b.id}.jpg`)
+export const photoUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/${b.id}.avif`)
 export const thumbUrl = (b: Extract<Background, { kind: 'photo' }>) => asset(`backgrounds/thumbs/${b.id}.jpg`)
 /** The matching sound loop of a built-in video, if it has one. */
 export const soundUrl = (b: Extract<Background, { kind: 'video' }>) => (b.sound ? asset(b.sound) : null)
 export const videoUrl = (b: Extract<Background, { kind: 'video' }>) => ({
   video: asset(`backgrounds/video/${b.id}.mp4`),
-  poster: asset(`backgrounds/video/${b.id}.jpg`),
+  poster: asset(`backgrounds/video/${b.id}.avif`),
 })
 
 /** The opt-in daily photo (cached from Wikimedia Commons; see shared/platform/dailyPhoto.ts). */
@@ -120,7 +120,7 @@ export const BACKGROUNDS: Background[] = [
     id: 'misty-forest',
     kind: 'video',
     title: 'Mist over the pines',
-    src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/slow-aerial-tour-through-a-mist-covered-forest-28342); 2560x1440 re-encode of the 4K original',
+    src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/slow-aerial-tour-through-a-mist-covered-forest-28342); 3840x2160 re-encode of the 4K original',
     // The sound is a CC0 morning bird chorus ("Réveil des oiseaux", Joseph Sardin, Wikimedia Commons), cut to a seamless 57 s loop by scripts/build-media.mjs.
     sound: 'backgrounds/video/misty-forest.mp3',
     tone: '#2b3a34',
@@ -131,7 +131,7 @@ export const BACKGROUNDS: Background[] = [
     id: 'beach-waves',
     kind: 'video',
     title: 'Slow waves on the beach',
-    src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/waves-coming-to-the-beach-5016); 2560x1440 re-encode of the 4K original',
+    src: 'Mixkit, Stock Video Free License (mixkit.co/free-stock-video/waves-coming-to-the-beach-5016); 3840x2160 re-encode of the 4K original',
     // sounds/ocean.mp3 is a CC0 recording ("Santa Rosa Island Waves", Wikimedia Commons).
     sound: 'sounds/ocean.mp3',
     tone: '#1f5f86',

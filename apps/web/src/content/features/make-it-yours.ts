@@ -180,7 +180,8 @@ export const makeItYours: Feature[] = [
     ],
     body: [
       'Stilltab gives widget panels four looks. Glass is a frosted panel that lets the photo show through. Clear is lighter and more see-through, with a soft blur behind it. Solid is fully opaque, with no blur. Tinted washes the panel with your accent colour.',
-      'Glass has a slider called “Glass opacity”. It starts at 82 per cent. Slide it down for a lighter feel over dark photos, or up for more contrast over a busy one.',
+      'Glass has a slider called “Glass opacity”. It starts at 82 per cent, which is already quite see-through. Slide it down for a lighter feel over dark photos, or up for more contrast over a busy one.',
+      'If you would rather have no glass at all, turn off “Glass effect” on the Style tab. Panels become solid, and the search bar, dock and tiles get thin outlines with no blur.',
       'This setting is separate from the theme, so you can change how the panels sit without changing the colours. Try Solid over a bright beach and Clear over a night sky, and you will see why both exist.',
       'The page updates as you click, so you can test all four looks in about ten seconds.',
     ],
@@ -227,7 +228,7 @@ export const makeItYours: Feature[] = [
     good: [
       'The clock follows your computer’s time zone. World clocks is a separate widget for other cities.',
       'The fonts come with the extension. Nothing is loaded from a font service.',
-      'The Quiet layout shows just the clock over the photo.',
+      'The Quiet layout shows a movable clock and a dock over the photo.',
     ],
     related: ['themes', 'quiet-mode', 'world-clocks'],
     alt: 'Stilltab with a large serif Editorial clock and the clock font tiles visible in the Style tab',
@@ -347,7 +348,7 @@ export const makeItYours: Feature[] = [
       'A different new tab layout fixes that without touching your widgets.',
     ],
     body: [
-      'Composition has three settings. Centred puts everything in one calm column. Anchored sets the clock and search low and to the left, so the photo leads. Quiet opens with only the time and the photo, and brings the rest back when you move the pointer.',
+      'Composition has three settings. Centred puts everything in one calm column. Anchored sets the clock and search low and to the left, so the photo leads. Quiet keeps the clock and dock over the photo. Click the clock to reopen Layout.',
       'The dock is the row of round buttons that holds your widgets, search, games and settings. By default it sits at the bottom. You can move it to the top, and align it left, centre or right. There is also a switch to hide it until you move the pointer to the edge of the screen.',
       'Widgets themselves can go anywhere on the page. Drag one by its handle, and resize it by its edges or with the arrow keys. A switch called “Keep widgets clear of the clock” stops them from covering the time.',
     ],

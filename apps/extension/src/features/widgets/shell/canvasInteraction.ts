@@ -5,7 +5,7 @@ import {
   inflate,
   intersects,
   resizeRectFrom,
-  resolveDrop,
+  findClearSpot,
   resolveRect,
   ZONE_MARGIN,
   type Rect,
@@ -66,6 +66,7 @@ function track(e: PointerEvent, onMove: (dx: number, dy: number) => void, onEnd:
     onMove(latest[0], latest[1])
   }
   const move = (ev: globalThis.PointerEvent) => {
+    if (ev.pointerId !== e.pointerId) return
     const dx = ev.clientX - x0
     const dy = ev.clientY - y0
     if (!moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return
@@ -85,8 +86,12 @@ function track(e: PointerEvent, onMove: (dx: number, dy: number) => void, onEnd:
     }
     onEnd(moved, cancelled)
   }
-  const up = () => finish(false)
-  const cancel = () => finish(true)
+  const up = (ev: globalThis.PointerEvent) => {
+    if (ev.pointerId === e.pointerId) finish(false)
+  }
+  const cancel = (ev: globalThis.PointerEvent) => {
+    if (ev.pointerId === e.pointerId) finish(true)
+  }
   const key = (ev: globalThis.KeyboardEvent) => ev.key === 'Escape' && finish(true)
   window.addEventListener('pointermove', move)
   window.addEventListener('pointerup', up)
@@ -158,7 +163,7 @@ export const canvasGrip = (id: WidgetId) => ({
             finish()
           }, 170)
         }
-        const target = cancelled ? start : resolveDrop(pos, hard, size, soft)
+        const target = cancelled ? start : (findClearSpot(pos, hard, soft, size) ?? start)
         settle(el, [target.x - start.x, target.y - start.y], () => {
           if (!cancelled) commit(id, target, autoHeight)
           // Let React lay the widget out at its new place before dropping the transform, so it does not flicker.

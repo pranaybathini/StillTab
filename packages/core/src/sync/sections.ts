@@ -43,7 +43,12 @@ const LOOK_KEYS = [
   'blur',
   'appearance',
   'accent',
+  'glassEffects',
+  'quietShowClock',
+  'quietSoundButton',
+  'quietSound',
   'glassOpacity',
+  'barOpacity',
   'shortcutOpacity',
   'shortcutColor',
   'showShortcutAdd',
@@ -57,6 +62,7 @@ const LOOK_KEYS = [
   'analogSweep',
   'quoteMode',
   'layout',
+  'quietClock',
   'hour12',
   'searchEngine',
   'tabTitle',
@@ -67,7 +73,7 @@ const LOOK_KEYS = [
   'tabTitleShowsTimer',
   'notifyPrefs',
 ] as const satisfies readonly (keyof Workspace)[]
-const CONTROLS_KEYS = ['dock', 'hotCorners', 'idle', 'screenTransition'] as const satisfies readonly (keyof Workspace)[]
+const CONTROLS_KEYS = ['dock', 'quietDock', 'hotCorners', 'idle', 'screenTransition'] as const satisfies readonly (keyof Workspace)[]
 const LOCAL_BACKGROUNDS = ['custom', 'customVideo']
 
 const pickKeys = (src: object, keys: readonly string[]): SectionValue => {
@@ -87,7 +93,8 @@ const cleanShortcut = (v: unknown): Shortcut | undefined => {
   if (!r || !id || title === undefined || !url) return undefined
   const monogram = text(r.monogram, 2)
   const icon = text(r.icon, 32)
-  return { id, title, url, ...(monogram ? { monogram } : {}), ...(icon ? { icon } : {}) }
+  const folder = text(r.folder, 24)?.replace(/\s+/g, ' ').trim()
+  return { id, title, url, ...(monogram ? { monogram } : {}), ...(icon ? { icon } : {}), ...(folder ? { folder } : {}) }
 }
 
 /** Reads a shortcuts section defensively (also used on this device's own list). Never throws. */
@@ -202,8 +209,16 @@ export const applySections = (ws: Workspace, incoming: Incoming): Workspace => {
   }
   const controls = rec(incoming.controls)
   if (controls) next = withKeys(next, controls, CONTROLS_KEYS)
-  if (incoming.shortcuts !== undefined && rec(incoming.shortcuts))
-    next = { ...next, shortcuts: readShortcutsValue(incoming.shortcuts).items }
+  if (incoming.shortcuts !== undefined && rec(incoming.shortcuts)) {
+    const localIcons = new Map(ws.shortcuts.filter((s) => s.customIcon).map((s) => [s.id, s.customIcon]))
+    next = {
+      ...next,
+      shortcuts: readShortcutsValue(incoming.shortcuts).items.map((s) => {
+        const customIcon = localIcons.get(s.id)
+        return customIcon ? { ...s, customIcon } : s
+      }),
+    }
+  }
   const custom = rec(incoming.custom)
   if (custom && Array.isArray(custom.customWidgets)) next = { ...next, customWidgets: custom.customWidgets as Workspace['customWidgets'] }
   const widgets = rec(incoming.widgets)

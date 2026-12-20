@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Monitor, Moon, Sun } from 'lucide-react'
 import type { Accent, AnalogHands, AnalogStyle, Appearance, ClockFace, ClockFont, QuoteMode, WidgetStyle } from '@stilltab/core'
 import { cn, Segmented, Slider, Switch } from '@stilltab/ui'
 import { useResolvedAppearance } from '@/state/selectors'
@@ -83,6 +83,10 @@ export function AppearanceTab() {
   const set = useWorkspace((s) => s.set)
   const widgetStyle = useWorkspace((s) => s.widgetStyle)
   const glassOpacity = useWorkspace((s) => s.glassOpacity)
+  const barOpacity = useWorkspace((s) => s.barOpacity)
+  const glassEffects = useWorkspace((s) => s.glassEffects)
+  const shortcutOpacity = useWorkspace((s) => s.shortcutOpacity)
+  const shortcutColor = useWorkspace((s) => s.shortcutColor)
   const resolved = useResolvedAppearance()
   const current = THEMES.find((t) => t.appearance === appearance && t.accent === accent && t.clockFont === clockFont)
 
@@ -118,6 +122,41 @@ export function AppearanceTab() {
           ))}
         </div>
       </Section>
+      <Section title="Glass" hint="Lower the tint to show more of your wallpaper.">
+        <Switch
+          label="Glass effect"
+          description="Off: no blur or shine, only thin outlines"
+          checked={glassEffects}
+          onChange={(v) => set('glassEffects', v)}
+        />
+        <Slider
+          label="Search and dock opacity"
+          min={0}
+          max={1}
+          step={0.01}
+          value={barOpacity}
+          onChange={(v) => set('barOpacity', v)}
+          format={(v) => `${Math.round(v * 100)}%`}
+        />
+        <Slider
+          label="Shortcut tile opacity"
+          min={0.1}
+          max={1}
+          step={0.01}
+          value={shortcutOpacity}
+          onChange={(v) => set('shortcutOpacity', v)}
+          format={(v) => `${Math.round(v * 100)}%`}
+        />
+        <label className="flex items-center justify-between text-base text-fg">
+          Shortcut tile colour
+          <input
+            type="color"
+            value={shortcutColor}
+            onChange={(e) => set('shortcutColor', e.target.value)}
+            className="size-8 cursor-pointer rounded border-0 bg-transparent p-0"
+          />
+        </label>
+      </Section>
       <Section title="Widgets" hint="How widget panels sit over your photo.">
         <Segmented<WidgetStyle>
           label="Widget style"
@@ -130,7 +169,7 @@ export function AppearanceTab() {
             { value: 'tinted', label: 'Tinted' },
           ]}
         />
-        {widgetStyle === 'glass' && (
+        {widgetStyle === 'glass' && glassEffects && (
           <Slider
             label="Glass opacity"
             min={0.3}
@@ -143,16 +182,32 @@ export function AppearanceTab() {
         )}
       </Section>
       <Section title="Panels" hint="How widgets and menus look over your photo.">
-        <Segmented<Appearance>
-          label="Panel appearance"
-          value={appearance}
-          onChange={(v) => set('appearance', v)}
-          options={[
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
-            { value: 'auto', label: 'Match system' },
-          ]}
-        />
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Panel appearance">
+          {(
+            [
+              { value: 'light', label: 'Light', Icon: Sun },
+              { value: 'dark', label: 'Dark', Icon: Moon },
+              { value: 'auto', label: 'System', Icon: Monitor },
+            ] as const
+          ).map(({ value, label, Icon }) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={appearance === value}
+              aria-label={label}
+              title={label}
+              onClick={() => set('appearance', value)}
+              className={cn(
+                'grid justify-items-center gap-1.5 rounded-[14px] py-2.5 transition-colors',
+                appearance === value ? 'bg-surface-hover text-fg' : 'text-fg-muted hover:bg-surface-sunken',
+              )}
+            >
+              <Icon size={18} aria-hidden />
+              <span className="text-xs">{label}</span>
+            </button>
+          ))}
+        </div>
       </Section>
       <Section title="Accent" hint="Tints the clock, buttons, highlights and your panels.">
         <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Accent colour">

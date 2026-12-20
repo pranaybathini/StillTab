@@ -13,13 +13,19 @@ type BookmarkListener = (...args: unknown[]) => void
 type BookmarkEvent = { addListener(listener: BookmarkListener): void; removeListener(listener: BookmarkListener): void }
 type Api = {
   runtime?: { id?: string }
-  permissions?: Perms
+  permissions?: Perms & { onRemoved?: BookmarkEvent; onAdded?: BookmarkEvent }
   topSites?: { get(): Promise<{ title: string; url: string }[]> }
   bookmarks?: {
     search(q: string): Promise<Node[]>
     getRecent(n: number): Promise<Node[]>
     getTree(): Promise<Node[]>
     getChildren(id: string): Promise<Node[]>
+    create(n: { parentId?: string; title: string; url?: string }): Promise<Node>
+    update(id: string, changes: { title?: string; url?: string }): Promise<Node>
+    move(id: string, to: { parentId?: string; index?: number }): Promise<Node>
+    remove(id: string): Promise<void>
+    removeTree(id: string): Promise<void>
+    onImportEnded?: BookmarkEvent
     onCreated?: BookmarkEvent
     onChanged?: BookmarkEvent
     onMoved?: BookmarkEvent
@@ -33,7 +39,7 @@ export const onBookmarksChanged = (callback: () => void): (() => void) => {
   const api = chrome()?.bookmarks
   if (!api) return () => {}
   const listener: BookmarkListener = () => callback()
-  const events = [api.onCreated, api.onChanged, api.onMoved, api.onRemoved, api.onChildrenReordered].filter(
+  const events = [api.onCreated, api.onChanged, api.onMoved, api.onRemoved, api.onChildrenReordered, api.onImportEnded].filter(
     (event): event is BookmarkEvent => !!event,
   )
   events.forEach((event) => event.addListener(listener))
@@ -121,4 +127,18 @@ export const bookmarkFolder = async (id?: string): Promise<Entry[]> => {
   } catch {
     return []
   }
+}
+
+/** The whole tree in one read; the widget indexes it once per change. */
+export const bookmarkTree = async (): Promise<Node[]> => (await chrome()?.bookmarks?.getTree()) ?? []
+
+/** Changes go straight to the browser's own bookmarks, under the same permission. */
+export const editBookmarks = () => chrome()?.bookmarks
+
+/** Also tells the widget when access is taken back from Chrome's settings. */
+export const onPermissionsChanged = (callback: () => void): (() => void) => {
+  const p = chrome()?.permissions
+  const events = [p?.onRemoved, p?.onAdded].filter((e): e is BookmarkEvent => !!e)
+  events.forEach((e) => e.addListener(callback))
+  return () => events.forEach((e) => e.removeListener(callback))
 }

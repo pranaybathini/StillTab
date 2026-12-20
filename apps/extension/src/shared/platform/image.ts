@@ -1,5 +1,5 @@
 /** Downscale an uploaded image so it fits comfortably in local storage. Resolves to a JPEG data URL. */
-export const compressImage = (file: File, maxEdge = 2400, quality = 0.84): Promise<string> =>
+export const compressImage = (file: File, maxEdge = 3840, quality = 0.9): Promise<string> =>
   new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
@@ -10,6 +10,7 @@ export const compressImage = (file: File, maxEdge = 2400, quality = 0.84): Promi
       canvas.height = Math.round(img.height * scale)
       const ctx = canvas.getContext('2d')
       if (!ctx) return reject(new Error('Canvas unavailable'))
+      ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       URL.revokeObjectURL(url)
       resolve(canvas.toDataURL('image/jpeg', quality))
@@ -22,7 +23,7 @@ export const compressImage = (file: File, maxEdge = 2400, quality = 0.84): Promi
   })
 
 /** A still frame (JPEG blob) from a video file, used as its poster and as the reduced-motion background. */
-export const videoPoster = (file: File, maxEdge = 1920): Promise<Blob> =>
+export const videoPoster = (file: File, maxEdge = 3840): Promise<Blob> =>
   new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const video = document.createElement('video')
@@ -44,7 +45,7 @@ export const videoPoster = (file: File, maxEdge = 1920): Promise<Blob> =>
       canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
       canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
       canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
-      canvas.toBlob((b) => (b ? done(() => resolve(b)) : fail()), 'image/jpeg', 0.84)
+      canvas.toBlob((b) => (b ? done(() => resolve(b)) : fail()), 'image/jpeg', 0.9)
     }
     video.src = url
   })

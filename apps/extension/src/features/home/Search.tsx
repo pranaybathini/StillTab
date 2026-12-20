@@ -83,9 +83,7 @@ export function Search() {
           go(suggestions[active])
         }}
         className={cn(
-          'group flex h-12 items-center gap-3 rounded-full px-5 backdrop-blur-xl transition-[background-color,box-shadow] duration-200 ease-calm',
-          'bg-canvas-chip hover:bg-canvas-chip-hover focus-within:bg-canvas-chip-hover',
-          'shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
+          'st-glass-bar group flex h-12 items-center gap-3 rounded-full px-5 transition-[background-color,box-shadow] duration-200 ease-calm',
         )}
       >
         <SearchIcon size={18} className="shrink-0 text-canvas-muted" aria-hidden />
@@ -120,7 +118,7 @@ export function Search() {
           role="combobox"
           autoComplete="off"
           spellCheck={false}
-          className="h-full w-full bg-transparent text-md text-canvas placeholder:text-canvas-subtle outline-none focus-visible:outline-none"
+          className="h-full w-full bg-transparent text-md text-canvas placeholder:text-canvas-muted outline-none focus-visible:outline-none"
         />
         <kbd className="hidden rounded-md px-1.5 text-xs text-canvas-subtle shadow-[inset_0_0_0_1px_var(--st-canvas-line)] group-focus-within:hidden sm:block">
           /

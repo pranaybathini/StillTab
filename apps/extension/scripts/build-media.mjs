@@ -1,7 +1,7 @@
 /* global console, process, fetch, URL, Buffer */
 /**
  * Rebuilds the bundled focus sounds (and the sound of the creek video) from their CC0 / original sources. The two video
- * backgrounds are Mixkit clips (Stock Video Free License), re-encoded to 2560x1440 by hand and not rebuilt here.
+ * backgrounds are Mixkit clips (Stock Video Free License), re-encoded to 3840x2160 by hand and not rebuilt here.
  *
  *   node apps/extension/scripts/build-media.mjs            (needs ffmpeg on PATH and network access)
  *

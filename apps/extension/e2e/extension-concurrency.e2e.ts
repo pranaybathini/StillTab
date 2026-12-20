@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { chromium, expect, type BrowserContext, type Page } from '@playwright/test'
+import { dismissWelcome, test } from './test'
 
 // ST-04 / ST-16: runs the BUILT extension (`npm run build` first) in Playwright's bundled Chromium, so the data really
 // lives in chrome.storage.local. The web build's localStorage is not a fair stand-in: another tab can read a stale value from it.
@@ -31,6 +32,7 @@ test.beforeAll(async () => {
     headless: true,
     args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
   })
+  context.on('page', (page) => void dismissWelcome(page))
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
   newTabUrl = `chrome-extension://${new URL(worker.url()).host}/newtab.html`
 })

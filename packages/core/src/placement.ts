@@ -18,6 +18,8 @@ export type Placement = { fx: number; fy: number; w: number; h?: number }
 export type Placements = Record<string, Placement>
 
 export const SIZE_LIMITS = { minW: 240, maxW: 560, minH: 140 } as const
+/** A Website widget may be shrunk this far, where it shows only the site's icon. */
+export const ICON_SIZE = 72
 /** Widest a widget may be: the old fixed limit, or 70% of the canvas when that is larger (full-screen canvas). */
 export const maxWidth = (canvas: Size): number => Math.min(canvas.w, Math.max(SIZE_LIMITS.maxW, Math.round(canvas.w * 0.7)))
 /** Breathing room kept between a widget and the focus area. */
@@ -37,9 +39,9 @@ export const inflate = (r: Rect, m: number): Rect => ({ x: r.x - m, y: r.y - m, 
 export const intersects = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
 /** Keeps a size within the widget limits and the canvas. `h` stays undefined for auto height. */
-export const clampSize = (w: number, h: number | undefined, canvas: Size): { w: number; h?: number } => ({
-  w: clamp(w, Math.min(SIZE_LIMITS.minW, canvas.w), maxWidth(canvas)),
-  ...(h === undefined ? {} : { h: clamp(h, Math.min(SIZE_LIMITS.minH, canvas.h), canvas.h) }),
+export const clampSize = (w: number, h: number | undefined, canvas: Size, min?: Partial<Size>): { w: number; h?: number } => ({
+  w: clamp(w, Math.min(min?.w ?? SIZE_LIMITS.minW, canvas.w), maxWidth(canvas)),
+  ...(h === undefined ? {} : { h: clamp(h, Math.min(min?.h ?? SIZE_LIMITS.minH, canvas.h), canvas.h) }),
 })
 
 export const clampToCanvas = (r: Rect, canvas: Size): Rect => ({
@@ -162,8 +164,8 @@ export const resolveDrop = (r: Rect, hard: readonly Rect[], canvas: Size, soft: 
   resolveRect(r, hard, canvas, soft, Infinity)
 
 /** `measuredH` is the widget's natural height, used while the placement has no fixed height. */
-export const toRect = (p: Placement, canvas: Size, measuredH: number): Rect => {
-  const { w, h: fixed } = clampSize(p.w, p.h, canvas)
+export const toRect = (p: Placement, canvas: Size, measuredH: number, min?: Partial<Size>): Rect => {
+  const { w, h: fixed } = clampSize(p.w, p.h, canvas, min)
   const h = Math.min(fixed ?? measuredH, canvas.h)
   return { x: clamp(p.fx, 0, 1) * Math.max(0, canvas.w - w), y: clamp(p.fy, 0, 1) * Math.max(0, canvas.h - h), w, h }
 }
@@ -229,8 +231,8 @@ export const resizeRectFrom = (
   const north = handle.includes('n')
   const south = handle.includes('s')
   const inflated = zones.map((z) => inflate(z, ZONE_MARGIN)).filter((z) => !intersects(start, z))
-  const lenX: [number, number] = [Math.min(Math.max(SIZE_LIMITS.minW, min?.w ?? 0), canvas.w), maxWidth(canvas)]
-  const lenY: [number, number] = [Math.min(Math.max(SIZE_LIMITS.minH, min?.h ?? 0), canvas.h), canvas.h]
+  const lenX: [number, number] = [Math.min(min?.w ?? SIZE_LIMITS.minW, canvas.w), maxWidth(canvas)]
+  const lenY: [number, number] = [Math.min(min?.h ?? SIZE_LIMITS.minH, canvas.h), canvas.h]
 
   // Bounds along each axis from the zones that share the widget's row (for x) or column (for y).
   const boundsX: [number, number] = [0, canvas.w]

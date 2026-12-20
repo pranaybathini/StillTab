@@ -3,6 +3,8 @@ import { Reveal } from '@/components/Reveal'
 import { CUSTOMISATIONS } from '@/lib/customisations'
 
 const ALSO = [
+  ['New in 0.2: bookmarks in groups, clearer glass and website icons', '/blog/whats-new-0-2'],
+  ['Glass you can turn off for thin, flat outlines', '/blog/widget-looks'],
   ['A photo library, live scenes, video, a daily photo, or your own', '/blog/photo-library'],
   ['A greeting with your name, and a quote that changes daily or on every tab', '/blog/greeting-and-quote'],
   ['Your own tab title, with an icon or emoji', '/blog/tab-title-and-icon'],

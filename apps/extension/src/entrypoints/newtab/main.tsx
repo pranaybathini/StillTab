@@ -18,14 +18,18 @@ const STARTUP_TIMEOUT_MS = 8000
  */
 async function boot() {
   const root = createRoot(document.getElementById('root')!)
-  const started = await settle(startStore(), STARTUP_TIMEOUT_MS)
+  let firstRun = false
+  const started = await settle(
+    startStore().then((value) => (firstRun = value)),
+    STARTUP_TIMEOUT_MS,
+  )
   if (started.status !== 'ok') console.error('Stilltab could not load saved data:', started)
   root.render(
     <StrictMode>
       {started.status === 'ok' ? (
         <AppBoundary>
           <GlobalEffects />
-          <App />
+          <App firstRun={firstRun} />
         </AppBoundary>
       ) : (
         <StartupFailed

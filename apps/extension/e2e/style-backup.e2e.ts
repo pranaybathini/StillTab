@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './test'
 import { mockWeatherServices } from './mockWeatherServices'
 
 const openStyle = async (page: Page) => {
@@ -63,6 +64,20 @@ test.describe('glass opacity', () => {
       expect(await cssVar(page), `stored value ${String(bad)}`).toBe('82%')
     }
   })
+})
+
+test('turning the glass effect off removes every blur, and is remembered', async ({ page }) => {
+  const blurred = () =>
+    page.evaluate(() => [...document.querySelectorAll('#st-root *')].filter((el) => getComputedStyle(el).backdropFilter !== 'none').length)
+  expect(await blurred()).toBeGreaterThan(0)
+  const studio = await openStyle(page)
+  await studio.getByRole('switch', { name: 'Glass effect' }).click()
+  await expect.poll(blurred).toBe(0)
+  await expect(studio.getByRole('slider', { name: 'Glass opacity' })).toBeHidden()
+
+  await page.reload()
+  await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
+  expect(await blurred()).toBe(0)
 })
 
 test.describe('export and import', () => {

@@ -142,23 +142,49 @@ export function ShortcutDialog({ value, onClose }: Props) {
             Icon <span className="text-fg-subtle">(a simple line icon is picked for you)</span>
           </legend>
           <div className="grid grid-cols-7 gap-1.5">
-            <IconChoice selected={!icon && !customIcon} onClick={() => { setCustomIcon(undefined); setChosen(undefined) }} label="Site icon">
+            <IconChoice
+              selected={!icon && !customIcon}
+              onClick={() => {
+                setCustomIcon(undefined)
+                setChosen(undefined)
+              }}
+              label="Site icon"
+            >
               {normaliseUrl(url) ? (
                 <SiteIcon url={normaliseUrl(url)!} title={previewTitle} size={16} />
               ) : (
                 <span className="text-[0.7rem] font-medium leading-none">Auto</span>
               )}
             </IconChoice>
-            <IconChoice selected={icon === 'letter' && !customIcon} onClick={() => { setCustomIcon(undefined); setChosen('letter') }} label="First letter">
+            <IconChoice
+              selected={icon === 'letter' && !customIcon}
+              onClick={() => {
+                setCustomIcon(undefined)
+                setChosen('letter')
+              }}
+              label="First letter"
+            >
               <ShortcutGlyph s={{ title: previewTitle, icon: 'letter' }} size={16} />
             </IconChoice>
             {Object.entries(SHORTCUT_ICONS).map(([key, Icon]) => (
-              <IconChoice key={key} selected={icon === key && !customIcon} onClick={() => { setCustomIcon(undefined); setChosen(key) }} label={key}>
+              <IconChoice
+                key={key}
+                selected={icon === key && !customIcon}
+                onClick={() => {
+                  setCustomIcon(undefined)
+                  setChosen(key)
+                }}
+                label={key}
+              >
                 <Icon size={16} strokeWidth={1.7} />
               </IconChoice>
             ))}
             <IconChoice selected={!!customIcon} onClick={() => uploadRef.current?.click()} label="Upload icon">
-              {customIcon ? <img src={customIcon} alt="" className="size-6 object-contain" /> : <span className="text-[0.65rem]">Upload</span>}
+              {customIcon ? (
+                <img src={customIcon} alt="" className="size-6 object-contain" />
+              ) : (
+                <span className="text-[0.65rem]">Upload</span>
+              )}
             </IconChoice>
           </div>
           <input

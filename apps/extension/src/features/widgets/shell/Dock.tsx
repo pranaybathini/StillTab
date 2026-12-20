@@ -4,6 +4,7 @@ import {
   allPinned,
   createUndoStack,
   dockWidgets,
+  baseOf,
   formatDuration,
   fromRect,
   type DockAlign,
@@ -53,7 +54,7 @@ const wide = `${roundBase} inline-flex h-9 min-w-9 items-center justify-center g
 
 /** The two action buttons beside the dock: their own frosted circles, the same height as the dock. */
 const circle =
-  'st-canvas-text grid size-11 shrink-0 place-items-center rounded-full bg-canvas-chip text-canvas-muted shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl transition-[background-color,color,transform] duration-200 ease-calm hover:bg-canvas-chip-hover hover:text-canvas active:scale-95 motion-reduce:transition-none'
+  'st-canvas-text grid size-11 shrink-0 place-items-center rounded-full st-glass-bar text-canvas-muted transition-[background-color,color,transform] duration-200 ease-calm hover:bg-canvas-chip-hover hover:text-canvas active:scale-95 motion-reduce:transition-none'
 const circleOn = 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg'
 
 /** Sheets open toward the page, aligned with the dock's edge (centred when the dock is). */
@@ -77,7 +78,10 @@ const SHEET: Record<DockPosition, Record<DockAlign, string>> = {
  */
 export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, onGames, pinnedVisible, zoneRef }: Props) {
   const showGameRoom = useWorkspace((s) => s.showGameRoom)
-  const { position, align, autoHide } = useWorkspace((s) => s.dock)
+  const { position, align, autoHide, ...saved } = useWorkspace((s) => (s.layout === 'quiet' ? s.quietDock : s.dock))
+  // Quiet is for focus: its dock is always just Search and Settings.
+  const minimal = useWorkspace((s) => s.layout === 'quiet') || saved.minimal
+  const quiet = useWorkspace((s) => s.layout === 'quiet')
   const ref = useRef<HTMLDivElement>(null)
   const catalogue = useWidgetCatalogue()
   const enabled = useWorkspace((s) => s.enabled)
@@ -106,6 +110,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
   }, [unplaced, setOpen])
   const activate = (id: WidgetId) => {
     justPinned.current = null
+    setSitesOpen(false)
     setPicker(false)
     if (!pinnedVisible || unplaced.includes(id)) return setOpen(open === id ? null : id)
     setOpen(null)
@@ -154,22 +159,28 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
     }
     offerUndo(undos.push({ label: title, run }))
   }
-  const chips = items.slice(0, MAX_CHIPS)
-  const more = items.length - chips.length
+  // Several websites share one icon with their number on it; a list behind it picks one.
+  const sites = items.filter((id) => baseOf(id) === 'embed')
+  const grouped = sites.length > 1 ? items.filter((id) => !sites.includes(id) || id === sites[0]) : items
+  const chips = grouped.slice(0, MAX_CHIPS)
+  const more = grouped.length - chips.length
+  const [sitesOpen, setSitesOpen] = useState(false)
+  const listing = sitesOpen && sites.length > 1
   // The widget builder opens in a dialog that owns Escape and outside clicks while it is up.
   const [builder, setBuilder] = useState<{ id?: string } | null>(null)
   const close = useCallback(() => {
+    setSitesOpen(false)
     setOpen(null)
     setPicker(false)
   }, [setOpen, setPicker])
-  useDismiss(ref, close, (open !== null || picker) && !builder)
-  const shown = useRevealed(autoHide, position, open !== null || picker, zoneRef)
+  useDismiss(ref, close, (open !== null || picker || listing) && !builder)
+  const shown = useRevealed(autoHide, position, open !== null || picker || listing, zoneRef)
   const top = position === 'top'
 
   const popover = cn('st-anim-rise absolute z-30', top ? 'top-[calc(100%+12px)]' : 'bottom-[calc(100%+12px)]', SHEET[position][align])
 
   return (
-    <div ref={zoneRef} className="relative">
+    <div ref={zoneRef} className={cn('relative', quiet && shown && 'pointer-events-auto')}>
       <div
         ref={ref}
         className={cn(
@@ -179,7 +190,7 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
         )}
       >
         {open && (
-          <div className={cn(popover, 'w-[min(22rem,calc(100vw-2*var(--st-edge)))]')}>
+          <div data-canvas-overlay className={cn(popover, 'w-[min(22rem,calc(100vw-2*var(--st-edge)))]')}>
             <WidgetFrame
               id={open}
               variant="sheet"
@@ -188,83 +199,160 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             />
           </div>
         )}
-        {picker && (
-          <div className={cn(popover, 'st-surface st-surface-solid w-[min(24rem,calc(100vw-2*var(--st-edge)))] p-4')}>
-            <WidgetPicker canvasOn={pinnedVisible} onBuild={(id) => setBuilder({ id })} />
-          </div>
-        )}
-        <div className={cn('flex items-center gap-2 max-sm:flex-wrap', align === 'right' && 'flex-row-reverse')}>
-          <nav
-            aria-label="Dock"
-            data-dock
-            // The blur makes the bar its own layer, which traps the profile menu: lift the bar over the widgets while it is open.
-            className="relative flex items-center gap-1 rounded-full bg-canvas-chip p-1 shadow-[inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl has-[[role=listbox]]:z-30"
-          >
-            {chips.map((id) => {
+        {listing && !picker && (
+          <ul data-canvas-overlay aria-label="Websites" className={cn(popover, 'st-surface st-surface-solid w-60 !rounded-[16px] p-1.5')}>
+            {sites.map((id) => {
               const def = catalogue.get(id)
               if (!def) return null
-              const Icon = def.icon
-              const isOpen = open === id
-              const live = id === 'focus' && focus.status !== 'idle'
               return (
-                <span key={id} className="group/chip relative flex">
+                <li key={id} className="flex items-center rounded-field hover:bg-surface-hover">
                   <button
                     type="button"
-                    aria-expanded={isOpen}
                     aria-label={onPage(id) ? `${def.title} (on the page)` : def.title}
-                    title={pinnedVisible ? `${def.title}: click to put it on the page, or drag it there` : def.title}
-                    onPointerDown={(e) => pinnedVisible && startDrag(e, (x, y) => dropWidget(id, x, y))}
+                    onPointerDown={(e) =>
+                      pinnedVisible &&
+                      startDrag(e, (x, y) => {
+                        if (dropWidget(id, x, y)) close()
+                      })
+                    }
                     onClick={() => !consumeDragClick() && activate(id)}
                     onKeyDown={(e) => e.key === 'Delete' && remove(id, def.title)}
-                    className={cn(
-                      'relative touch-none',
-                      live ? wide : round,
-                      live && 'text-sm font-medium tabular-nums',
-                      isOpen && 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg',
-                    )}
+                    className="flex h-9 min-w-0 flex-1 touch-none items-center gap-2.5 rounded-field px-2.5 text-left text-sm text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                   >
-                    <Icon size={16} strokeWidth={1.8} aria-hidden />
-                    {onPage(id) && (
-                      <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60" />
-                    )}
-                    {live && <span>{formatDuration(remaining)}</span>}
-                    {live && <span className="sr-only">remaining in focus session</span>}
+                    <def.icon size={15} aria-hidden className="shrink-0 text-fg-muted" />
+                    <span className="min-w-0 flex-1 truncate">{def.title}</span>
+                    {onPage(id) && <span aria-hidden className="size-1 shrink-0 rounded-full bg-fg-muted" />}
                   </button>
                   <button
                     type="button"
                     aria-label={`Remove ${def.title}`}
                     title={`Remove ${def.title}`}
                     onClick={() => remove(id, def.title)}
-                    // Shows after a short pause, so moving along the dock does not flash a button over every icon.
-                    className={cn(
-                      'absolute -top-3 -right-1.5 z-10 grid size-5 place-items-center rounded-full bg-surface-strong text-fg-muted opacity-0 shadow-soft transition-opacity duration-150 [text-shadow:none] group-hover/chip:opacity-100 group-hover/chip:delay-300 hover:text-fg focus-visible:opacity-100',
-                      // Touch has no hover: the button waits until the icon is tapped open, then offers removal.
-                      'pointer-coarse:size-7',
-                      isOpen ? 'pointer-coarse:opacity-100' : 'pointer-coarse:pointer-events-none pointer-coarse:opacity-0',
-                    )}
+                    className="mr-1 grid size-7 shrink-0 place-items-center rounded-md text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-accent"
                   >
-                    <X size={11} strokeWidth={2.4} aria-hidden />
+                    <X size={13} aria-hidden />
                   </button>
-                </span>
+                </li>
               )
             })}
-            {more > 0 && (
-              <button
-                type="button"
-                aria-label={`${more} more widget${more === 1 ? '' : 's'}`}
-                title={`${more} more in Widgets`}
-                onClick={() => {
-                  setOpen(null)
-                  setPicker(true)
-                }}
-                className={cn(wide, 'px-2.5 text-xs tabular-nums')}
-              >
-                +{more}
-              </button>
-            )}
-            <QuickSwitch up={!top} anchor={align === 'left' ? 'left' : 'right'} onManage={() => onCustomise('profiles')} />
-          </nav>
-          <div className="flex items-center gap-2" role="group" aria-label="Widgets">
+          </ul>
+        )}
+        {picker && (
+          <div data-canvas-overlay className={cn(popover, 'st-surface st-surface-solid w-[min(24rem,calc(100vw-2*var(--st-edge)))] p-4')}>
+            <WidgetPicker canvasOn={pinnedVisible} onPlaced={close} onBuild={(id) => setBuilder({ id })} />
+          </div>
+        )}
+        <div className={cn('flex items-center gap-2 max-sm:flex-wrap', align === 'right' && 'flex-row-reverse')}>
+          {!minimal && (
+            <nav
+              aria-label="Dock"
+              data-dock
+              // The blur makes the bar its own layer, which traps the profile menu: lift the bar over the widgets while it is open.
+              className="relative flex items-center gap-1 rounded-full st-glass-bar p-1 has-[[role=listbox]]:z-30"
+            >
+              {chips.map((id) => {
+                const def = catalogue.get(id)
+                if (!def) return null
+                const Icon = def.icon
+                if (sites.length > 1 && id === sites[0])
+                  return (
+                    <button
+                      key="websites"
+                      type="button"
+                      aria-expanded={listing}
+                      aria-label={`${sites.length} websites`}
+                      title={`${sites.length} websites`}
+                      onClick={() => {
+                        setOpen(null)
+                        setPicker(false)
+                        setSitesOpen(!listing)
+                      }}
+                      className={cn('relative', round, listing && circleOn)}
+                    >
+                      <Icon size={16} strokeWidth={1.8} aria-hidden />
+                      <span
+                        aria-hidden
+                        className="absolute right-0.5 bottom-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-surface-strong px-1 text-[9px] leading-none font-semibold text-fg tabular-nums [text-shadow:none]"
+                      >
+                        {sites.length}
+                      </span>
+                    </button>
+                  )
+                const isOpen = open === id
+                const live = id === 'focus' && focus.status !== 'idle'
+                return (
+                  <span key={id} className="group/chip relative flex">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-label={onPage(id) ? `${def.title} (on the page)` : def.title}
+                      title={pinnedVisible ? `${def.title}: click to put it on the page, or drag it there` : def.title}
+                      onPointerDown={(e) =>
+                        pinnedVisible &&
+                        startDrag(e, (x, y) => {
+                          if (dropWidget(id, x, y)) close()
+                        })
+                      }
+                      onClick={() => !consumeDragClick() && activate(id)}
+                      onKeyDown={(e) => e.key === 'Delete' && remove(id, def.title)}
+                      className={cn(
+                        'relative touch-none',
+                        live ? wide : round,
+                        live && 'text-sm font-medium tabular-nums',
+                        isOpen && 'bg-accent text-accent-fg [text-shadow:none] hover:bg-accent hover:text-accent-fg',
+                      )}
+                    >
+                      <Icon size={16} strokeWidth={1.8} aria-hidden />
+                      {onPage(id) && (
+                        <span
+                          aria-hidden
+                          className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-60"
+                        />
+                      )}
+                      {live && <span>{formatDuration(remaining)}</span>}
+                      {live && <span className="sr-only">remaining in focus session</span>}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${def.title}`}
+                      title={`Remove ${def.title}`}
+                      onClick={() => remove(id, def.title)}
+                      // Shows after a short pause, so moving along the dock does not flash a button over every icon.
+                      className={cn(
+                        'absolute -top-3 -right-1.5 z-10 grid size-5 place-items-center rounded-full bg-surface-strong text-fg-muted opacity-0 shadow-soft transition-opacity duration-150 [text-shadow:none] group-hover/chip:opacity-100 group-hover/chip:delay-300 hover:text-fg focus-visible:opacity-100',
+                        // Touch has no hover: the button waits until the icon is tapped open, then offers removal.
+                        'pointer-coarse:size-7',
+                        isOpen ? 'pointer-coarse:opacity-100' : 'pointer-coarse:pointer-events-none pointer-coarse:opacity-0',
+                      )}
+                    >
+                      <X size={11} strokeWidth={2.4} aria-hidden />
+                    </button>
+                  </span>
+                )
+              })}
+              {more > 0 && (
+                <button
+                  type="button"
+                  aria-label={`${more} more widget${more === 1 ? '' : 's'}`}
+                  title={`${more} more in Widgets`}
+                  onClick={() => {
+                    setOpen(null)
+                    setPicker(true)
+                  }}
+                  className={cn(wide, 'px-2.5 text-xs tabular-nums')}
+                >
+                  +{more}
+                </button>
+              )}
+              <QuickSwitch up={!top} anchor={align === 'left' ? 'left' : 'right'} onManage={() => onCustomise('profiles')} />
+            </nav>
+          )}
+          <div
+            className="flex items-center gap-2"
+            role={minimal ? 'navigation' : 'group'}
+            aria-label={minimal ? 'Dock' : 'Widgets'}
+            data-dock={minimal || undefined}
+          >
             <button
               type="button"
               onClick={() => {
@@ -277,46 +365,52 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
             >
               <Search size={17} strokeWidth={1.8} />
             </button>
-            {showGameRoom && <button
-              type="button"
-              onClick={() => {
-                close()
-                onGames()
-              }}
-              aria-label="Game room"
-              title="Game room"
-              className={circle}
-            >
-              <Gamepad2 size={17} strokeWidth={1.8} />
-            </button>}
+            {!minimal && showGameRoom && (
+              <button
+                type="button"
+                onClick={() => {
+                  close()
+                  onGames()
+                }}
+                aria-label="Game room"
+                title="Game room"
+                className={circle}
+              >
+                <Gamepad2 size={17} strokeWidth={1.8} />
+              </button>
+            )}
             <button type="button" onClick={() => onCustomise()} aria-label="Settings" title="Settings" className={circle}>
               <Settings2 size={17} strokeWidth={1.8} />
             </button>
-            <button
-              type="button"
-              aria-label="Add a website"
-              title="Add a website"
-              onClick={() => {
-                close()
-                setBuilder({})
-              }}
-              className={circle}
-            >
-              <Plus size={18} strokeWidth={1.8} />
-            </button>
-            <button
-              type="button"
-              aria-expanded={picker}
-              aria-label="Widgets"
-              title="Widgets"
-              onClick={() => {
-                setOpen(null)
-                setPicker(!picker)
-              }}
-              className={cn(circle, picker && circleOn)}
-            >
-              <LayoutGrid size={17} strokeWidth={1.8} />
-            </button>
+            {!minimal && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Add a website"
+                  title="Add a website"
+                  onClick={() => {
+                    close()
+                    setBuilder({})
+                  }}
+                  className={circle}
+                >
+                  <Plus size={18} strokeWidth={1.8} />
+                </button>
+                <button
+                  type="button"
+                  aria-expanded={picker}
+                  aria-label="Widgets"
+                  title="Widgets"
+                  onClick={() => {
+                    setOpen(null)
+                    setPicker(!picker)
+                  }}
+                  className={cn(circle, picker && circleOn)}
+                >
+                  <LayoutGrid size={17} strokeWidth={1.8} />
+                </button>
+              </>
+            )}
           </div>
         </div>
         <Dialog open={!!builder} onClose={() => setBuilder(null)} title={builder?.id ? 'Edit widget' : 'Add a website'}>
@@ -329,8 +423,8 @@ export function Dock({ open, setOpen, picker, setPicker, onCustomise, onSearch, 
           </div>
         </Dialog>
       </div>
-      <ScreenDots />
-      {!shown && (
+      {!minimal && (!quiet || shown) && <ScreenDots />}
+      {!shown && !quiet && (
         <span
           aria-hidden
           className={cn(

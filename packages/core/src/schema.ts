@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SIZE_LIMITS, type Placements } from './placement'
+import { ICON_SIZE, SIZE_LIMITS, type Placements } from './placement'
 import { isWidgetId } from './widgets'
 import { isWebUrl } from './url'
 import { pruneToCatalogue, sanitizeCustomWidgets } from './customWidgets'
@@ -51,7 +51,12 @@ const shortcut = z.looseObject({
   url: z.string().refine(isWebUrl),
   monogram: z.string().optional().catch(undefined),
   icon: z.string().optional().catch(undefined),
-  customIcon: z.string().max(40_000).regex(/^data:image\/(png|webp);base64,/).optional().catch(undefined),
+  customIcon: z
+    .string()
+    .max(40_000)
+    .regex(/^data:image\/(png|webp);base64,/)
+    .optional()
+    .catch(undefined),
   folder: z
     .string()
     .transform((n) => n.replace(/\s+/g, ' ').trim().slice(0, 24) || undefined)
@@ -77,6 +82,8 @@ const widgetDataSchema = z
   )
   .catch({})
 /** Known widgets only; entries that are not finite numbers are dropped and out-of-range values pulled in. */
+/** Generous: the canvas caps a widget to what fits, and a wide one must survive a reload. */
+const STORED_MAX_W = 2400
 const placementsSchema = z
   .record(z.string(), z.unknown())
   .transform((all) => {
@@ -92,11 +99,12 @@ const placementsSchema = z
         .safeParse(v)
       if (!p.success || !isWidgetId(id)) continue
       const { fx, fy, w, h } = p.data
+      const icon = id === 'embed' || id.startsWith('embed~')
       out[id] = {
         fx: Math.min(Math.max(fx, 0), 1),
         fy: Math.min(Math.max(fy, 0), 1),
-        w: Math.min(Math.max(w, SIZE_LIMITS.minW), SIZE_LIMITS.maxW),
-        ...(h === undefined ? {} : { h: Math.max(h, SIZE_LIMITS.minH) }),
+        w: Math.min(Math.max(w, icon ? ICON_SIZE : SIZE_LIMITS.minW), STORED_MAX_W),
+        ...(h === undefined ? {} : { h: Math.max(h, icon ? ICON_SIZE : SIZE_LIMITS.minH) }),
       }
     }
     return out
@@ -200,9 +208,17 @@ export const workspaceSchema = (d: Workspace) =>
     appearance: oneOf(['auto', 'light', 'dark'] as const, d.appearance),
     accent: oneOf(['lichen', 'tide', 'dune', 'heather', 'mist'] as const, d.accent),
     widgetStyle: oneOf(['glass', 'clear', 'solid', 'tinted'] as const, d.widgetStyle),
+    quietShowClock: z.boolean().catch(d.quietShowClock),
+    quietSoundButton: z.boolean().catch(d.quietSoundButton),
+    quietSound: oneOf(SOUNDS, d.quietSound),
+    glassEffects: z.boolean().catch(d.glassEffects),
     glassOpacity: z.number().min(0.3).max(1).catch(d.glassOpacity),
+    barOpacity: z.number().min(0).max(1).catch(d.barOpacity),
     shortcutOpacity: z.number().min(0.1).max(1).catch(d.shortcutOpacity),
-    shortcutColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).catch(d.shortcutColor),
+    shortcutColor: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .catch(d.shortcutColor),
     showShortcutAdd: bool(d.showShortcutAdd),
     showGameRoom: bool(d.showGameRoom),
     backgroundSound: bool(d.backgroundSound),
@@ -216,6 +232,15 @@ export const workspaceSchema = (d: Workspace) =>
     layout: oneOf(['centered', 'anchored', 'quiet'] as const, d.layout),
     hour12: bool(d.hour12),
     showDate: bool(d.showDate),
+    quietClock: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).catch(d.quietClock),
+    quietDock: z
+      .object({
+        position: oneOf(DOCK_POSITIONS, d.quietDock.position),
+        align: oneOf(DOCK_ALIGNS, d.quietDock.align),
+        autoHide: bool(d.quietDock.autoHide),
+        minimal: z.boolean().optional().catch(undefined),
+      })
+      .catch(d.quietDock),
     showClock: bool(d.showClock),
     showGreeting: bool(d.showGreeting),
     showSearch: bool(d.showSearch),
@@ -260,6 +285,7 @@ export const workspaceSchema = (d: Workspace) =>
         position: oneOf(DOCK_POSITIONS, d.dock.position),
         align: oneOf(DOCK_ALIGNS, d.dock.align),
         autoHide: bool(d.dock.autoHide),
+        minimal: z.boolean().optional().catch(undefined),
       })
       .catch(d.dock),
     hotCorners: z
@@ -311,6 +337,10 @@ export const sanitizeWorkspace = (stored: unknown, defaults: Workspace): Workspa
   const parsed = workspaceSchema(defaults).safeParse(stored)
   if (!parsed.success) return defaults
   const ws = parsed.data as Workspace
+  // The old white default was between slider steps. Keep all user-selected tints.
+  if (ws.shortcutOpacity === 0.72 && ws.shortcutColor === '#ffffff' && stored && typeof stored === 'object' && !('barOpacity' in stored)) {
+    ws.shortcutOpacity = defaults.shortcutOpacity
+  }
   // Older files switched the quote off with `quoteMode: 'off'`; that is now the "Quote" switch.
   const migrated = ws.quoteMode === 'off' ? { ...ws, quoteMode: 'daily' as const, showQuote: false } : ws
   return normalizeScreens(pruneToCatalogue(migrated))

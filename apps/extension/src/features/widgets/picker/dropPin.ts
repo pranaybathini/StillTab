@@ -1,5 +1,7 @@
-import { allPinned, clampToCanvas, DEFAULT_WIDGET_WIDTH, fromRect, resolveDrop, type WidgetId } from '@stilltab/core'
+import { allPinned, clampToCanvas, DEFAULT_WIDGET_WIDTH, fromRect, findClearSpot, SIZE_LIMITS, type WidgetId } from '@stilltab/core'
 import { useWorkspace } from '@/state/store'
+import { minSizeOf } from '@/features/widgets/registry'
+import { useToast } from '@/shared/toast/toastStore'
 import { useCanvas } from '@/features/widgets/shell/canvasStore'
 
 /**
@@ -17,11 +19,22 @@ export function dropWidget(id: WidgetId, x: number, y: number): boolean {
   }
   const { layer, size, zones, placed } = useCanvas.getState()
   if (!layer || size.w === 0) return false
-  if (!isPinned) ws.togglePinned(id)
   const box = layer.getBoundingClientRect()
-  const w = ws.placements[id]?.w ?? DEFAULT_WIDGET_WIDTH
+  const min = minSizeOf(id)
+  const saved = ws.placements[id]
+  const w = Math.max(min?.w ?? 0, placed[id]?.w ?? saved?.w ?? DEFAULT_WIDGET_WIDTH)
+  const h = Math.max(min?.h ?? 0, placed[id]?.h ?? saved?.h ?? 240)
   const others = Object.entries(placed).flatMap(([k, r]) => (k === id || !r ? [] : [r]))
-  const rect = resolveDrop(clampToCanvas({ x: x - box.left - w / 2, y: y - box.top - 24, w, h: 160 }, size), zones, size, others)
-  ws.setPlacement(id, fromRect(rect, size, true))
+  const wanted = clampToCanvas({ x: x - box.left - w / 2, y: y - box.top - 24, w, h }, size)
+  const rect =
+    findClearSpot(wanted, zones, others, size) ??
+    findClearSpot({ ...wanted, w: min?.w ?? SIZE_LIMITS.minW, h: min?.h ?? SIZE_LIMITS.minH }, zones, others, size)
+  if (!rect || rect.w < (min?.w ?? SIZE_LIMITS.minW)) {
+    useToast.getState().show({ message: 'No room here. Move or resize a widget, or try another screen.' })
+    return false
+  }
+  if (!isPinned) ws.enablePin(id)
+  ws.setPlacement(id, fromRect(rect, size, saved?.h === undefined && rect.h === h))
+  useCanvas.setState({ raised: id })
   return true
 }

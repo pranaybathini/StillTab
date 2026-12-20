@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { AppWindow, ExternalLink, Link2, Pencil, Smartphone } from 'lucide-react'
+import { useState, type ReactNode, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { AppWindow, ExternalLink, Link2, Maximize2, Pencil, Smartphone } from 'lucide-react'
 import { hostOfUrl, normaliseUrl, refusesFraming, writeWidgetData } from '@stilltab/core'
 import { Button, cn, inputClass } from '@stilltab/ui'
 import { useWorkspace } from '@/state/store'
@@ -57,6 +57,52 @@ export function SiteTile({ url, title }: { url: string; title: string }) {
         <span className="truncate text-sm text-fg-subtle">{hostOfUrl(url)}</span>
       </span>
     </a>
+  )
+}
+
+/** The whole tile opens the site; dragging it (or the arrow keys) moves it. */
+export function SiteIconTile({
+  url,
+  title,
+  grip,
+  onExpand,
+}: {
+  url: string
+  title: string
+  onExpand: () => void
+  grip: { onPointerDown: (e: PointerEvent) => void; onKeyDown: (e: KeyboardEvent) => void }
+}) {
+  const from = useRef({ x: 0, y: 0 })
+  return (
+    <div className="group/icon relative h-full w-full">
+      <a
+        href={url}
+        draggable={false}
+        aria-label={`Open ${title}. Arrow keys move it.`}
+        title={title}
+        className="st-surface st-widget grid h-full w-full touch-none place-items-center select-none"
+        onPointerDown={(e) => {
+          from.current = { x: e.clientX, y: e.clientY }
+          grip.onPointerDown(e)
+        }}
+        onKeyDown={grip.onKeyDown}
+        onClick={(e) => {
+          // A drag ends in a click too: only a press that stayed put opens the site.
+          if (e.detail && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) >= 4) e.preventDefault()
+        }}
+      >
+        <SiteIcon url={url} title={title} size={28} />
+      </a>
+      <button
+        type="button"
+        aria-label={`Show ${title} as a page`}
+        title="Show the page again"
+        onClick={onExpand}
+        className="absolute -top-2 -right-2 z-10 grid size-6 place-items-center rounded-full bg-surface-strong text-fg-muted opacity-0 shadow-soft group-hover/icon:opacity-100 hover:text-fg focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+      >
+        <Maximize2 size={11} aria-hidden />
+      </button>
+    </div>
   )
 }
 

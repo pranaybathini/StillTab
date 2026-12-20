@@ -19,7 +19,7 @@ export const ADVANTAGES: AdvantageGroup[] = [
     items: [
       { title: 'Place widgets anywhere', detail: 'Drag and resize freely; widgets keep clear of the clock and of each other.' },
       { title: 'Several screens of widgets', detail: 'Swipe between screens, and drag a widget from one to another.' },
-      { title: 'Quiet mode', detail: 'Only the time shows until you move the mouse.' },
+      { title: 'Quiet mode', detail: 'A movable clock and dock over your background.' },
       { title: 'Profiles for work and home', detail: 'Each with its own look, widgets and shortcuts.' },
       {
         title: 'Hot corners and a calm screensaver',

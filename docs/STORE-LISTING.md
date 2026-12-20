@@ -11,15 +11,15 @@ Stilltab replaces the new tab page with one customisable new tab: a clock, searc
 ## Name and summary
 
 - Name: Stilltab
-- Summary (132 characters max): `A calm, customisable new tab: clock, search, shortcuts, focus timer, tasks and gentle widgets on a background you choose.` (118)
+- Summary (132 characters max): `A calm Chrome new tab. Start with a clock, search and shortcuts; add focus, tasks and widgets when you need them.` (113)
 
 ## Short description
 
-A calm, customisable new tab. Pick a background and a clock, add search and shortcuts, and keep a few small tools close.
+A calm, customisable new tab. Start with a clock, search and shortcuts, then add focus, tasks and other small tools when you need them.
 
 ## Long description
 
-Stilltab turns your new tab into one quiet, customisable page.
+Stilltab starts as one quiet page. Keep it minimal, or add a ready-to-use focus timer and tasks. Move between profiles for different parts of your day, and remove any widget you don’t need.
 
 Make it yours
 - Backgrounds: bundled photos, a few animated scenes, a solid colour, or your own image or video. An optional daily photo from Wikimedia Commons, off until you turn it on.
@@ -29,11 +29,11 @@ Make it yours
 
 Get around fast
 - A search box that uses your browser's own default search provider (or Google, DuckDuckGo, Bing or Ecosia).
-- Shortcuts you can add, edit and drag into order, with icons from Chrome's own cache.
+- Shortcuts you can add, edit, group into folders, import from bookmarks or top sites, and personalise with site, Lucide or uploaded icons.
 - A command palette. If you allow it, it can suggest your own bookmarks and most-visited sites.
 
 Small tools, close by
-- Tasks, a focus timer (Pomodoro) with optional end-of-session notifications, breathing exercise, notes, a gratitude line, a daily intention, a countdown and world clocks.
+- Tasks, a focus timer (Pomodoro) with a weekly session chart and optional ambience or end-of-session notifications, breathing exercise, notes, a gratitude line, a daily intention, a countdown and world clocks.
 - Weather, starting with an approximate city from your time zone; search for another place, or use your location if you allow it.
 - Calendar: connect a Google, Outlook, iCloud or Proton calendar with its private iCal link and see the coming week, plus the next event at a glance (optionally in the top bar).
 - Todoist: see what's due, tick tasks off and add new ones.
@@ -82,7 +82,7 @@ Optional, requested only when the user uses the feature:
 
 - `notifications`: tell the user when a focus session or break ends.
 - `tabs`: read titles and URLs of the current window's tabs only when the user taps "Stash this window". Stored on the device.
-- `bookmarks`, `topSites`: suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker, and let the optional Bookmarks widget search and browse bookmarks by folder, after the user taps "Allow". Read on demand; never stored or sent.
+- `bookmarks`, `topSites`: suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker, and let the optional Bookmarks widget search, browse and organise bookmarks (add, edit, move, delete, on the user's action), after the user taps "Allow". Never sent; only the addresses marked as favourites are saved with the settings.
 - Host permissions, one origin at a time, from a click, removed on disconnect (no wildcard over the web):
   - `https://api.todoist.com/*`: the Todoist widget, using the user's own API token.
   - `https://calendar.google.com/*`, `https://outlook.office365.com/*`, `https://outlook.live.com/*`, `https://*.icloud.com/*`, `https://calendar.proton.me/*`: download the one iCal file the user pastes from that provider, to show their events.
@@ -115,9 +115,10 @@ Privacy policy URL: https://stilltab.pranaybathini.com/privacy (it must list Ope
 
 Size 1280x800, 24-bit PNG or JPEG, no alpha, 1 to 5 images (use 5). Clean profile, no personal shortcuts or real calendar data; use made-up events. Use the same photo across shots so they read as one product. Add a 440x280 small promo tile and, optionally, a 1400x560 marquee tile.
 
-1. Home: clock, greeting, quote, search and a row of neutral shortcuts on a calm photo. Caption: "One calm new tab".
-2. Customise drawer open on Background (photo grid and the animated scenes). Caption: "Make it yours".
-3. A screen with Tasks, Focus timer and Breathe open from the dock. Caption: "Small tools, close by".
+1. Home: clock, greeting, quote, search and a row of neutral shortcuts on a calm photo. Caption: "Start with the essentials".
+2. A focus setup with Tasks, Focus timer, weekly session bars and shortcuts visible together. Caption: "Add focus when you need it".
+3. Shortcuts grouped into folders, with the bookmark import picker visible. Caption: "Your sites, your way".
+4. Customise drawer open on Background (photo grid and the animated scenes). Caption: "Make it yours".
 4. Calendar widget open with a sample week, the next-event line at top, and the weather sheet in the top bar. Caption: "Your day at a glance".
 5. The guided Calendar setup (Google tab) showing the steps, or the command palette. Caption: "Connect only what you choose".
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { ChevronDown, Minus, Pause, Play, Plus, RotateCcw, SkipForward, Volume1, Volume2 } from 'lucide-react'
 import { dayKey, focus as focusRules, formatDuration, parseMinutes, type FocusMode } from '@stilltab/core'
 import { Button, IconButton, Segmented, Select, Switch, cn } from '@stilltab/ui'
@@ -28,6 +28,19 @@ function TimeReadout({ remaining, status, label }: { remaining: number; status: 
   }, [editing])
 
   const nudge = (d: number) => setMinutes(Math.max(1, Math.round(minutes) + d))
+  // Listened to directly: React's wheel handler is passive, so it cannot stop the widget or page scrolling as well.
+  const step = useRef(nudge)
+  step.current = nudge
+  const timeRef = useCallback((el: HTMLButtonElement | null) => {
+    if (!el) return
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.deltaY) step.current(e.deltaY < 0 ? 1 : -1)
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  }, [])
   const commit = () => {
     const m = parseMinutes(draft)
     if (m && m > 0) setMinutes(m)
@@ -58,11 +71,7 @@ function TimeReadout({ remaining, status, label }: { remaining: number; status: 
             setDraft(String(Math.round(minutes)))
             setEditing(true)
           }}
-          onWheel={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            nudge(e.deltaY < 0 ? 1 : -1)
-          }}
+          ref={timeRef}
           title="Set the time"
           className="rounded-[10px] px-1 font-display text-[2rem] leading-none text-fg tabular-nums decoration-fg-subtle decoration-dotted underline-offset-[6px] hover:underline"
           style={{ fontVariationSettings: "'opsz' 72, 'SOFT' 100", fontWeight: 350 }}
@@ -202,6 +211,12 @@ export function FocusWidget() {
   const progress = Math.min(1, Math.max(0, 1 - remaining / total))
   const today = focus.history[dayKey()] ?? 0
   const stats = focusRules.stats(focus.history)
+  const weekDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date()
+    date.setDate(date.getDate() - (6 - index))
+    return { key: dayKey(date), label: date.toLocaleDateString(undefined, { weekday: 'narrow' }), count: focus.history[dayKey(date)] ?? 0 }
+  })
+  const weekPeak = Math.max(1, ...weekDays.map((day) => day.count))
   const openTasks = tasks.filter((t) => !t.done)
 
   // Sound follows the timer when the user has asked for that.
@@ -305,6 +320,23 @@ export function FocusWidget() {
           {stats.week > today && ` · ${stats.week} this week`}
           {stats.streak > 1 && ` · ${stats.streak}-day streak`}
         </p>
+        <div className="grid grid-cols-7 gap-1" role="img" aria-label={`Focus sessions over the last seven days. ${stats.week} this week.`}>
+          {weekDays.map((day) => (
+            <div
+              key={day.key}
+              className="grid justify-items-center gap-1"
+              title={`${day.count} ${day.count === 1 ? 'session' : 'sessions'}`}
+            >
+              <span className="flex h-8 w-full items-end justify-center rounded-sm bg-surface-sunken">
+                <span
+                  className="w-full rounded-sm bg-accent"
+                  style={{ height: `${Math.max(day.count ? 18 : 0, (day.count / weekPeak) * 100)}%` }}
+                />
+              </span>
+              <span className="text-[10px] text-fg-subtle">{day.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

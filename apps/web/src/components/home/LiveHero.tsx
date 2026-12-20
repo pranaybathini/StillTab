@@ -97,8 +97,8 @@ export function LiveHero() {
               The calm new tab for Chrome.
             </h1>
             <p className="max-w-[44ch] text-base text-white/80 sm:text-lg">
-              A beautiful photo, the time, and the small tools you use every day. No account, no tracking. Try the real thing right here in
-              your browser, nothing to install.
+              Start with a photo, clock, search and shortcuts. Add focus, tasks and other small tools when you want them. No account or
+              tracking. Try the real thing right here in your browser, nothing to install.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <AddToChrome onPhoto />

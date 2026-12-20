@@ -37,6 +37,7 @@ export function StashWidget() {
         </p>
       ) : (
         <>
+          <p className="text-sm text-fg-muted">Save this window’s open tabs as a session, then reopen them later.</p>
           <Button variant="primary" icon={<Archive size={16} />} disabled={busy} onClick={() => void flow.begin()}>
             {busy ? 'Working…' : 'Stash this window'}
           </Button>

@@ -12,14 +12,14 @@ const greetingFor = (h: number) => {
   return 'Good night'
 }
 
-/** `bare`: Quiet layout at rest — only the time, with date, greeting and quote faded out. */
+/** `bare`: Quiet always shows the time without changing the saved layout preferences. */
 export function Clock({ align = 'center', bare = false }: { align?: 'center' | 'start'; bare?: boolean }) {
   const now = useNow(1000)
   const hour12 = useWorkspace((s) => s.hour12)
   const name = useWorkspace((s) => s.name.trim())
   const showGreeting = useWorkspace((s) => s.showGreeting)
-  const showDate = useWorkspace((s) => s.showDate)
-  const showClock = useWorkspace((s) => s.showClock)
+  const showDate = useWorkspace((s) => s.showDate) && !bare
+  const showClock = useWorkspace((s) => s.showClock) || bare
   const clockFace = useWorkspace((s) => s.clockFace)
   const quoteMode = useWorkspace((s) => s.quoteMode)
   const showQuote = useWorkspace((s) => s.showQuote)
@@ -40,10 +40,9 @@ export function Clock({ align = 'center', bare = false }: { align?: 'center' | '
     context = `${what}, ${formatDuration(left)} ${focus.status === 'paused' ? 'paused' : 'left'}`
   }
 
-  const fade = cn('transition-opacity duration-700 ease-calm', bare && 'opacity-0')
   return (
     <div className={cn('st-canvas-text grid', align === 'center' ? 'justify-items-center text-center' : 'justify-items-start text-left')}>
-      {showDate && <p className={cn('text-sm font-medium text-canvas-muted', fade)}>{date}</p>}
+      {showDate && <p className="text-sm font-medium text-canvas-muted">{date}</p>}
       {showClock && clockFace === 'analog' && (
         <div className={cn(showDate && 'mt-3')}>
           <AnalogClock now={now} />
@@ -63,24 +62,24 @@ export function Clock({ align = 'center', bare = false }: { align?: 'center' | '
           )}
         </time>
       )}
-      {showGreeting && (
+      {!bare && showGreeting && (
         <p
-          className={cn('font-display text-lg text-canvas', (showClock || showDate) && 'mt-4', fade)}
+          className={cn('font-display text-lg text-canvas', (showClock || showDate) && 'mt-4')}
           style={{ fontVariationSettings: "'opsz' 24, 'SOFT' 50" }}
         >
           {greetingFor(h)}
           {name ? `, ${name}` : ''}
         </p>
       )}
-      {showQuote && quoteMode !== 'off' && (
+      {!bare && showQuote && quoteMode !== 'off' && (
         <Quote
           mode={quoteMode}
           author={showAuthor}
           align={align}
-          className={cn('max-w-[34rem]', showGreeting ? 'mt-3' : showClock || showDate ? 'mt-4' : '', fade)}
+          className={cn('max-w-[34rem]', showGreeting ? 'mt-3' : showClock || showDate ? 'mt-4' : '')}
         />
       )}
-      {context && (
+      {!bare && context && (
         <p
           className="mt-3 inline-flex items-center gap-2 rounded-full bg-canvas-chip px-3 py-1 text-sm text-canvas backdrop-blur-md"
           role="status"

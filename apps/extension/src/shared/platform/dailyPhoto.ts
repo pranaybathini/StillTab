@@ -27,8 +27,8 @@ const DB = 'stilltab-daily-photo'
 const STORE = 'days'
 const STATE_KEY = 'stilltab:cache:daily-photo-state'
 const MAX_DOWNLOAD_BYTES = 12 * 1024 * 1024
-const MAX_EDGE = 2560
-const QUALITY = 0.85
+const MAX_EDGE = 3840
+const QUALITY = 0.9
 
 export type CachedPhoto = { day: string; blob: Blob; width: number; height: number; credit: DailyCredit }
 
@@ -124,7 +124,7 @@ const get = async (url: string, as: 'json' | 'blob'): Promise<unknown> => {
 const api = (params: Record<string, string>): string =>
   `https://${DAILY_API_HOST}/w/api.php?${new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params })}`
 
-/** Decode, downscale to at most 2560 px on the long edge, re-encode as WebP (JPEG where WebP is unavailable). */
+/** Decode, downscale to at most 3840 px on the long edge, re-encode as WebP (JPEG where WebP is unavailable). */
 const processImage = async (blob: Blob): Promise<{ blob: Blob; width: number; height: number } | null> => {
   if (!/^image\/(jpeg|webp|png)$/.test(blob.type)) return null
   let bmp: ImageBitmap

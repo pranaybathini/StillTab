@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  Archive,
   Bookmark,
   Calculator,
   Clock,
@@ -68,6 +69,19 @@ export function staticItems(c: Ctx): PaletteItem[] {
     () => s().set('appearance', c.dark ? 'light' : 'dark'),
     'toggle dark light mode appearance',
   )
+  items.push({
+    id: 'action:tab-session',
+    title: 'Save or reopen a tab session',
+    detail: 'Save this window’s open tabs, then restore them later from Tab stash.',
+    keywords: 'tabs stash session save window reopen restore close browser',
+    icon: Archive,
+    group: 'Actions',
+    remember: true,
+    run: () => {
+      if (!s().enabled.includes('stash')) s().toggleWidget('stash')
+      c.host.openWidget('stash')
+    },
+  })
   const f = c.state.focus
   if (f.status === 'idle') act('focus-start', 'Start focus timer', Timer, () => s().startFocus(), 'pomodoro focus work timer begin')
   if (f.status === 'running') act('focus-pause', 'Pause focus timer', Pause, () => s().pauseFocus(), 'pomodoro')

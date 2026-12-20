@@ -53,8 +53,8 @@ export default async function Post({ params }: Props) {
             headline: f.h1,
             description: f.description,
             image: `${site.url}${shotSrc(f.slug)}`,
-            datePublished: PUBLISHED,
-            dateModified: PUBLISHED,
+            datePublished: f.published ?? PUBLISHED,
+            dateModified: f.published ?? PUBLISHED,
             mainEntityOfPage: url,
             author: { '@type': 'Organization', name: site.name, url: site.url },
             publisher: { '@type': 'Organization', name: site.name, url: site.url },
@@ -109,6 +109,15 @@ export default async function Post({ params }: Props) {
           <p key={p}>{p}</p>
         ))}
       </div>
+
+      {f.gallery?.map((g) => (
+        <figure key={g.shot} className="my-10 grid gap-3">
+          <div className="overflow-hidden rounded-[22px] bg-surface shadow-soft ring-1 ring-line">
+            <ZoomImage shot={{ src: shotSrc(g.shot), alt: g.alt, ...shotSize(g.shot) }} sizes="(min-width: 768px) 768px, 100vw" />
+          </div>
+          <figcaption className="text-fg-muted">{g.caption}</figcaption>
+        </figure>
+      ))}
 
       <aside className="my-10 grid gap-2 rounded-[22px] bg-surface p-6 ring-1 ring-line sm:p-8">
         <h2 className="text-sm font-medium text-accent">A setup that works</h2>

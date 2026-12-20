@@ -63,6 +63,6 @@ Every widget is a `WidgetDef` (`apps/extension/src/features/widgets/registry.tsx
 
 - **Centred:** everything in one column.
 - **Anchored:** the clock, search and shortcuts sit low on the left so the photo leads.
-- **Quiet:** only the time shows until you move the mouse; everything else fades back in on activity.
+- **Quiet:** the draggable clock and bottom dock stay visible by default. Click the clock to reopen Layout.
 
 Pinned widgets live in a left and a right column at ≥1280px. You drag them by a handle to reorder them or to switch sides. Below 1280px they stay in the dock. The clock scales with both the width and the height of the window, so short laptop screens don't crowd the search and shortcuts.

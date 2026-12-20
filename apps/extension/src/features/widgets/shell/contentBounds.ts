@@ -34,6 +34,8 @@ export function visibleBounds(root: HTMLElement): Rect | null {
   // The root counts too when it draws itself (the search pill), or its padding would be left unprotected.
   if (paints(getComputedStyle(root))) add(root)
   for (const el of root.querySelectorAll('*')) {
+    // The picker and open sheets float above the canvas and never reserve space.
+    if (el.closest('[data-canvas-overlay]')) continue
     if (el.closest('[aria-hidden="true"]') && !el.matches('svg, svg *')) continue
     if (el.childElementCount === 0 || paints(getComputedStyle(el))) add(el)
   }

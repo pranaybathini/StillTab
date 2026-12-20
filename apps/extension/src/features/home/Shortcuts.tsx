@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { faviconUrl, isPlaceholderFavicon } from '@/shared/platform/favicon'
 import { Folder, Pencil, Plus } from 'lucide-react'
@@ -29,8 +29,9 @@ function Monogram({ s, size }: { s: GlyphSource; size: number }) {
 /** The site's own icon on a small light plate, so dark and light favicons both read. */
 export function SiteIcon({ url, title, size = 22 }: { url: string; title: string; size?: number }) {
   const src = faviconUrl(url, 64)
-  const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading')
-  useEffect(() => setState('loading'), [src])
+  // Remembered per address, not reset in an effect: a cached icon can load before the effect runs, and would stay hidden.
+  const [result, setResult] = useState<{ src: string; state: 'ok' | 'failed' }>()
+  const state = result && result.src === src ? result.state : 'loading'
   if (!src || state === 'failed') return <Monogram s={{ title }} size={size} />
   return (
     <span
@@ -47,8 +48,8 @@ export function SiteIcon({ url, title, size = 22 }: { url: string; title: string
         width={size}
         height={size}
         draggable={false}
-        onLoad={async (e) => setState((await isPlaceholderFavicon(e.currentTarget)) ? 'failed' : 'ok')}
-        onError={() => setState('failed')}
+        onLoad={async (e) => setResult({ src, state: (await isPlaceholderFavicon(e.currentTarget)) ? 'failed' : 'ok' })}
+        onError={() => setResult({ src, state: 'failed' })}
         style={{ width: size, height: size }}
       />
     </span>
@@ -65,7 +66,6 @@ export function ShortcutGlyph({ s, size = 22 }: { s: GlyphSource; size?: number 
 
 export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) {
   const shortcuts = useWorkspace((s) => s.shortcuts)
-  const shortcutOpacity = useWorkspace((s) => s.shortcutOpacity)
   const showShortcutAdd = useWorkspace((s) => s.showShortcutAdd)
   const move = useWorkspace((s) => s.moveShortcut)
   const [editing, setEditing] = useState<Shortcut | 'new' | null>(null)
@@ -142,13 +142,11 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
                     >
                       <span
                         className={cn(
-                          'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl',
-                          'shadow-[inset_0_0_0_1px_var(--st-canvas-line)]',
+                          'st-glass-tile grid size-14 place-items-center rounded-tile text-canvas',
                           'transition-[background-color,transform] duration-200 ease-calm',
-                          !drag && 'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
+                          !drag && 'group-hover/tile:-translate-y-0.5',
                           drag?.id === s.id && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
                         )}
-                        style={{ backgroundColor: 'color-mix(in srgb, var(--st-shortcut-color) var(--st-shortcut-opacity), transparent)' }}
                       >
                         <ShortcutGlyph s={s} />
                       </span>
@@ -183,7 +181,7 @@ export function Shortcuts({ align = 'center' }: { align?: 'center' | 'start' }) 
               onClick={() => setEditing('new')}
               className="group/add st-canvas-text flex w-[4.5rem] flex-col items-center gap-2 pt-0.5"
             >
-              <span className="grid size-14 place-items-center rounded-tile text-canvas-subtle shadow-[inset_0_0_0_1px_var(--st-canvas-line)] transition-colors duration-200 group-hover/add:bg-canvas-chip group-hover/add:text-canvas">
+              <span className="grid size-14 place-items-center rounded-tile text-canvas-muted st-glass-tile transition-colors duration-200 group-hover/add:text-canvas">
                 <Plus size={20} strokeWidth={1.6} />
               </span>
               <span className="text-xs font-medium text-canvas-subtle transition-colors group-hover/add:text-canvas-muted">
@@ -216,7 +214,7 @@ function DragGhost({ drag, s, folder }: { drag: { x: number; y: number; w: numbe
       className="st-canvas-text pointer-events-none fixed top-0 left-0 z-50 flex flex-col items-center gap-2 pt-0.5"
       style={{ width: drag.w, transform: `translate(${drag.x}px, ${drag.y}px) scale(1.08)`, willChange: 'transform' }}
     >
-      <span className="grid size-14 place-items-center rounded-tile bg-canvas-chip-hover text-canvas shadow-[0_12px_32px_rgb(0_0_0/0.35),inset_0_0_0_1px_var(--st-canvas-line)] backdrop-blur-xl">
+      <span className="grid size-14 place-items-center rounded-tile st-glass-tile text-canvas">
         {folder ? <Folder size={22} strokeWidth={1.6} aria-hidden /> : <ShortcutGlyph s={s} />}
       </span>
       <span className="w-full truncate text-center text-xs font-medium text-canvas">{folder ?? s.title}</span>
@@ -258,8 +256,8 @@ function FolderTile({
       >
         <span
           className={cn(
-            'grid size-14 place-items-center rounded-tile text-canvas backdrop-blur-xl bg-canvas-chip shadow-[inset_0_0_0_1px_var(--st-canvas-line)] transition-[background-color,transform] duration-200 ease-calm',
-            'group-hover/tile:bg-canvas-chip-hover group-hover/tile:-translate-y-0.5',
+            'grid size-14 place-items-center rounded-tile text-canvas st-glass-tile transition-[background-color,transform] duration-200 ease-calm',
+            'group-hover/tile:-translate-y-0.5',
             open && 'shadow-[inset_0_0_0_2px_var(--st-accent)]',
           )}
         >

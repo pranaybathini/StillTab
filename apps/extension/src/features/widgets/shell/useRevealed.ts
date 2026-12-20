@@ -7,7 +7,10 @@ export function useRevealed(autoHide: boolean, position: DockPosition, holdOpen:
   const [focused, setFocused] = useState(false)
   useEffect(() => {
     if (!autoHide) return
-    const onMove = (e: PointerEvent) => setNear((was) => dockRevealed(e.clientY, window.innerHeight, position, was))
+    const onMove = (e: PointerEvent) => {
+      if (e.buttons) return
+      setNear((was) => dockRevealed(e.clientY, window.innerHeight, position, was))
+    }
     const onLeave = () => setNear(false)
     window.addEventListener('pointermove', onMove, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)

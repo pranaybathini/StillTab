@@ -29,13 +29,14 @@ export const consumeDragClick = () => {
 
 /** Pointer drag with our own ghost (no browser drag image, so nothing flies back on release). */
 export function startDrag(e: PointerEvent<HTMLElement>, onDropAt: (x: number, y: number) => void) {
-  if (e.button !== 0) return
+  if (e.button !== 0 || !e.isPrimary) return
   // The picker's icon plate, or a dock icon itself.
   const src = e.currentTarget.hasAttribute('data-tile') ? e.currentTarget.querySelector('span') : e.currentTarget
   const x0 = e.clientX
   const y0 = e.clientY
   let ghost: HTMLElement | null = null
   const move = (m: globalThis.PointerEvent) => {
+    if (m.pointerId !== e.pointerId) return
     if (!ghost) {
       if (Math.hypot(m.clientX - x0, m.clientY - y0) < 6 || !src) return
       ghost = src.cloneNode(true) as HTMLElement
@@ -47,6 +48,7 @@ export function startDrag(e: PointerEvent<HTMLElement>, onDropAt: (x: number, y:
     ghost.style.transform = `translate(${m.clientX - 22}px,${m.clientY - 22}px) scale(1.08)`
   }
   const end = (u: globalThis.PointerEvent) => {
+    if (u.pointerId !== e.pointerId) return
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', end)
     window.removeEventListener('pointercancel', end)
@@ -82,11 +84,11 @@ export function WidgetTile({ def, on, pinned, elsewhere, onToggle, onAddCopy, on
             e.stopPropagation()
           }
         }}
-        className="group/tile flex w-full flex-col items-center gap-1 rounded-[14px] px-1 pt-2.5 pb-1.5 transition-[background-color,transform] duration-150 ease-calm hover:bg-surface-hover active:scale-95 motion-reduce:transition-none"
+        className="group/tile flex w-full select-none flex-col items-center gap-1 rounded-[14px] px-1 pt-2.5 pb-1.5 transition-[background-color,transform] duration-150 ease-calm hover:bg-surface-hover active:scale-95 motion-reduce:transition-none"
       >
         <span
           className={cn(
-            'grid size-11 place-items-center rounded-[14px] transition-[background-color,transform] duration-200 ease-calm group-hover/tile:-translate-y-0.5 group-hover/tile:scale-105 motion-reduce:transition-none',
+            'grid size-11 touch-none place-items-center rounded-[14px] transition-[background-color,transform] duration-200 ease-calm group-hover/tile:-translate-y-0.5 group-hover/tile:scale-105 motion-reduce:transition-none',
             on ? 'bg-accent text-accent-fg' : 'bg-surface-sunken text-fg-muted',
           )}
         >

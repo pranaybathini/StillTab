@@ -1,4 +1,4 @@
-export type GroupId = 'make-it-yours' | 'organise' | 'get-things-done' | 'stay-focused' | 'take-a-break' | 'yours-alone'
+export type GroupId = 'whats-new' | 'make-it-yours' | 'organise' | 'get-things-done' | 'stay-focused' | 'take-a-break' | 'yours-alone'
 
 export type Group = { id: GroupId; name: string; intro: string }
 
@@ -7,6 +7,8 @@ export type Feature = {
   /** URL slug, and the name of the screenshot in `public/blog/<slug>.jpg`. */
   slug: string
   group: GroupId
+  /** The day this post went live, if later than the first guides. */
+  published?: string
   /** Short name used in lists and links ("Focus timer"). */
   name: string
   /** The phrase people search for. Must appear in the title, the h1 and the opening scene. */
@@ -28,4 +30,6 @@ export type Feature = {
   /** Slugs of two or three related posts. */
   related: string[]
   alt: string
+  /** More screenshots, for posts about a whole setup. `shot` names `public/blog/<shot>.jpg`. */
+  gallery?: { shot: string; alt: string; caption: string }[]
 }

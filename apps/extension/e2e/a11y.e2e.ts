@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './test'
 
 // ST-10: the Customise drawer had a colour-contrast failure (helper text, 3.6:1 against the 4.5:1 minimum).
 for (const scheme of ['light', 'dark'] as const)

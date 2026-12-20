@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...FEATURES.map((f) => ({
       url: `${site.url}/blog/${f.slug}`,
-      lastModified: PUBLISHED,
+      lastModified: f.published ?? PUBLISHED,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),

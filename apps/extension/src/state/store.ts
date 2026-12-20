@@ -190,7 +190,8 @@ export const currentWorkspace = (): Workspace => workspaceData(useWorkspace.getS
  * Storage is asynchronous, so the page must not render until the saved
  * workspace is loaded; otherwise it flashes defaults and could save over real data.
  */
-export const startStore = async (): Promise<void> => {
+export const startStore = async (): Promise<boolean> => {
+  const firstRun = (await workspaceStorage.getItem(WORKSPACE_KEY)) === null
   const { persist } = useWorkspace
   await probeStorage()
   if (!persist.hasHydrated())
@@ -220,4 +221,5 @@ export const startStore = async (): Promise<void> => {
   }
   sync(useWorkspace.getState().focus)
   useWorkspace.subscribe((s) => sync(s.focus))
+  return firstRun
 }

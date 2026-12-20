@@ -207,4 +207,13 @@ describe('hostile payloads', () => {
     expect(new Set(v.items.map((s) => s.id)).size).toBe(60)
     expect(v.gone.length).toBeLessThanOrEqual(200)
   })
+  it('keeps shortcut folders in sync and retains device-local uploaded icons', () => {
+    const ws = createWorkspace(0)
+    ws.shortcuts = [{ id: 'local', title: 'Docs', url: 'https://docs.example', folder: 'Work', customIcon: 'data:image/webp;base64,AA==' }]
+    const next = applySections(ws, {
+      shortcuts: { items: [{ id: 'local', title: 'Docs', url: 'https://docs.example', folder: 'Reading' }], gone: [] },
+    })
+    expect(next.shortcuts[0].folder).toBe('Reading')
+    expect(next.shortcuts[0].customIcon).toBe(ws.shortcuts[0].customIcon)
+  })
 })

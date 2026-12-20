@@ -139,7 +139,12 @@ export type Workspace = {
   appearance: Appearance
   accent: Accent
   widgetStyle: WidgetStyle
+  quietShowClock: boolean
+  quietSoundButton: boolean // a focus sound control on the Quiet page
+  quietSound: SoundId
+  glassEffects: boolean // off: no blur or sheen anywhere, just thin outlines
   glassOpacity: number // how opaque glass widgets are, 0.3–1
+  barOpacity: number // search and dock tint, 0–1
   shortcutOpacity: number // shortcut tile background opacity, 0.1–1
   shortcutColor: string // shortcut tile background, #RRGGBB
   showShortcutAdd: boolean
@@ -153,6 +158,8 @@ export type Workspace = {
   analogSweep: boolean // seconds hand glides instead of ticking
   quoteMode: QuoteMode
   layout: Layout
+  quietClock: { x: number; y: number }
+  quietDock: DockSettings
   hour12: boolean
   showDate: boolean
   showClock: boolean

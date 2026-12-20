@@ -62,7 +62,7 @@ Third-party services receive your IP address as part of any web request and have
 Stilltab asks for the minimum at install and asks for the rest only when you use the feature, from a click. The exact list is in the Web Store section below. In short:
 
 - Installed with: storage, favicon, search, alarms, and geolocation. Chrome shows one install prompt, "Detect your physical location", because Chrome does not allow geolocation to be requested later. Stilltab reads the position only when you tap "Use my location" in Weather.
-- Asked later, one by one: notifications, tabs (stash a window), bookmarks and top sites (your own links in the palette and shortcut picker; read on demand, never stored or sent), and access to a named host for Calendar or Todoist.
+- Asked later, one by one: notifications, tabs (stash a window), bookmarks and top sites (your own links in the palette, the shortcut picker and the Bookmarks widget; read on demand and never sent. The widget changes a bookmark only when you do, and keeps the addresses you mark as favourites with your settings), and access to a named host for Calendar or Todoist.
 - There is no permission to read or change every website. Calendar and Todoist can only be connected to the named hosts above, and you can take the access back at any time by disconnecting.
 - Calendar links from any other host (for example a company's own server) are not supported, because the extension has no permission that would allow them.
 

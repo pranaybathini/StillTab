@@ -17,7 +17,11 @@ import { Section } from '../Section'
 const LAYOUTS: { value: Layout; label: string; description: string }[] = [
   { value: 'centered', label: 'Centred', description: 'Everything in one calm column' },
   { value: 'anchored', label: 'Anchored', description: 'Set low and left, the photo leads' },
-  { value: 'quiet', label: 'Quiet', description: 'Opens with only the time and the photo; move the pointer to bring the rest back' },
+  {
+    value: 'quiet',
+    label: 'Quiet',
+    description: 'Keep the clock and dock over your background. Drag the clock anywhere or click it to reopen Layout',
+  },
 ]
 
 const CORNER_LABELS: Record<Corner, string> = {
@@ -65,6 +69,8 @@ function LayoutPreview({ layout }: { layout: Layout }) {
 
 export function LayoutTab() {
   const s = useWorkspace()
+  const dockKey = s.layout === 'quiet' ? 'quietDock' : 'dock'
+  const dock = s[dockKey]
   const minutes = IDLE_PRESETS.includes(s.idle.minutes) ? IDLE_PRESETS : [...IDLE_PRESETS, s.idle.minutes].sort((a, b) => a - b)
   return (
     <>
@@ -90,7 +96,27 @@ export function LayoutTab() {
         </div>
         <p className="text-sm text-fg-subtle">{LAYOUTS.find((l) => l.value === s.layout)?.description}.</p>
       </Section>
-      <Section title="On the page" hint="Applies to this screen only. Each screen keeps its own.">
+      {s.layout === 'quiet' && (
+        <Section title="Quiet page" hint="What shows over your background, besides the dock.">
+          <div className="grid">
+            <Switch label="Time" checked={s.quietShowClock} onChange={(v) => s.set('quietShowClock', v)} />
+            <Switch
+              label="Focus sounds"
+              description="Play, pause and switch sounds"
+              checked={s.quietSoundButton}
+              onChange={(v) => s.set('quietSoundButton', v)}
+            />
+          </div>
+        </Section>
+      )}
+      <Section
+        title="On the page"
+        hint={
+          s.layout === 'quiet'
+            ? 'These settings apply when you switch back to Centred or Anchored.'
+            : 'Applies to this screen only. Each screen keeps its own.'
+        }
+      >
         <div className="grid">
           <Switch label="Clock" checked={s.showClock} onChange={(v) => s.set('showClock', v)} />
           <Switch label="Date" checked={s.showDate} onChange={(v) => s.set('showDate', v)} />
@@ -100,12 +126,29 @@ export function LayoutTab() {
           {s.showShortcuts && (
             <div className="grid gap-2 py-2 pl-3">
               <label className="grid gap-1.5 text-sm text-fg-muted">
-                <span className="flex justify-between"><span>Shortcut tile opacity</span><span>{Math.round(s.shortcutOpacity * 100)}%</span></span>
-                <input type="range" min="0.1" max="1" step="0.05" value={s.shortcutOpacity} aria-label="Shortcut tile opacity" onChange={(e) => s.set('shortcutOpacity', Number(e.target.value))} />
+                <span className="flex justify-between">
+                  <span>Shortcut tile opacity</span>
+                  <span>{Math.round(s.shortcutOpacity * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="1"
+                  step="0.01"
+                  value={s.shortcutOpacity}
+                  aria-label="Shortcut tile opacity"
+                  onChange={(e) => s.set('shortcutOpacity', Number(e.target.value))}
+                />
               </label>
               <label className="flex items-center justify-between text-sm text-fg-muted">
                 <span>Shortcut tile colour</span>
-                <input type="color" value={s.shortcutColor} aria-label="Shortcut tile colour" onChange={(e) => s.set('shortcutColor', e.target.value)} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                <input
+                  type="color"
+                  value={s.shortcutColor}
+                  aria-label="Shortcut tile colour"
+                  onChange={(e) => s.set('shortcutColor', e.target.value)}
+                  className="size-8 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
               </label>
               <Switch label="Show Add shortcut tile" checked={s.showShortcutAdd} onChange={(v) => s.set('showShortcutAdd', v)} />
             </div>
@@ -127,13 +170,30 @@ export function LayoutTab() {
           maxLength={24}
         />
       </Section>
-      <Section title="Dock" hint="Where the dock and its buttons sit.">
-        <Switch label="Show Game Room button" checked={s.showGameRoom} onChange={(v) => s.set('showGameRoom', v)} />
+      <Section
+        title="Dock"
+        hint={
+          s.layout === 'quiet'
+            ? 'Quiet shows only Search and Settings. Where they sit applies to Quiet only.'
+            : 'Where the dock and its buttons sit.'
+        }
+      >
+        {s.layout !== 'quiet' && (
+          <Switch
+            label="Show only Search and Settings"
+            description="Hide the other dock buttons and screen dots."
+            checked={dock.minimal ?? false}
+            onChange={(minimal) => s.set(dockKey, { ...dock, minimal })}
+          />
+        )}
+        {s.layout !== 'quiet' && !dock.minimal && (
+          <Switch label="Show Game Room button" checked={s.showGameRoom} onChange={(v) => s.set('showGameRoom', v)} />
+        )}
         <Segmented<DockPosition>
           label="Dock position"
           size="sm"
-          value={s.dock.position}
-          onChange={(v) => s.set('dock', { ...s.dock, position: v })}
+          value={dock.position}
+          onChange={(v) => s.set(dockKey, { ...dock, position: v })}
           options={[
             { value: 'bottom', label: 'Bottom' },
             { value: 'top', label: 'Top' },
@@ -142,19 +202,15 @@ export function LayoutTab() {
         <Segmented<DockAlign>
           label="Dock alignment"
           size="sm"
-          value={s.dock.align}
-          onChange={(v) => s.set('dock', { ...s.dock, align: v })}
+          value={dock.align}
+          onChange={(v) => s.set(dockKey, { ...dock, align: v })}
           options={[
             { value: 'left', label: 'Left' },
             { value: 'center', label: 'Centre' },
             { value: 'right', label: 'Right' },
           ]}
         />
-        <Switch
-          label="Hide until I move to the edge"
-          checked={s.dock.autoHide}
-          onChange={(v) => s.set('dock', { ...s.dock, autoHide: v })}
-        />
+        <Switch label="Hide until I move to the edge" checked={dock.autoHide} onChange={(v) => s.set(dockKey, { ...dock, autoHide: v })} />
       </Section>
       <Section title="Hot corners" hint="Rest the pointer in a corner for a moment.">
         <div className="grid gap-3">
@@ -195,7 +251,7 @@ export function LayoutTab() {
           <p className="text-sm text-fg-subtle">
             {s.idle.mode === 'screensaver'
               ? 'Dims the photo and shows a large clock that drifts slowly.'
-              : 'Hides search, shortcuts and the dock; the clock, greeting and quote stay.'}
+              : 'Shows only the time and background until you return.'}
           </p>
         )}
       </Section>

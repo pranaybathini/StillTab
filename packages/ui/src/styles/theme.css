@@ -77,6 +77,89 @@
 }
 
 @layer components {
+  .st-glass-bar,
+  .st-glass-tile,
+  [data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
+    backdrop-filter: blur(22px) saturate(155%);
+    background-image: linear-gradient(155deg, rgb(255 255 255 / 0.2), transparent 46%, rgb(255 255 255 / 0.06));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.58),
+      inset 0 0 0 1px rgb(255 255 255 / 0.24),
+      inset 0 -1px 2px rgb(255 255 255 / 0.18),
+      0 4px 14px rgb(5 15 25 / 0.14);
+  }
+  /* Widgets and the settings panel: a thin tint over a strong blur. The backdrop is dimmed (dark panels) or lifted
+     (light panels) so text stays readable over any wallpaper without making the glass opaque. */
+  .st-glass-panel,
+  [data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
+    -webkit-backdrop-filter: blur(40px) saturate(190%) brightness(var(--st-glass-lift, 0.66));
+    backdrop-filter: blur(40px) saturate(190%) brightness(var(--st-glass-lift, 0.66));
+    background-image: linear-gradient(
+      160deg,
+      rgb(255 255 255 / 0.14),
+      rgb(255 255 255 / 0) 32%,
+      rgb(255 255 255 / 0) 72%,
+      rgb(255 255 255 / 0.07)
+    );
+    /* Neutral, never tinted by the accent: the colour comes through from the wallpaper. */
+    --st-glass-tint: rgb(24 25 28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 24px 60px -24px rgb(5 15 25 / 0.5);
+  }
+  [data-appearance='light'] .st-glass-panel,
+  [data-appearance='light'][data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
+    --st-glass-lift: 1.3;
+    --st-glass-tint: rgb(250 250 252);
+    --st-fg-muted: #3f3b33;
+    --st-fg-subtle: #4f4a41;
+  }
+  /* Secondary text needs more strength on glass than on a solid panel. */
+  [data-appearance='dark'] .st-glass-panel,
+  [data-appearance='dark'][data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
+    --st-fg-subtle: rgb(241 242 238 / 0.74);
+  }
+  .st-surface.st-glass-panel {
+    background-color: color-mix(in srgb, var(--st-glass-tint) 40%, transparent);
+    border-color: transparent;
+  }
+  [data-appearance='light'] .st-surface.st-glass-panel {
+    background-color: color-mix(in srgb, var(--st-glass-tint) 56%, transparent);
+  }
+  .st-glass-bar {
+    background-color: color-mix(in srgb, #10191f var(--st-bar-opacity, 26%), transparent);
+  }
+  [data-ink='dark'] .st-glass-bar {
+    background-color: color-mix(in srgb, white var(--st-bar-opacity, 26%), transparent);
+  }
+  .st-glass-tile {
+    background-color: color-mix(in srgb, var(--st-shortcut-color, white) var(--st-shortcut-opacity, 15%), transparent);
+  }
+  [data-ink='light'] .st-glass-tile {
+    background-image: linear-gradient(145deg, rgb(255 255 255 / 0.14), rgb(9 20 29 / 0.19) 58%, rgb(9 20 29 / 0.08));
+  }
+  .st-glass-tile > svg {
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.32));
+  }
+  .st-glass-bar:focus-within,
+  :is(a, button):is(:hover, :focus-visible) > .st-glass-tile {
+    outline: 1px solid rgb(255 255 255 / 0.48);
+    outline-offset: -1px;
+  }
+  /* Glass effect turned off: flat, see-through controls with a thin outline and nothing blurred. */
+  [data-glass='off'] :is(.st-glass-bar, .st-glass-tile) {
+    background-image: none;
+    box-shadow: inset 0 0 0 1px var(--st-canvas-line);
+  }
+  /* Nearly clear at the lowest settings, still solid at 100%. */
+  [data-glass='off'] .st-glass-tile {
+    background-color: color-mix(in srgb, var(--st-shortcut-color, white) calc((var(--st-shortcut-opacity, 15%) - 10%) * 1.1), transparent);
+  }
+  [data-glass='off'] .st-glass-tile > svg {
+    filter: none;
+  }
   /* Floating surface used by sheets, pinned widgets, the drawer and dialogs. */
   .st-surface {
     background: var(--st-surface);
@@ -89,7 +172,10 @@
   }
   /* Widget style (Style → Widgets): glass is the default, with a chosen opacity. Pop-ups from the dock stay solid. */
   [data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
-    background: color-mix(in oklab, var(--st-surface-strong) var(--st-glass-opacity, 82%), transparent);
+    background-color: color-mix(in srgb, var(--st-glass-tint) calc((var(--st-glass-opacity, 82%) - 30%) * 0.55 + 6%), transparent);
+  }
+  [data-appearance='light'][data-widget-style='glass'] .st-widget:not(.st-surface-solid) {
+    background-color: color-mix(in srgb, var(--st-glass-tint) calc((var(--st-glass-opacity, 82%) - 30%) * 0.7 + 18%), transparent);
   }
   [data-widget-style='clear'] .st-widget {
     background: color-mix(in oklab, var(--st-surface) 45%, transparent);
@@ -104,6 +190,17 @@
   [data-widget-style='tinted'] .st-widget {
     background: color-mix(in oklab, var(--st-accent) 22%, var(--st-surface-strong));
     border-color: color-mix(in oklab, var(--st-accent) 35%, var(--st-line));
+  }
+  [data-glass='off'] * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Panels that relied on blur to stay readable become solid. */
+  [data-glass='off'][data-widget-style='glass'] .st-widget:not(.st-surface-solid),
+  [data-glass='off'] .st-surface:not(.st-widget),
+  [data-glass='off'] .st-surface.st-glass-panel {
+    background-color: var(--st-surface-strong);
+    background-image: none;
   }
   /* Popovers and dialogs sit over busy content, so they are nearly opaque. */
   .st-surface-solid {
@@ -172,7 +269,8 @@
   animation: st-rise var(--st-dur) var(--st-ease) both;
 }
 .st-anim-fade {
-  animation: st-fade var(--st-dur-slow) var(--st-ease) both;
+  /* Release the opacity animation so descendants can sample the wallpaper for blur. */
+  animation: st-fade var(--st-dur-slow) var(--st-ease) backwards;
 }
 .st-anim-drawer {
   animation: st-drawer var(--st-dur) var(--st-ease) both;
