@@ -19,33 +19,39 @@ A calm, customisable new tab. Start with a clock, search and shortcuts, then add
 
 ## Long description
 
-Stilltab starts as one quiet page. Keep it minimal, or add a ready-to-use focus timer and tasks. Move between profiles for different parts of your day, and remove any widget you don’t need.
+Stilltab turns your new tab into one quiet, customisable page.
 
 Make it yours
 - Backgrounds: bundled photos, a few animated scenes, a solid colour, or your own image or video. An optional daily photo from Wikimedia Commons, off until you turn it on.
+- A glass look for search, shortcuts, dock, widgets and settings. Set how see-through it is, or turn it off for thin, flat outlines.
 - A digital or analogue clock with your choice of font and options, a greeting and a quote.
-- Light and dark looks, a tab title and icon of your choice, and your own custom CSS if you like.
+- Light and dark looks, accent colours, a tab title and icon of your choice, and your own custom CSS if you like.
 - Screens you can swipe between, profiles for work and home, hot corners and an idle screensaver.
+- Quiet mode for focus: a clock you can move, with only Search and Settings in the dock. Hide the time if you like, or add a rain sound.
 
 Get around fast
 - A search box that uses your browser's own default search provider (or Google, DuckDuckGo, Bing or Ecosia).
-- Shortcuts you can add, edit, group into folders, import from bookmarks or top sites, and personalise with site, Lucide or uploaded icons.
+- Shortcuts you can add, edit and drag into order. Use the site's icon, a built-in one or your own upload, and pick the tile colour and opacity.
 - A command palette. If you allow it, it can suggest your own bookmarks and most-visited sites.
 
 Small tools, close by
-- Tasks, a focus timer (Pomodoro) with a weekly session chart and optional ambience or end-of-session notifications, breathing exercise, notes, a gratitude line, a daily intention, a countdown and world clocks.
+- Bookmarks: see them sorted into groups such as Social, Work and Video, or in your own groups and folders, as a list or as icons. Search, star, add, edit, move and delete them.
+- Website widgets: keep a page on your new tab, or shrink it to a small site icon.
+- Tasks, a focus timer (Pomodoro) with a seven-day chart and optional end-of-session notifications, breathing exercise, notes, a gratitude line, a daily intention, a countdown and world clocks.
 - Weather, starting with an approximate city from your time zone; search for another place, or use your location if you allow it.
 - Calendar: connect a Google, Outlook, iCloud or Proton calendar with its private iCal link and see the coming week, plus the next event at a glance (optionally in the top bar).
 - Todoist: see what's due, tick tasks off and add new ones.
 - Tab stash: save the tabs of a window to a list and reopen them later.
+- A game room of short, quiet games that work offline. Its button can be hidden.
 
-Free
-- Everything is free. There are no in-app purchases.
+Free and open source
+- Everything is free. There are no in-app purchases. The code is open source under GPL-3.0.
 
 Your data
 - Your tasks, notes, settings and layout are stored in your browser on your device. There are no accounts, no ads, no analytics and no Stilltab server.
 - Optional sync: turn it on in settings to carry your look and layout between computers through Chrome's own sync. Tasks, notes and photos are never synced.
-- Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location; if your device cannot find it, it estimates a city from your IP address), the optional daily photo (Wikimedia Commons), and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
+- Bookmarks are optional. They are read on your device, never sent anywhere, and changed only when you change them.
+- Weather is on when you install and asks Open-Meteo for the forecast of the city named by your time zone; you can turn it off. Other outside services are contacted only when you use them: BigDataCloud (if you use your location; if your device cannot find it, it estimates a city from your IP address), the optional daily photo (Wikimedia Commons), websites you add as widgets, and, if you connect them, Todoist and your calendar provider. Those services see your IP address like any website would.
 - Chrome shows one prompt at install, to detect your location; Stilltab reads it only when you tap "Use my location" in Weather. Other extra permissions are asked only at the moment you use a feature, and there is no permission to read every website. You can back up and restore your settings to a file.
 
 Stilltab does not change your browser's search settings or homepage. It replaces the new tab page only, and does not apply in Incognito windows.
@@ -82,7 +88,7 @@ Optional, requested only when the user uses the feature:
 
 - `notifications`: tell the user when a focus session or break ends.
 - `tabs`: read titles and URLs of the current window's tabs only when the user taps "Stash this window". Stored on the device.
-- `bookmarks`, `topSites`: suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker, and let the optional Bookmarks widget search, browse and organise bookmarks (add, edit, move, delete, on the user's action), after the user taps "Allow". Never sent; only the addresses marked as favourites are saved with the settings.
+- `bookmarks`, `topSites`: suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker, and let the optional Bookmarks widget search, browse and organise bookmarks (add, edit, move, delete, on the user's action), after the user taps "Allow". Never sent; only the addresses marked as favourites or moved to a group are saved with the settings.
 - Host permissions, one origin at a time, from a click, removed on disconnect (no wildcard over the web):
   - `https://api.todoist.com/*`: the Todoist widget, using the user's own API token.
   - `https://calendar.google.com/*`, `https://outlook.office365.com/*`, `https://outlook.live.com/*`, `https://*.icloud.com/*`, `https://calendar.proton.me/*`: download the one iCal file the user pastes from that provider, to show their events.

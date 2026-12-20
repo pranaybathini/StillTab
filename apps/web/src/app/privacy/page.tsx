@@ -108,7 +108,7 @@ export default function Privacy() {
         <li>
           <strong>Bookmarks</strong> and <strong>most-visited sites</strong>: shown as suggestions in the command palette and shortcut
           picker, and bookmarks in the Bookmarks widget, which adds, edits, moves or deletes one only when you do. Never sent anywhere. The
-          addresses you mark as favourites are saved with your settings.
+          addresses you mark as favourites or move to a group are saved with your settings.
         </li>
         <li>
           <strong>Notifications</strong>: to tell you when a timer ends. <strong>Named sites</strong> (Todoist and calendar providers): only

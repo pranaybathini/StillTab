@@ -23,7 +23,7 @@ no remote script, image, media or font can load. Minimum Chrome version: 120.
 |---|---|---|
 | `notifications` | Tell the user when a focus session or break ends. Asked the first time a timer starts. | `entrypoints/background.ts` |
 | `tabs` | Read titles and URLs of the current window's tabs when the user taps "Stash this window". Stored on the device only. | `shared/platform/tabs.ts` |
-| `bookmarks`, `topSites` | Suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker. The Bookmarks widget also adds, edits, moves and deletes bookmarks when the user asks, and saves favourite addresses with the settings. Never sent. | `shared/platform/browserLinks.ts` |
+| `bookmarks`, `topSites` | Suggest the user's own bookmarks and most-visited sites in the command palette and shortcut picker. The Bookmarks widget also adds, edits, moves and deletes bookmarks when the user asks, and saves favourite and grouped addresses with the settings. Never sent. | `shared/platform/browserLinks.ts` |
 
 ## Optional host permissions
 
